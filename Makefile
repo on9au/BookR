@@ -113,8 +113,8 @@ migrate-run:
 	cd $(BACKEND) && sqlx migrate run
 
 .PHONY: migrate-reset
-migrate-reset:
-	cd $(BACKEND) && sqlx migrate reset
+migrate-revert:
+	cd $(BACKEND) && sqlx migrate revert
 
 # --- SHARED TASKS ---
 
