@@ -54,6 +54,15 @@
     "description": "Minimal Android system properties wrapper"
   },
   {
+    "name": "anyhow",
+    "version": "1.0.98",
+    "authors": "David Tolnay <151502370+on9au@users.noreply.github.com>",
+    "repository": "https://github.com/dtolnay/anyhow",
+    "license": "Apache-2.0 OR MIT",
+    "license_file": null,
+    "description": "Flexible concrete Error type built on std::error::Error"
+  },
+  {
     "name": "atoi",
     "version": "2.0.0",
     "authors": "Markus Klein",
@@ -304,6 +313,15 @@
     "license": "Apache-2.0 OR MIT",
     "license_file": null,
     "description": "The enum `Either` with variants `Left` and `Right` is a general purpose sum type with two cases."
+  },
+  {
+    "name": "envy",
+    "version": "0.4.2",
+    "authors": "softprops <151502370+on9au@users.noreply.github.com>",
+    "repository": "https://github.com/softprops/envy",
+    "license": "MIT",
+    "license_file": null,
+    "description": "deserialize env vars into typesafe structs"
   },
   {
     "name": "equivalent",
@@ -749,11 +767,11 @@
   {
     "name": "bookr-backend",
     "version": "0.1.0",
-    "authors": null,
+    "authors": "Dylan Jong <151502370+on9au@users.noreply.github.com>|Dylan Jong <151502370+on9au@users.noreply.github.com>",
     "repository": null,
-    "license": null,
+    "license": "UNLICENSED",
     "license_file": null,
-    "description": null
+    "description": "Backend for the BookR System"
   },
   {
     "name": "lazy_static",
@@ -900,6 +918,15 @@
     "description": "A byte-oriented, zero-copy, parser combinators library"
   },
   {
+    "name": "nu-ansi-term",
+    "version": "0.46.0",
+    "authors": "151502370+on9au@users.noreply.github.com|Ryan Scheel (Havvy) <151502370+on9au@users.noreply.github.com>|Josh Triplett <151502370+on9au@users.noreply.github.com>|The Nushell Project Developers",
+    "repository": "https://github.com/nushell/nu-ansi-term",
+    "license": "MIT",
+    "license_file": null,
+    "description": "Library for ANSI terminal colors and styles (bold, underline)"
+  },
+  {
     "name": "num-bigint-dig",
     "version": "0.8.4",
     "authors": "dignifiedquire <151502370+on9au@users.noreply.github.com>|The Rust Project Developers",
@@ -952,6 +979,15 @@
     "license": "Apache-2.0 OR MIT",
     "license_file": null,
     "description": "Single assignment cells and lazy values."
+  },
+  {
+    "name": "overload",
+    "version": "0.1.1",
+    "authors": "Daniel Salvadori <151502370+on9au@users.noreply.github.com>",
+    "repository": "https://github.com/danaugrs/overload",
+    "license": "MIT",
+    "license_file": null,
+    "description": "Provides a macro to simplify operator overloading."
   },
   {
     "name": "parking_lot",
@@ -1287,6 +1323,15 @@
     "description": "Pure Rust implementation of the SHA-2 hash function family including SHA-224, SHA-256, SHA-384, and SHA-512."
   },
   {
+    "name": "sharded-slab",
+    "version": "0.1.7",
+    "authors": "Eliza Weisman <151502370+on9au@users.noreply.github.com>",
+    "repository": "https://github.com/hawkw/sharded-slab",
+    "license": "MIT",
+    "license_file": null,
+    "description": "A lock-free concurrent slab."
+  },
+  {
     "name": "shlex",
     "version": "1.3.0",
     "authors": "comex <151502370+on9au@users.noreply.github.com>|Fenhl <151502370+on9au@users.noreply.github.com>|Adrian Taylor <151502370+on9au@users.noreply.github.com>|Alex Touchet <151502370+on9au@users.noreply.github.com>|Daniel Parks <151502370+on9au@users.noreply.github.com>|Garrett Berg <151502370+on9au@users.noreply.github.com>",
@@ -1512,6 +1557,15 @@
     "description": "derive(Error)"
   },
   {
+    "name": "thiserror",
+    "version": "2.0.12",
+    "authors": "David Tolnay <151502370+on9au@users.noreply.github.com>",
+    "repository": "https://github.com/dtolnay/thiserror",
+    "license": "Apache-2.0 OR MIT",
+    "license_file": null,
+    "description": "derive(Error)"
+  },
+  {
     "name": "thiserror-impl",
     "version": "1.0.69",
     "authors": "David Tolnay <151502370+on9au@users.noreply.github.com>",
@@ -1519,6 +1573,24 @@
     "license": "Apache-2.0 OR MIT",
     "license_file": null,
     "description": "Implementation detail of the `thiserror` crate"
+  },
+  {
+    "name": "thiserror-impl",
+    "version": "2.0.12",
+    "authors": "David Tolnay <151502370+on9au@users.noreply.github.com>",
+    "repository": "https://github.com/dtolnay/thiserror",
+    "license": "Apache-2.0 OR MIT",
+    "license_file": null,
+    "description": "Implementation detail of the `thiserror` crate"
+  },
+  {
+    "name": "thread_local",
+    "version": "1.1.8",
+    "authors": "Amanieu d'Antras <151502370+on9au@users.noreply.github.com>",
+    "repository": "https://github.com/Amanieu/thread_local-rs",
+    "license": "Apache-2.0 OR MIT",
+    "license_file": null,
+    "description": "Per-object thread-local storage"
   },
   {
     "name": "tinystr",
@@ -1629,6 +1701,24 @@
     "description": "Core primitives for application-level tracing."
   },
   {
+    "name": "tracing-log",
+    "version": "0.2.0",
+    "authors": "Tokio Contributors <151502370+on9au@users.noreply.github.com>",
+    "repository": "https://github.com/tokio-rs/tracing",
+    "license": "MIT",
+    "license_file": null,
+    "description": "Provides compatibility between `tracing` and the `log` crate."
+  },
+  {
+    "name": "tracing-subscriber",
+    "version": "0.3.19",
+    "authors": "Eliza Weisman <151502370+on9au@users.noreply.github.com>|David Barsky <151502370+on9au@users.noreply.github.com>|Tokio Contributors <151502370+on9au@users.noreply.github.com>",
+    "repository": "https://github.com/tokio-rs/tracing",
+    "license": "MIT",
+    "license_file": null,
+    "description": "Utilities for implementing and composing `tracing` subscribers."
+  },
+  {
     "name": "typenum",
     "version": "1.18.0",
     "authors": "Paho Lurie-Gregg <151502370+on9au@users.noreply.github.com>|Andre Bogus <151502370+on9au@users.noreply.github.com>",
@@ -1726,6 +1816,15 @@
     "license": "Apache-2.0 OR MIT",
     "license_file": null,
     "description": "Iterator by char over potentially-invalid UTF-8 in &[u8]"
+  },
+  {
+    "name": "valuable",
+    "version": "0.1.1",
+    "authors": null,
+    "repository": "https://github.com/tokio-rs/valuable",
+    "license": "MIT",
+    "license_file": null,
+    "description": "Object-safe value inspection, used to pass un-typed structured data across trait-object boundaries."
   },
   {
     "name": "vcpkg",
@@ -1834,6 +1933,33 @@
     "license": "Apache-2.0 OR BSL-1.0 OR MIT",
     "license_file": null,
     "description": "Retrieve the current user and environment."
+  },
+  {
+    "name": "winapi",
+    "version": "0.3.9",
+    "authors": "Peter Atashian <151502370+on9au@users.noreply.github.com>",
+    "repository": "https://github.com/retep998/winapi-rs",
+    "license": "Apache-2.0 OR MIT",
+    "license_file": null,
+    "description": "Raw FFI bindings for all of Windows API."
+  },
+  {
+    "name": "winapi-i686-pc-windows-gnu",
+    "version": "0.4.0",
+    "authors": "Peter Atashian <151502370+on9au@users.noreply.github.com>",
+    "repository": "https://github.com/retep998/winapi-rs",
+    "license": "Apache-2.0 OR MIT",
+    "license_file": null,
+    "description": "Import libraries for the i686-pc-windows-gnu target. Please don't use this crate directly, depend on winapi instead."
+  },
+  {
+    "name": "winapi-x86_64-pc-windows-gnu",
+    "version": "0.4.0",
+    "authors": "Peter Atashian <151502370+on9au@users.noreply.github.com>",
+    "repository": "https://github.com/retep998/winapi-rs",
+    "license": "Apache-2.0 OR MIT",
+    "license_file": null,
+    "description": "Import libraries for the x86_64-pc-windows-gnu target. Please don't use this crate directly, depend on winapi instead."
   },
   {
     "name": "windows-core",
