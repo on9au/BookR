@@ -23,9 +23,3 @@ sqlx = { version = "0.7", features = [
     "sqlite",
     "chrono",
 ] }
-
-[profile.release]
-lto = true
-opt-level = 3
-codegen-units = 1
-debug = false

@@ -1,0 +1,13 @@
+# Allow Cargo commands on the workspace root, and future proof for potential other rust tools
+[workspace]
+resolver = "3"
+
+members = ["backend"]
+default-members = ["backend"] # always affect the backend crate
+
+# Release profile optimizations
+[profile.release]
+lto = true
+opt-level = 3
+codegen-units = 1
+debug = false
