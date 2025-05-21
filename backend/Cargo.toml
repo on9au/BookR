@@ -34,9 +34,14 @@ sqlx = { version = "0.7", features = [
     "chrono",
 ] }
 
-# Dotenvy
+# Environment Variables
 dotenvy = "0.15.7"
+envy = "0.4.2"
 
 # Tracing (logging)
 tracing = "0.1.41"
 tracing-subscriber = "0.3.19"
+
+# Error Handling
+anyhow = "1.0.98"
+thiserror = "2.0.12"

@@ -1,15 +1,13 @@
-//! # BookR Website - `Backend`
+//! # Backend for the BookR Website.
 //!
-//! This crate is the backend for the BookR Website.
-//!
-//! It provides the API for the frontend to interact with the database and perform various operations.
+//! This crate exposes APIs for the frontend to interact with the backend system, including
+//! database access and room booking logic.
 //!
 //! ## Technology Stack
-//!
 //! - Rust
-//! - Tokio
-//! - Axum
-//! - Sqlx (Sqlite)
+//! - Tokio (async runtime)
+//! - Axum (web framework)
+//! - `SQLx` with `SQLite` (or `PostgreSQL`) (async database driver)
 
 #![warn(missing_docs)]
 #![warn(missing_debug_implementations)]
@@ -22,4 +20,5 @@
 #![warn(unused_import_braces)]
 #![warn(trivial_casts, trivial_numeric_casts)]
 
+pub mod config;
 pub mod init;

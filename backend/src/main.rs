@@ -1,19 +1,13 @@
-use bookr_backend::init;
+use bookr_backend::init::init;
 
-/// # Main Entry Point
+/// Main entry point for the backend.
 ///
-/// This is the main entry point of the backend.
-///
-/// It will load environment variables, initialize the logger, and start the server
-/// by calling the [init::init] function.
+/// Initializes the logger and launches the server via [`init()`].
 #[tokio::main]
 async fn main() {
-    // Load environment variables from .env file
-    dotenvy::dotenv().ok();
-
     // Initialize the logger (tracing)
     tracing_subscriber::fmt::init();
 
-    // Start the server
-    init::init().await;
+    // Start the backend server
+    init().await;
 }

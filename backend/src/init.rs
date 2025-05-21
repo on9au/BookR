@@ -1,8 +1,13 @@
-//! # Init
+//! Initialization logic for the backend.
 //!
-//! This module contains initialization code for the backend.
+//! Sets up required services and starts the HTTP/HTTPS server.
 
-/// # Init
-///
 /// Initializes the backend and starts the server.
-pub async fn init() {}
+///
+/// Called by [`main()`] during application startup.
+///
+/// # Panics
+/// Panics if environment variables or configuration are invalid.
+pub async fn init() {
+    // ...
+}
