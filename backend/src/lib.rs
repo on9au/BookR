@@ -7,7 +7,7 @@
 //! - Rust
 //! - Tokio (async runtime)
 //! - Axum (web framework)
-//! - `SQLx` with `SQLite` (or `PostgreSQL`) (async database driver)
+//! - `SQLx` with `PostgreSQL` (async database driver)
 
 #![warn(missing_docs)]
 #![warn(missing_debug_implementations)]

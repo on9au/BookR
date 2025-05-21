@@ -21,13 +21,16 @@ pub async fn init() -> anyhow::Result<()> {
 /// Initializes the database connection pool.
 ///
 /// # Returns
-/// A `SqlitePool` instance representing the database connection pool.
+/// A `PgPool` instance representing the database connection pool.
 ///
 /// # Errors
 /// Returns an error if the database connection fails.
-async fn init_db() -> anyhow::Result<sqlx::SqlitePool> {
-    // Create a connection pool to the SQLite database
-    let pool = sqlx::SqlitePool::connect(&GLOBAL_CONFIG.database_url)
+async fn init_db() -> anyhow::Result<sqlx::PgPool> {
+    // Create a connection pool to the PostgreSQL database
+    let pool = sqlx::postgres::PgPoolOptions::new()
+        .max_connections(100)
+        .min_connections(1)
+        .connect(&GLOBAL_CONFIG.database_url)
         .await
         .context("Failed to connect to database.")?;
 
