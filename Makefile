@@ -5,76 +5,160 @@ VER ?= dev
 FRONTEND := frontend
 BACKEND := backend
 STATIC_DIR := $(BACKEND)/static
-
-.PHONY: dev preview build docker-build docker-push clean npm-i migrate-new migrate-run migrate-reset generate-licenses
+RUST_BIN := bookr
 
 $(env):
 	@echo "🔧 No .env file found, creating one..."
 	cp .env.example $(env)
 
+# --- DEV ENVIRONMENT SETUP ---
+
+.PHONY: setup
+setup: $(env)
+	@echo "📦 Running full dev setup..."
+
+	@echo "📦 Checking for Rust toolchain..."
+	@if ! command -v cargo > /dev/null; then \
+		echo "❌ Rust is not installed. Please install Rust from https://rustup.rs and re-run make setup."; \
+		exit 1; \
+	fi
+
+	@echo "📁 Installing frontend dependencies..."
+	cd $(FRONTEND) && npm install
+
+	@echo "🔍 Checking for sqlx-cli..."
+	@if ! command -v sqlx > /dev/null; then \
+		echo "📦 Installing sqlx-cli..."; \
+		cargo install sqlx-cli --no-default-features --features rustls,sqlite,postgres; \
+	else \
+		echo "✅ sqlx already installed."; \
+	fi
+
+	@echo "🔍 Checking for jq..."
+	@if ! command -v jq > /dev/null; then \
+		echo "📦 jq not found. Attempting to install..."; \
+		if [ "$$(uname)" = "Darwin" ]; then \
+			if ! command -v brew > /dev/null; then \
+				echo "❌ Homebrew is not installed. Please install it from https://brew.sh/"; \
+				exit 1; \
+			else \
+				brew install jq; \
+			fi; \
+		else \
+			if command -v apt > /dev/null; then sudo apt install -y jq; \
+			elif command -v dnf > /dev/null; then sudo dnf install -y jq; \
+			elif command -v yum > /dev/null; then sudo yum install -y jq; \
+			elif command -v pacman > /dev/null; then sudo pacman -S --noconfirm jq; \
+			else echo "❌ Unsupported package manager. Please install jq manually."; exit 1; fi; \
+		fi \
+	else \
+		echo "✅ jq already installed."; \
+	fi
+
+	@echo "🔍 Checking for license-checker..."
+	@if ! command -v license-checker > /dev/null; then \
+		echo "📦 Installing license-checker globally..."; \
+		npm install -g license-checker; \
+	else \
+		echo "✅ license-checker already installed."; \
+	fi
+
+	@echo "✅ Setup complete. You can now run 'make dev'."
+
 # --- FRONTEND ---
 
+.PHONY: npm-i
 npm-i:
 	cd $(FRONTEND) && npm install
 
+.PHONY: build-client
 build-client:
 	cd $(FRONTEND) && npm run build
 	@echo "🔨 Frontend build complete."
 
 # --- BACKEND ---
 
+.PHONY: sqlx-setup
 sqlx-prepare:
 ifeq ($(DATABASE_URL),)
 	$(error ❌ DATABASE_URL is not set. Make sure it's defined in .env)
 endif
-	sqlx prepare --check -- --bin bookr
+	sqlx prepare --check -- --bin $(RUST_BIN)
 
+.PHONY: migrate-new
 migrate-new:
 ifndef name
 	$(error Usage: make migrate-new name=migration_name)
 endif
 	cd $(BACKEND) && sqlx migrate add $(name)
 
+.PHONY: migrate-run
 migrate-run:
 	cd $(BACKEND) && DATABASE_URL=$(DATABASE_URL) sqlx migrate run
 
+.PHONY: migrate-reset
 migrate-reset:
 	cd $(BACKEND) && DATABASE_URL=$(DATABASE_URL) sqlx migrate reset
 
 # --- SHARED TASKS ---
 
+.PHONY: generate-licenses
 generate-licenses:
-	@echo "🔄 Generating licenses..."
+	@echo "📝 Generating LICENSES/NOTICE file..."
+
+	# Generate Rust licenses
+	@echo "🔄 Generating Rust license information..."
 	cargo license --json > licenses.json
-	cd $(FRONTEND) && npx license-checker --json > licenses.json
+
+	# Generate JavaScript licenses
+	@echo "🔄 Generating JavaScript license information..."
+	cd $(FRONTEND) && license-checker --json > licenses.json
+
+	# Combine Rust and JS licenses into a NOTICE file
+	@echo "🔄 Combining Rust and JavaScript licenses into NOTICE..."
 	@echo "This product includes third-party software components:" > NOTICE
 	@echo "" >> NOTICE
+
+	# Update this query based on actual JSON structure
 	@echo "Rust dependencies:" >> NOTICE
-	cat licenses.json | jq -r '.[] | "- \(.name) \(.version) (\(.license))"' >> NOTICE
+	@cat licenses.json | jq -r '.[] | "- \(.name) \(.version) (\(.license))"' >> NOTICE
 	@echo "" >> NOTICE
+
+	# Update this query based on actual JSON structure
 	@echo "JavaScript dependencies:" >> NOTICE
-	cat $(FRONTEND)/licenses.json | jq -r 'to_entries | .[] | "- \(.key) \(.value.licenses)"' >> NOTICE
-	mkdir -p $(STATIC_DIR)
-	cp NOTICE $(STATIC_DIR)/NOTICE
+	@cat $(FRONTEND)/licenses.json | jq -r 'to_entries | .[] | "- \(.key) \(.value.licenses)"' >> NOTICE
+
+	@echo "✅ NOTICE file generated!"
+
+	# Now copy it to `static/NOTICE`
+	@echo "📦 Copying NOTICE file to static directory..."
+	mkdir -p static
+	cp NOTICE static/NOTICE
+	@echo "✅ NOTICE file copied to static directory!"
+	@echo "📝 LICENSES/NOTICE file generation completed!"
 
 # --- RUN MODES ---
 
+.PHONY: dev
 dev: $(env) npm-i build-client generate-licenses
 	rm -rf $(STATIC_DIR) && mkdir -p $(STATIC_DIR) && cp -r $(FRONTEND)/dist/* $(STATIC_DIR)
 	cp NOTICE $(STATIC_DIR)/NOTICE
-	cd $(BACKEND) && RUST_LOG=debug SQLX_OFFLINE=$(SQLX_OFFLINE) cargo run --bin bookr
+	cd $(BACKEND) && RUST_LOG=debug SQLX_OFFLINE=$(SQLX_OFFLINE) cargo run --bin $(RUST_BIN)
 
+.PHONY: preview
 preview: $(env) build-client generate-licenses
 	rm -rf $(STATIC_DIR) && mkdir -p $(STATIC_DIR) && cp -r $(FRONTEND)/dist/* $(STATIC_DIR)
 	cp NOTICE $(STATIC_DIR)/NOTICE
-	cd $(BACKEND) && SQLX_OFFLINE=$(SQLX_OFFLINE) cargo run --release --bin bookr
+	cd $(BACKEND) && SQLX_OFFLINE=$(SQLX_OFFLINE) cargo run --release --bin $(RUST_BIN)
 
+.PHONY: build
 build: $(env) build-client sqlx-prepare generate-licenses
 	cp NOTICE $(STATIC_DIR)/NOTICE
-	cd $(BACKEND) && SQLX_OFFLINE=$(SQLX_OFFLINE) cargo build --release --bin bookr
+	cd $(BACKEND) && SQLX_OFFLINE=$(SQLX_OFFLINE) cargo build --release --bin $(RUST_BIN)
 
 # --- CLEANUP ---
 
+.PHONY: clean
 clean:
 	rm -rf $(STATIC_DIR) $(FRONTEND)/dist $(FRONTEND)/node_modules $(FRONTEND)/.env.local $(FRONTEND)/.env.production.local
 	cargo clean

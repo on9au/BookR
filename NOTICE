@@ -1,0 +1,423 @@
+This product includes third-party software components:
+
+Rust dependencies:
+- addr2line 0.24.2 (Apache-2.0 OR MIT)
+- adler2 2.0.0 (0BSD OR Apache-2.0 OR MIT)
+- ahash 0.8.12 (Apache-2.0 OR MIT)
+- allocator-api2 0.2.21 (Apache-2.0 OR MIT)
+- android-tzdata 0.1.1 (Apache-2.0 OR MIT)
+- android_system_properties 0.1.5 (Apache-2.0 OR MIT)
+- atoi 2.0.0 (MIT)
+- autocfg 1.4.0 (Apache-2.0 OR MIT)
+- axum 0.8.4 (MIT)
+- axum-core 0.5.2 (MIT)
+- backtrace 0.3.75 (Apache-2.0 OR MIT)
+- base64 0.21.7 (Apache-2.0 OR MIT)
+- base64ct 1.7.3 (Apache-2.0 OR MIT)
+- bitflags 2.9.1 (Apache-2.0 OR MIT)
+- block-buffer 0.10.4 (Apache-2.0 OR MIT)
+- bumpalo 3.17.0 (Apache-2.0 OR MIT)
+- byteorder 1.5.0 (MIT OR Unlicense)
+- bytes 1.10.1 (MIT)
+- cc 1.2.23 (Apache-2.0 OR MIT)
+- cfg-if 1.0.0 (Apache-2.0 OR MIT)
+- chrono 0.4.41 (Apache-2.0 OR MIT)
+- const-oid 0.9.6 (Apache-2.0 OR MIT)
+- core-foundation-sys 0.8.7 (Apache-2.0 OR MIT)
+- cpufeatures 0.2.17 (Apache-2.0 OR MIT)
+- crc 3.3.0 (Apache-2.0 OR MIT)
+- crc-catalog 2.4.0 (Apache-2.0 OR MIT)
+- crossbeam-queue 0.3.12 (Apache-2.0 OR MIT)
+- crossbeam-utils 0.8.21 (Apache-2.0 OR MIT)
+- crypto-common 0.1.6 (Apache-2.0 OR MIT)
+- der 0.7.10 (Apache-2.0 OR MIT)
+- digest 0.10.7 (Apache-2.0 OR MIT)
+- displaydoc 0.2.5 (Apache-2.0 OR MIT)
+- dotenvy 0.15.7 (MIT)
+- either 1.15.0 (Apache-2.0 OR MIT)
+- equivalent 1.0.2 (Apache-2.0 OR MIT)
+- errno 0.3.12 (Apache-2.0 OR MIT)
+- etcetera 0.8.0 (Apache-2.0 OR MIT)
+- event-listener 2.5.3 (Apache-2.0 OR MIT)
+- fastrand 2.3.0 (Apache-2.0 OR MIT)
+- flume 0.11.1 (Apache-2.0 OR MIT)
+- fnv 1.0.7 (Apache-2.0 OR MIT)
+- form_urlencoded 1.2.1 (Apache-2.0 OR MIT)
+- futures-channel 0.3.31 (Apache-2.0 OR MIT)
+- futures-core 0.3.31 (Apache-2.0 OR MIT)
+- futures-executor 0.3.31 (Apache-2.0 OR MIT)
+- futures-intrusive 0.5.0 (Apache-2.0 OR MIT)
+- futures-io 0.3.31 (Apache-2.0 OR MIT)
+- futures-sink 0.3.31 (Apache-2.0 OR MIT)
+- futures-task 0.3.31 (Apache-2.0 OR MIT)
+- futures-util 0.3.31 (Apache-2.0 OR MIT)
+- generic-array 0.14.7 (MIT)
+- getrandom 0.2.16 (Apache-2.0 OR MIT)
+- getrandom 0.3.3 (Apache-2.0 OR MIT)
+- gimli 0.31.1 (Apache-2.0 OR MIT)
+- hashbrown 0.14.5 (Apache-2.0 OR MIT)
+- hashbrown 0.15.3 (Apache-2.0 OR MIT)
+- hashlink 0.8.4 (Apache-2.0 OR MIT)
+- heck 0.4.1 (Apache-2.0 OR MIT)
+- hex 0.4.3 (Apache-2.0 OR MIT)
+- hkdf 0.12.4 (Apache-2.0 OR MIT)
+- hmac 0.12.1 (Apache-2.0 OR MIT)
+- home 0.5.11 (Apache-2.0 OR MIT)
+- http 1.3.1 (Apache-2.0 OR MIT)
+- http-body 1.0.1 (MIT)
+- http-body-util 0.1.3 (MIT)
+- httparse 1.10.1 (Apache-2.0 OR MIT)
+- httpdate 1.0.3 (Apache-2.0 OR MIT)
+- hyper 1.6.0 (MIT)
+- hyper-util 0.1.12 (MIT)
+- iana-time-zone 0.1.63 (Apache-2.0 OR MIT)
+- iana-time-zone-haiku 0.1.2 (Apache-2.0 OR MIT)
+- icu_collections 2.0.0 (Unicode-3.0)
+- icu_locale_core 2.0.0 (Unicode-3.0)
+- icu_normalizer 2.0.0 (Unicode-3.0)
+- icu_normalizer_data 2.0.0 (Unicode-3.0)
+- icu_properties 2.0.1 (Unicode-3.0)
+- icu_properties_data 2.0.1 (Unicode-3.0)
+- icu_provider 2.0.0 (Unicode-3.0)
+- idna 1.0.3 (Apache-2.0 OR MIT)
+- idna_adapter 1.2.1 (Apache-2.0 OR MIT)
+- indexmap 2.9.0 (Apache-2.0 OR MIT)
+- itoa 1.0.15 (Apache-2.0 OR MIT)
+- js-sys 0.3.77 (Apache-2.0 OR MIT)
+- bookr-backend 0.1.0 (null)
+- lazy_static 1.5.0 (Apache-2.0 OR MIT)
+- libc 0.2.172 (Apache-2.0 OR MIT)
+- libm 0.2.15 (MIT)
+- libsqlite3-sys 0.27.0 (MIT)
+- linux-raw-sys 0.9.4 (Apache-2.0 OR Apache-2.0 WITH LLVM-exception OR MIT)
+- litemap 0.8.0 (Unicode-3.0)
+- lock_api 0.4.12 (Apache-2.0 OR MIT)
+- log 0.4.27 (Apache-2.0 OR MIT)
+- matchit 0.8.4 (MIT AND BSD-3-Clause)
+- md-5 0.10.6 (Apache-2.0 OR MIT)
+- memchr 2.7.4 (MIT OR Unlicense)
+- mime 0.3.17 (Apache-2.0 OR MIT)
+- minimal-lexical 0.2.1 (Apache-2.0 OR MIT)
+- miniz_oxide 0.8.8 (Apache-2.0 OR MIT OR Zlib)
+- mio 1.0.3 (MIT)
+- nom 7.1.3 (MIT)
+- num-bigint-dig 0.8.4 (Apache-2.0 OR MIT)
+- num-integer 0.1.46 (Apache-2.0 OR MIT)
+- num-iter 0.1.45 (Apache-2.0 OR MIT)
+- num-traits 0.2.19 (Apache-2.0 OR MIT)
+- object 0.36.7 (Apache-2.0 OR MIT)
+- once_cell 1.21.3 (Apache-2.0 OR MIT)
+- parking_lot 0.12.3 (Apache-2.0 OR MIT)
+- parking_lot_core 0.9.10 (Apache-2.0 OR MIT)
+- paste 1.0.15 (Apache-2.0 OR MIT)
+- pem-rfc7468 0.7.0 (Apache-2.0 OR MIT)
+- percent-encoding 2.3.1 (Apache-2.0 OR MIT)
+- pin-project-lite 0.2.16 (Apache-2.0 OR MIT)
+- pin-utils 0.1.0 (Apache-2.0 OR MIT)
+- pkcs1 0.7.5 (Apache-2.0 OR MIT)
+- pkcs8 0.10.2 (Apache-2.0 OR MIT)
+- pkg-config 0.3.32 (Apache-2.0 OR MIT)
+- potential_utf 0.1.2 (Unicode-3.0)
+- ppv-lite86 0.2.21 (Apache-2.0 OR MIT)
+- proc-macro2 1.0.95 (Apache-2.0 OR MIT)
+- quote 1.0.40 (Apache-2.0 OR MIT)
+- r-efi 5.2.0 (Apache-2.0 OR LGPL-2.1-or-later OR MIT)
+- rand 0.8.5 (Apache-2.0 OR MIT)
+- rand_chacha 0.3.1 (Apache-2.0 OR MIT)
+- rand_core 0.6.4 (Apache-2.0 OR MIT)
+- redox_syscall 0.5.12 (MIT)
+- ring 0.17.14 (Apache-2.0 AND ISC)
+- rsa 0.9.8 (Apache-2.0 OR MIT)
+- rustc-demangle 0.1.24 (Apache-2.0 OR MIT)
+- rustix 1.0.7 (Apache-2.0 OR Apache-2.0 WITH LLVM-exception OR MIT)
+- rustls 0.21.12 (Apache-2.0 OR ISC OR MIT)
+- rustls-pemfile 1.0.4 (Apache-2.0 OR ISC OR MIT)
+- rustls-webpki 0.101.7 (ISC)
+- rustversion 1.0.20 (Apache-2.0 OR MIT)
+- ryu 1.0.20 (Apache-2.0 OR BSL-1.0)
+- scopeguard 1.2.0 (Apache-2.0 OR MIT)
+- sct 0.7.1 (Apache-2.0 OR ISC OR MIT)
+- serde 1.0.219 (Apache-2.0 OR MIT)
+- serde_derive 1.0.219 (Apache-2.0 OR MIT)
+- serde_json 1.0.140 (Apache-2.0 OR MIT)
+- serde_path_to_error 0.1.17 (Apache-2.0 OR MIT)
+- serde_urlencoded 0.7.1 (Apache-2.0 OR MIT)
+- sha1 0.10.6 (Apache-2.0 OR MIT)
+- sha2 0.10.9 (Apache-2.0 OR MIT)
+- shlex 1.3.0 (Apache-2.0 OR MIT)
+- signal-hook-registry 1.4.5 (Apache-2.0 OR MIT)
+- signature 2.2.0 (Apache-2.0 OR MIT)
+- slab 0.4.9 (MIT)
+- smallvec 1.15.0 (Apache-2.0 OR MIT)
+- socket2 0.5.9 (Apache-2.0 OR MIT)
+- spin 0.9.8 (MIT)
+- spki 0.7.3 (Apache-2.0 OR MIT)
+- sqlformat 0.2.6 (Apache-2.0 OR MIT)
+- sqlx 0.7.4 (Apache-2.0 OR MIT)
+- sqlx-core 0.7.4 (Apache-2.0 OR MIT)
+- sqlx-macros 0.7.4 (Apache-2.0 OR MIT)
+- sqlx-macros-core 0.7.4 (Apache-2.0 OR MIT)
+- sqlx-mysql 0.7.4 (Apache-2.0 OR MIT)
+- sqlx-postgres 0.7.4 (Apache-2.0 OR MIT)
+- sqlx-sqlite 0.7.4 (Apache-2.0 OR MIT)
+- stable_deref_trait 1.2.0 (Apache-2.0 OR MIT)
+- stringprep 0.1.5 (Apache-2.0 OR MIT)
+- subtle 2.6.1 (BSD-3-Clause)
+- syn 1.0.109 (Apache-2.0 OR MIT)
+- syn 2.0.101 (Apache-2.0 OR MIT)
+- sync_wrapper 1.0.2 (Apache-2.0)
+- synstructure 0.13.2 (MIT)
+- tempfile 3.20.0 (Apache-2.0 OR MIT)
+- thiserror 1.0.69 (Apache-2.0 OR MIT)
+- thiserror-impl 1.0.69 (Apache-2.0 OR MIT)
+- tinystr 0.8.1 (Unicode-3.0)
+- tinyvec 1.9.0 (Apache-2.0 OR MIT OR Zlib)
+- tinyvec_macros 0.1.1 (Apache-2.0 OR MIT OR Zlib)
+- tokio 1.45.0 (MIT)
+- tokio-macros 2.5.0 (MIT)
+- tokio-stream 0.1.17 (MIT)
+- tower 0.5.2 (MIT)
+- tower-layer 0.3.3 (MIT)
+- tower-service 0.3.3 (MIT)
+- tracing 0.1.41 (MIT)
+- tracing-attributes 0.1.28 (MIT)
+- tracing-core 0.1.33 (MIT)
+- typenum 1.18.0 (Apache-2.0 OR MIT)
+- unicode-bidi 0.3.18 (Apache-2.0 OR MIT)
+- unicode-ident 1.0.18 ((MIT OR Apache-2.0) AND Unicode-3.0)
+- unicode-normalization 0.1.24 (Apache-2.0 OR MIT)
+- unicode-properties 0.1.3 (Apache-2.0 OR MIT)
+- unicode-segmentation 1.12.0 (Apache-2.0 OR MIT)
+- unicode_categories 0.1.1 (Apache-2.0 OR MIT)
+- untrusted 0.9.0 (ISC)
+- url 2.5.4 (Apache-2.0 OR MIT)
+- urlencoding 2.1.3 (MIT)
+- utf8_iter 1.0.4 (Apache-2.0 OR MIT)
+- vcpkg 0.2.15 (Apache-2.0 OR MIT)
+- version_check 0.9.5 (Apache-2.0 OR MIT)
+- wasi 0.11.0+wasi-snapshot-preview1 (Apache-2.0 OR Apache-2.0 WITH LLVM-exception OR MIT)
+- wasi 0.14.2+wasi-0.2.4 (Apache-2.0 OR Apache-2.0 WITH LLVM-exception OR MIT)
+- wasite 0.1.0 (Apache-2.0 OR BSL-1.0 OR MIT)
+- wasm-bindgen 0.2.100 (Apache-2.0 OR MIT)
+- wasm-bindgen-backend 0.2.100 (Apache-2.0 OR MIT)
+- wasm-bindgen-macro 0.2.100 (Apache-2.0 OR MIT)
+- wasm-bindgen-macro-support 0.2.100 (Apache-2.0 OR MIT)
+- wasm-bindgen-shared 0.2.100 (Apache-2.0 OR MIT)
+- webpki-roots 0.25.4 (MPL-2.0)
+- whoami 1.6.0 (Apache-2.0 OR BSL-1.0 OR MIT)
+- windows-core 0.61.2 (Apache-2.0 OR MIT)
+- windows-implement 0.60.0 (Apache-2.0 OR MIT)
+- windows-interface 0.59.1 (Apache-2.0 OR MIT)
+- windows-link 0.1.1 (Apache-2.0 OR MIT)
+- windows-result 0.3.4 (Apache-2.0 OR MIT)
+- windows-strings 0.4.2 (Apache-2.0 OR MIT)
+- windows-sys 0.48.0 (Apache-2.0 OR MIT)
+- windows-sys 0.52.0 (Apache-2.0 OR MIT)
+- windows-sys 0.59.0 (Apache-2.0 OR MIT)
+- windows-targets 0.48.5 (Apache-2.0 OR MIT)
+- windows-targets 0.52.6 (Apache-2.0 OR MIT)
+- windows_aarch64_gnullvm 0.48.5 (Apache-2.0 OR MIT)
+- windows_aarch64_gnullvm 0.52.6 (Apache-2.0 OR MIT)
+- windows_aarch64_msvc 0.48.5 (Apache-2.0 OR MIT)
+- windows_aarch64_msvc 0.52.6 (Apache-2.0 OR MIT)
+- windows_i686_gnu 0.48.5 (Apache-2.0 OR MIT)
+- windows_i686_gnu 0.52.6 (Apache-2.0 OR MIT)
+- windows_i686_gnullvm 0.52.6 (Apache-2.0 OR MIT)
+- windows_i686_msvc 0.48.5 (Apache-2.0 OR MIT)
+- windows_i686_msvc 0.52.6 (Apache-2.0 OR MIT)
+- windows_x86_64_gnu 0.48.5 (Apache-2.0 OR MIT)
+- windows_x86_64_gnu 0.52.6 (Apache-2.0 OR MIT)
+- windows_x86_64_gnullvm 0.48.5 (Apache-2.0 OR MIT)
+- windows_x86_64_gnullvm 0.52.6 (Apache-2.0 OR MIT)
+- windows_x86_64_msvc 0.48.5 (Apache-2.0 OR MIT)
+- windows_x86_64_msvc 0.52.6 (Apache-2.0 OR MIT)
+- wit-bindgen-rt 0.39.0 (Apache-2.0 OR Apache-2.0 WITH LLVM-exception OR MIT)
+- writeable 0.6.1 (Unicode-3.0)
+- yoke 0.8.0 (Unicode-3.0)
+- yoke-derive 0.8.0 (Unicode-3.0)
+- zerocopy 0.8.25 (Apache-2.0 OR BSD-2-Clause OR MIT)
+- zerocopy-derive 0.8.25 (Apache-2.0 OR BSD-2-Clause OR MIT)
+- zerofrom 0.1.6 (Unicode-3.0)
+- zerofrom-derive 0.1.6 (Unicode-3.0)
+- zeroize 1.8.1 (Apache-2.0 OR MIT)
+- zerotrie 0.2.2 (Unicode-3.0)
+- zerovec 0.11.2 (Unicode-3.0)
+- zerovec-derive 0.11.1 (Unicode-3.0)
+
+JavaScript dependencies:
+- @ampproject/remapping@2.3.0 Apache-2.0
+- @esbuild/linux-x64@0.25.4 MIT
+- @eslint-community/eslint-utils@4.7.0 MIT
+- @eslint-community/regexpp@4.12.1 MIT
+- @eslint/config-array@0.20.0 Apache-2.0
+- @eslint/config-helpers@0.2.2 Apache-2.0
+- @eslint/core@0.14.0 Apache-2.0
+- @eslint/eslintrc@3.3.1 MIT
+- @eslint/js@9.27.0 MIT
+- @eslint/object-schema@2.1.6 Apache-2.0
+- @eslint/plugin-kit@0.3.1 Apache-2.0
+- @humanfs/core@0.19.1 Apache-2.0
+- @humanfs/node@0.16.6 Apache-2.0
+- @humanwhocodes/module-importer@1.0.1 Apache-2.0
+- @humanwhocodes/retry@0.3.1 Apache-2.0
+- @humanwhocodes/retry@0.4.3 Apache-2.0
+- @isaacs/fs-minipass@4.0.1 ISC
+- @jridgewell/gen-mapping@0.3.8 MIT
+- @jridgewell/resolve-uri@3.1.2 MIT
+- @jridgewell/set-array@1.2.1 MIT
+- @jridgewell/sourcemap-codec@1.5.0 MIT
+- @jridgewell/trace-mapping@0.3.25 MIT
+- @nodelib/fs.scandir@2.1.5 MIT
+- @nodelib/fs.stat@2.0.5 MIT
+- @nodelib/fs.walk@1.2.8 MIT
+- @rollup/rollup-linux-x64-gnu@4.41.0 MIT
+- @rollup/rollup-linux-x64-musl@4.41.0 MIT
+- @swc/core-linux-x64-gnu@1.11.24 Apache-2.0 AND MIT
+- @swc/core-linux-x64-musl@1.11.24 Apache-2.0 AND MIT
+- @swc/core@1.11.24 Apache-2.0
+- @swc/counter@0.1.3 Apache-2.0
+- @swc/types@0.1.21 Apache-2.0
+- @tailwindcss/node@4.1.7 MIT
+- @tailwindcss/oxide-linux-x64-gnu@4.1.7 MIT
+- @tailwindcss/oxide@4.1.7 MIT
+- @tailwindcss/vite@4.1.7 MIT
+- @types/estree@1.0.7 MIT
+- @types/json-schema@7.0.15 MIT
+- @types/react-dom@19.1.5 MIT
+- @types/react@19.1.4 MIT
+- @typescript-eslint/eslint-plugin@8.32.1 MIT
+- @typescript-eslint/parser@8.32.1 MIT
+- @typescript-eslint/scope-manager@8.32.1 MIT
+- @typescript-eslint/type-utils@8.32.1 MIT
+- @typescript-eslint/types@8.32.1 MIT
+- @typescript-eslint/typescript-estree@8.32.1 MIT
+- @typescript-eslint/utils@8.32.1 MIT
+- @typescript-eslint/visitor-keys@8.32.1 MIT
+- @vitejs/plugin-react-swc@3.9.0 MIT
+- acorn-jsx@5.3.2 MIT
+- acorn@8.14.1 MIT
+- ajv@6.12.6 MIT
+- ansi-styles@4.3.0 MIT
+- argparse@2.0.1 Python-2.0
+- balanced-match@1.0.2 MIT
+- brace-expansion@1.1.11 MIT
+- brace-expansion@2.0.1 MIT
+- braces@3.0.3 MIT
+- callsites@3.1.0 MIT
+- chalk@4.1.2 MIT
+- chownr@3.0.0 BlueOak-1.0.0
+- color-convert@2.0.1 MIT
+- color-name@1.1.4 MIT
+- concat-map@0.0.1 MIT
+- cookie@1.0.2 MIT
+- cross-spawn@7.0.6 MIT
+- csstype@3.1.3 MIT
+- debug@4.4.1 MIT
+- deep-is@0.1.4 MIT
+- detect-libc@2.0.4 Apache-2.0
+- enhanced-resolve@5.18.1 MIT
+- esbuild@0.25.4 MIT
+- escape-string-regexp@4.0.0 MIT
+- eslint-plugin-react-hooks@5.2.0 MIT
+- eslint-plugin-react-refresh@0.4.20 MIT
+- eslint-scope@8.3.0 BSD-2-Clause
+- eslint-visitor-keys@3.4.3 Apache-2.0
+- eslint-visitor-keys@4.2.0 Apache-2.0
+- eslint@9.27.0 MIT
+- espree@10.3.0 BSD-2-Clause
+- esquery@1.6.0 BSD-3-Clause
+- esrecurse@4.3.0 BSD-2-Clause
+- estraverse@5.3.0 BSD-2-Clause
+- esutils@2.0.3 BSD-2-Clause
+- fast-deep-equal@3.1.3 MIT
+- fast-glob@3.3.3 MIT
+- fast-json-stable-stringify@2.1.0 MIT
+- fast-levenshtein@2.0.6 MIT
+- fastq@1.19.1 ISC
+- fdir@6.4.4 MIT
+- file-entry-cache@8.0.0 MIT
+- fill-range@7.1.1 MIT
+- find-up@5.0.0 MIT
+- flat-cache@4.0.1 MIT
+- flatted@3.3.3 ISC
+- glob-parent@5.1.2 ISC
+- glob-parent@6.0.2 ISC
+- globals@14.0.0 MIT
+- globals@16.1.0 MIT
+- graceful-fs@4.2.11 ISC
+- graphemer@1.4.0 MIT
+- has-flag@4.0.0 MIT
+- ignore@5.3.2 MIT
+- ignore@7.0.4 MIT
+- import-fresh@3.3.1 MIT
+- imurmurhash@0.1.4 MIT
+- is-extglob@2.1.1 MIT
+- is-glob@4.0.3 MIT
+- is-number@7.0.0 MIT
+- isexe@2.0.0 ISC
+- jiti@2.4.2 MIT
+- js-yaml@4.1.0 MIT
+- json-buffer@3.0.1 MIT
+- json-schema-traverse@0.4.1 MIT
+- json-stable-stringify-without-jsonify@1.0.1 MIT
+- bookr-frontend@0.0.0 UNLICENSED
+- keyv@4.5.4 MIT
+- levn@0.4.1 MIT
+- lightningcss-linux-x64-gnu@1.30.1 MPL-2.0
+- lightningcss@1.30.1 MPL-2.0
+- locate-path@6.0.0 MIT
+- lodash.merge@4.6.2 MIT
+- magic-string@0.30.17 MIT
+- merge2@1.4.1 MIT
+- micromatch@4.0.8 MIT
+- minimatch@3.1.2 ISC
+- minimatch@9.0.5 ISC
+- minipass@7.1.2 ISC
+- minizlib@3.0.2 MIT
+- mkdirp@3.0.1 MIT
+- ms@2.1.3 MIT
+- nanoid@3.3.11 MIT
+- natural-compare@1.4.0 MIT
+- optionator@0.9.4 MIT
+- p-limit@3.1.0 MIT
+- p-locate@5.0.0 MIT
+- parent-module@1.0.1 MIT
+- path-exists@4.0.0 MIT
+- path-key@3.1.1 MIT
+- picocolors@1.1.1 ISC
+- picomatch@2.3.1 MIT
+- picomatch@4.0.2 MIT
+- postcss@8.5.3 MIT
+- prelude-ls@1.2.1 MIT
+- punycode@2.3.1 MIT
+- queue-microtask@1.2.3 MIT
+- react-dom@19.1.0 MIT
+- react-router@7.6.0 MIT
+- react@19.1.0 MIT
+- resolve-from@4.0.0 MIT
+- reusify@1.1.0 MIT
+- rollup@4.41.0 MIT
+- run-parallel@1.2.0 MIT
+- scheduler@0.26.0 MIT
+- semver@7.7.2 ISC
+- set-cookie-parser@2.7.1 MIT
+- shebang-command@2.0.0 MIT
+- shebang-regex@3.0.0 MIT
+- source-map-js@1.2.1 BSD-3-Clause
+- strip-json-comments@3.1.1 MIT
+- supports-color@7.2.0 MIT
+- tailwindcss@4.1.7 MIT
+- tapable@2.2.2 MIT
+- tar@7.4.3 ISC
+- tinyglobby@0.2.13 MIT
+- to-regex-range@5.0.1 MIT
+- ts-api-utils@2.1.0 MIT
+- type-check@0.4.0 MIT
+- typescript-eslint@8.32.1 MIT
+- typescript@5.8.3 Apache-2.0
+- uri-js@4.4.1 BSD-2-Clause
+- vite@6.3.5 MIT
+- which@2.0.2 ISC
+- word-wrap@1.2.5 MIT
+- yallist@5.0.0 BlueOak-1.0.0
+- yocto-queue@0.1.0 MIT

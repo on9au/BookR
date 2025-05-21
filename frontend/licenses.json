@@ -1,0 +1,1332 @@
+{
+  "@ampproject/remapping@2.3.0": {
+    "licenses": "Apache-2.0",
+    "repository": "https://github.com/ampproject/remapping",
+    "publisher": "Justin Ridgewell",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/@ampproject/remapping",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/@ampproject/remapping/LICENSE"
+  },
+  "@esbuild/linux-x64@0.25.4": {
+    "licenses": "MIT",
+    "repository": "https://github.com/evanw/esbuild",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/@esbuild/linux-x64",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/@esbuild/linux-x64/README.md"
+  },
+  "@eslint-community/eslint-utils@4.7.0": {
+    "licenses": "MIT",
+    "repository": "https://github.com/eslint-community/eslint-utils",
+    "publisher": "Toru Nagashima",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/@eslint-community/eslint-utils",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/@eslint-community/eslint-utils/LICENSE"
+  },
+  "@eslint-community/regexpp@4.12.1": {
+    "licenses": "MIT",
+    "repository": "https://github.com/eslint-community/regexpp",
+    "publisher": "Toru Nagashima",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/@eslint-community/regexpp",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/@eslint-community/regexpp/LICENSE"
+  },
+  "@eslint/config-array@0.20.0": {
+    "licenses": "Apache-2.0",
+    "repository": "https://github.com/eslint/rewrite",
+    "publisher": "Nicholas C. Zakas",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/@eslint/config-array",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/@eslint/config-array/LICENSE"
+  },
+  "@eslint/config-helpers@0.2.2": {
+    "licenses": "Apache-2.0",
+    "repository": "https://github.com/eslint/rewrite",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/@eslint/config-helpers",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/@eslint/config-helpers/LICENSE"
+  },
+  "@eslint/core@0.14.0": {
+    "licenses": "Apache-2.0",
+    "repository": "https://github.com/eslint/rewrite",
+    "publisher": "Nicholas C. Zakas",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/@eslint/core",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/@eslint/core/LICENSE"
+  },
+  "@eslint/eslintrc@3.3.1": {
+    "licenses": "MIT",
+    "repository": "https://github.com/eslint/eslintrc",
+    "publisher": "Nicholas C. Zakas",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/@eslint/eslintrc",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/@eslint/eslintrc/LICENSE"
+  },
+  "@eslint/js@9.27.0": {
+    "licenses": "MIT",
+    "repository": "https://github.com/eslint/eslint",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/@eslint/js",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/@eslint/js/LICENSE"
+  },
+  "@eslint/object-schema@2.1.6": {
+    "licenses": "Apache-2.0",
+    "repository": "https://github.com/eslint/rewrite",
+    "publisher": "Nicholas C. Zakas",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/@eslint/object-schema",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/@eslint/object-schema/LICENSE"
+  },
+  "@eslint/plugin-kit@0.3.1": {
+    "licenses": "Apache-2.0",
+    "repository": "https://github.com/eslint/rewrite",
+    "publisher": "Nicholas C. Zakas",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/@eslint/plugin-kit",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/@eslint/plugin-kit/LICENSE"
+  },
+  "@humanfs/core@0.19.1": {
+    "licenses": "Apache-2.0",
+    "repository": "https://github.com/humanwhocodes/humanfs",
+    "publisher": "Nicholas C. Zakas",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/@humanfs/core",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/@humanfs/core/LICENSE"
+  },
+  "@humanfs/node@0.16.6": {
+    "licenses": "Apache-2.0",
+    "repository": "https://github.com/humanwhocodes/humanfs",
+    "publisher": "Nicholas C. Zakas",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/@humanfs/node",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/@humanfs/node/LICENSE"
+  },
+  "@humanwhocodes/module-importer@1.0.1": {
+    "licenses": "Apache-2.0",
+    "repository": "https://github.com/humanwhocodes/module-importer",
+    "publisher": "Nicholas C. Zaks",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/@humanwhocodes/module-importer",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/@humanwhocodes/module-importer/LICENSE"
+  },
+  "@humanwhocodes/retry@0.3.1": {
+    "licenses": "Apache-2.0",
+    "repository": "https://github.com/humanwhocodes/retry",
+    "publisher": "Nicholas C. Zaks",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/@humanfs/node/node_modules/@humanwhocodes/retry",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/@humanfs/node/node_modules/@humanwhocodes/retry/LICENSE"
+  },
+  "@humanwhocodes/retry@0.4.3": {
+    "licenses": "Apache-2.0",
+    "repository": "https://github.com/humanwhocodes/retry",
+    "publisher": "Nicholas C. Zaks",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/@humanwhocodes/retry",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/@humanwhocodes/retry/LICENSE"
+  },
+  "@isaacs/fs-minipass@4.0.1": {
+    "licenses": "ISC",
+    "repository": "https://github.com/npm/fs-minipass",
+    "publisher": "Isaac Z. Schlueter",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/@isaacs/fs-minipass",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/@isaacs/fs-minipass/LICENSE"
+  },
+  "@jridgewell/gen-mapping@0.3.8": {
+    "licenses": "MIT",
+    "repository": "https://github.com/jridgewell/gen-mapping",
+    "publisher": "Justin Ridgewell",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/@jridgewell/gen-mapping",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/@jridgewell/gen-mapping/LICENSE"
+  },
+  "@jridgewell/resolve-uri@3.1.2": {
+    "licenses": "MIT",
+    "repository": "https://github.com/jridgewell/resolve-uri",
+    "publisher": "Justin Ridgewell",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/@jridgewell/resolve-uri",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/@jridgewell/resolve-uri/LICENSE"
+  },
+  "@jridgewell/set-array@1.2.1": {
+    "licenses": "MIT",
+    "repository": "https://github.com/jridgewell/set-array",
+    "publisher": "Justin Ridgewell",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/@jridgewell/set-array",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/@jridgewell/set-array/LICENSE"
+  },
+  "@jridgewell/sourcemap-codec@1.5.0": {
+    "licenses": "MIT",
+    "repository": "https://github.com/jridgewell/sourcemap-codec",
+    "publisher": "Rich Harris",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/@jridgewell/sourcemap-codec",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/@jridgewell/sourcemap-codec/LICENSE"
+  },
+  "@jridgewell/trace-mapping@0.3.25": {
+    "licenses": "MIT",
+    "repository": "https://github.com/jridgewell/trace-mapping",
+    "publisher": "Justin Ridgewell",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/@jridgewell/trace-mapping",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/@jridgewell/trace-mapping/LICENSE"
+  },
+  "@nodelib/fs.scandir@2.1.5": {
+    "licenses": "MIT",
+    "repository": "https://github.com/nodelib/nodelib/tree/master/packages/fs/fs.scandir",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/@nodelib/fs.scandir",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/@nodelib/fs.scandir/LICENSE"
+  },
+  "@nodelib/fs.stat@2.0.5": {
+    "licenses": "MIT",
+    "repository": "https://github.com/nodelib/nodelib/tree/master/packages/fs/fs.stat",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/@nodelib/fs.stat",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/@nodelib/fs.stat/LICENSE"
+  },
+  "@nodelib/fs.walk@1.2.8": {
+    "licenses": "MIT",
+    "repository": "https://github.com/nodelib/nodelib/tree/master/packages/fs/fs.walk",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/@nodelib/fs.walk",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/@nodelib/fs.walk/LICENSE"
+  },
+  "@rollup/rollup-linux-x64-gnu@4.41.0": {
+    "licenses": "MIT",
+    "repository": "https://github.com/rollup/rollup",
+    "publisher": "Lukas Taegert-Atkinson",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/@rollup/rollup-linux-x64-gnu",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/@rollup/rollup-linux-x64-gnu/README.md"
+  },
+  "@rollup/rollup-linux-x64-musl@4.41.0": {
+    "licenses": "MIT",
+    "repository": "https://github.com/rollup/rollup",
+    "publisher": "Lukas Taegert-Atkinson",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/@rollup/rollup-linux-x64-musl",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/@rollup/rollup-linux-x64-musl/README.md"
+  },
+  "@swc/core-linux-x64-gnu@1.11.24": {
+    "licenses": "Apache-2.0 AND MIT",
+    "repository": "https://github.com/swc-project/swc",
+    "publisher": "강동윤",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/@swc/core-linux-x64-gnu",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/@swc/core-linux-x64-gnu/README.md"
+  },
+  "@swc/core-linux-x64-musl@1.11.24": {
+    "licenses": "Apache-2.0 AND MIT",
+    "repository": "https://github.com/swc-project/swc",
+    "publisher": "강동윤",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/@swc/core-linux-x64-musl",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/@swc/core-linux-x64-musl/README.md"
+  },
+  "@swc/core@1.11.24": {
+    "licenses": "Apache-2.0",
+    "repository": "https://github.com/swc-project/swc",
+    "publisher": "강동윤",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/@swc/core",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/@swc/core/README.md"
+  },
+  "@swc/counter@0.1.3": {
+    "licenses": "Apache-2.0",
+    "repository": "https://github.com/swc-project/pkgs",
+    "publisher": "강동윤",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/@swc/counter",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/@swc/counter/README.md"
+  },
+  "@swc/types@0.1.21": {
+    "licenses": "Apache-2.0",
+    "repository": "https://github.com/swc-project/swc",
+    "publisher": "강동윤",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/@swc/types",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/@swc/types/LICENSE"
+  },
+  "@tailwindcss/node@4.1.7": {
+    "licenses": "MIT",
+    "repository": "https://github.com/tailwindlabs/tailwindcss",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/@tailwindcss/node",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/@tailwindcss/node/LICENSE"
+  },
+  "@tailwindcss/oxide-linux-x64-gnu@4.1.7": {
+    "licenses": "MIT",
+    "repository": "https://github.com/tailwindlabs/tailwindcss",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/@tailwindcss/oxide-linux-x64-gnu",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/@tailwindcss/oxide-linux-x64-gnu/LICENSE"
+  },
+  "@tailwindcss/oxide@4.1.7": {
+    "licenses": "MIT",
+    "repository": "https://github.com/tailwindlabs/tailwindcss",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/@tailwindcss/oxide",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/@tailwindcss/oxide/LICENSE"
+  },
+  "@tailwindcss/vite@4.1.7": {
+    "licenses": "MIT",
+    "repository": "https://github.com/tailwindlabs/tailwindcss",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/@tailwindcss/vite",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/@tailwindcss/vite/LICENSE"
+  },
+  "@types/estree@1.0.7": {
+    "licenses": "MIT",
+    "repository": "https://github.com/DefinitelyTyped/DefinitelyTyped",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/@types/estree",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/@types/estree/LICENSE"
+  },
+  "@types/json-schema@7.0.15": {
+    "licenses": "MIT",
+    "repository": "https://github.com/DefinitelyTyped/DefinitelyTyped",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/@types/json-schema",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/@types/json-schema/LICENSE"
+  },
+  "@types/react-dom@19.1.5": {
+    "licenses": "MIT",
+    "repository": "https://github.com/DefinitelyTyped/DefinitelyTyped",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/@types/react-dom",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/@types/react-dom/LICENSE"
+  },
+  "@types/react@19.1.4": {
+    "licenses": "MIT",
+    "repository": "https://github.com/DefinitelyTyped/DefinitelyTyped",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/@types/react",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/@types/react/LICENSE"
+  },
+  "@typescript-eslint/eslint-plugin@8.32.1": {
+    "licenses": "MIT",
+    "repository": "https://github.com/typescript-eslint/typescript-eslint",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/@typescript-eslint/eslint-plugin",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/@typescript-eslint/eslint-plugin/LICENSE"
+  },
+  "@typescript-eslint/parser@8.32.1": {
+    "licenses": "MIT",
+    "repository": "https://github.com/typescript-eslint/typescript-eslint",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/@typescript-eslint/parser",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/@typescript-eslint/parser/LICENSE"
+  },
+  "@typescript-eslint/scope-manager@8.32.1": {
+    "licenses": "MIT",
+    "repository": "https://github.com/typescript-eslint/typescript-eslint",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/@typescript-eslint/scope-manager",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/@typescript-eslint/scope-manager/LICENSE"
+  },
+  "@typescript-eslint/type-utils@8.32.1": {
+    "licenses": "MIT",
+    "repository": "https://github.com/typescript-eslint/typescript-eslint",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/@typescript-eslint/type-utils",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/@typescript-eslint/type-utils/LICENSE"
+  },
+  "@typescript-eslint/types@8.32.1": {
+    "licenses": "MIT",
+    "repository": "https://github.com/typescript-eslint/typescript-eslint",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/@typescript-eslint/types",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/@typescript-eslint/types/LICENSE"
+  },
+  "@typescript-eslint/typescript-estree@8.32.1": {
+    "licenses": "MIT",
+    "repository": "https://github.com/typescript-eslint/typescript-eslint",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/@typescript-eslint/typescript-estree",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/@typescript-eslint/typescript-estree/LICENSE"
+  },
+  "@typescript-eslint/utils@8.32.1": {
+    "licenses": "MIT",
+    "repository": "https://github.com/typescript-eslint/typescript-eslint",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/@typescript-eslint/utils",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/@typescript-eslint/utils/LICENSE"
+  },
+  "@typescript-eslint/visitor-keys@8.32.1": {
+    "licenses": "MIT",
+    "repository": "https://github.com/typescript-eslint/typescript-eslint",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/@typescript-eslint/visitor-keys",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/@typescript-eslint/visitor-keys/LICENSE"
+  },
+  "@vitejs/plugin-react-swc@3.9.0": {
+    "licenses": "MIT",
+    "repository": "https://github.com/vitejs/vite-plugin-react",
+    "publisher": "Arnaud Barré",
+    "url": "https://github.com/ArnaudBarre",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/@vitejs/plugin-react-swc",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/@vitejs/plugin-react-swc/LICENSE"
+  },
+  "acorn-jsx@5.3.2": {
+    "licenses": "MIT",
+    "repository": "https://github.com/acornjs/acorn-jsx",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/acorn-jsx",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/acorn-jsx/LICENSE"
+  },
+  "acorn@8.14.1": {
+    "licenses": "MIT",
+    "repository": "https://github.com/acornjs/acorn",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/acorn",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/acorn/LICENSE"
+  },
+  "ajv@6.12.6": {
+    "licenses": "MIT",
+    "repository": "https://github.com/ajv-validator/ajv",
+    "publisher": "Evgeny Poberezkin",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/ajv",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/ajv/LICENSE"
+  },
+  "ansi-styles@4.3.0": {
+    "licenses": "MIT",
+    "repository": "https://github.com/chalk/ansi-styles",
+    "publisher": "Sindre Sorhus",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "url": "sindresorhus.com",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/ansi-styles",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/ansi-styles/license"
+  },
+  "argparse@2.0.1": {
+    "licenses": "Python-2.0",
+    "repository": "https://github.com/nodeca/argparse",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/argparse",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/argparse/LICENSE"
+  },
+  "balanced-match@1.0.2": {
+    "licenses": "MIT",
+    "repository": "https://github.com/juliangruber/balanced-match",
+    "publisher": "Julian Gruber",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "url": "http://juliangruber.com",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/balanced-match",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/balanced-match/LICENSE.md"
+  },
+  "brace-expansion@1.1.11": {
+    "licenses": "MIT",
+    "repository": "https://github.com/juliangruber/brace-expansion",
+    "publisher": "Julian Gruber",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "url": "http://juliangruber.com",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/brace-expansion",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/brace-expansion/LICENSE"
+  },
+  "brace-expansion@2.0.1": {
+    "licenses": "MIT",
+    "repository": "https://github.com/juliangruber/brace-expansion",
+    "publisher": "Julian Gruber",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "url": "http://juliangruber.com",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/@typescript-eslint/typescript-estree/node_modules/brace-expansion",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/@typescript-eslint/typescript-estree/node_modules/brace-expansion/LICENSE"
+  },
+  "braces@3.0.3": {
+    "licenses": "MIT",
+    "repository": "https://github.com/micromatch/braces",
+    "publisher": "Jon Schlinkert",
+    "url": "https://github.com/jonschlinkert",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/braces",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/braces/LICENSE"
+  },
+  "callsites@3.1.0": {
+    "licenses": "MIT",
+    "repository": "https://github.com/sindresorhus/callsites",
+    "publisher": "Sindre Sorhus",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "url": "sindresorhus.com",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/callsites",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/callsites/license"
+  },
+  "chalk@4.1.2": {
+    "licenses": "MIT",
+    "repository": "https://github.com/chalk/chalk",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/chalk",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/chalk/license"
+  },
+  "chownr@3.0.0": {
+    "licenses": "BlueOak-1.0.0",
+    "repository": "https://github.com/isaacs/chownr",
+    "publisher": "Isaac Z. Schlueter",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "url": "http://blog.izs.me/",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/chownr",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/chownr/LICENSE.md"
+  },
+  "color-convert@2.0.1": {
+    "licenses": "MIT",
+    "repository": "https://github.com/Qix-/color-convert",
+    "publisher": "Heather Arthur",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/color-convert",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/color-convert/LICENSE"
+  },
+  "color-name@1.1.4": {
+    "licenses": "MIT",
+    "repository": "https://github.com/colorjs/color-name",
+    "publisher": "DY",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/color-name",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/color-name/LICENSE"
+  },
+  "concat-map@0.0.1": {
+    "licenses": "MIT",
+    "repository": "https://github.com/substack/node-concat-map",
+    "publisher": "James Halliday",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "url": "http://substack.net",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/concat-map",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/concat-map/LICENSE"
+  },
+  "cookie@1.0.2": {
+    "licenses": "MIT",
+    "repository": "https://github.com/jshttp/cookie",
+    "publisher": "Roman Shtylman",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/cookie",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/cookie/LICENSE"
+  },
+  "cross-spawn@7.0.6": {
+    "licenses": "MIT",
+    "repository": "https://github.com/moxystudio/node-cross-spawn",
+    "publisher": "André Cruz",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/cross-spawn",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/cross-spawn/LICENSE"
+  },
+  "csstype@3.1.3": {
+    "licenses": "MIT",
+    "repository": "https://github.com/frenic/csstype",
+    "publisher": "Fredrik Nicol",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/csstype",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/csstype/LICENSE"
+  },
+  "debug@4.4.1": {
+    "licenses": "MIT",
+    "repository": "https://github.com/debug-js/debug",
+    "publisher": "Josh Junon",
+    "url": "https://github.com/qix-",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/debug",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/debug/LICENSE"
+  },
+  "deep-is@0.1.4": {
+    "licenses": "MIT",
+    "repository": "https://github.com/thlorenz/deep-is",
+    "publisher": "Thorsten Lorenz",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "url": "http://thlorenz.com",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/deep-is",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/deep-is/LICENSE"
+  },
+  "detect-libc@2.0.4": {
+    "licenses": "Apache-2.0",
+    "repository": "https://github.com/lovell/detect-libc",
+    "publisher": "Lovell Fuller",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/detect-libc",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/detect-libc/LICENSE"
+  },
+  "enhanced-resolve@5.18.1": {
+    "licenses": "MIT",
+    "repository": "https://github.com/webpack/enhanced-resolve",
+    "publisher": "Tobias Koppers @sokra",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/enhanced-resolve",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/enhanced-resolve/LICENSE"
+  },
+  "esbuild@0.25.4": {
+    "licenses": "MIT",
+    "repository": "https://github.com/evanw/esbuild",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/esbuild",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/esbuild/LICENSE.md"
+  },
+  "escape-string-regexp@4.0.0": {
+    "licenses": "MIT",
+    "repository": "https://github.com/sindresorhus/escape-string-regexp",
+    "publisher": "Sindre Sorhus",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "url": "https://sindresorhus.com",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/escape-string-regexp",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/escape-string-regexp/license"
+  },
+  "eslint-plugin-react-hooks@5.2.0": {
+    "licenses": "MIT",
+    "repository": "https://github.com/facebook/react",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/eslint-plugin-react-hooks",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/eslint-plugin-react-hooks/LICENSE"
+  },
+  "eslint-plugin-react-refresh@0.4.20": {
+    "licenses": "MIT",
+    "repository": "https://github.com/ArnaudBarre/eslint-plugin-react-refresh",
+    "publisher": "Arnaud Barré",
+    "url": "https://github.com/ArnaudBarre",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/eslint-plugin-react-refresh",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/eslint-plugin-react-refresh/LICENSE"
+  },
+  "eslint-scope@8.3.0": {
+    "licenses": "BSD-2-Clause",
+    "repository": "https://github.com/eslint/js",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/eslint-scope",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/eslint-scope/LICENSE"
+  },
+  "eslint-visitor-keys@3.4.3": {
+    "licenses": "Apache-2.0",
+    "repository": "https://github.com/eslint/eslint-visitor-keys",
+    "publisher": "Toru Nagashima",
+    "url": "https://github.com/mysticatea",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/@eslint-community/eslint-utils/node_modules/eslint-visitor-keys",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/@eslint-community/eslint-utils/node_modules/eslint-visitor-keys/LICENSE"
+  },
+  "eslint-visitor-keys@4.2.0": {
+    "licenses": "Apache-2.0",
+    "repository": "https://github.com/eslint/js",
+    "publisher": "Toru Nagashima",
+    "url": "https://github.com/mysticatea",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/eslint-visitor-keys",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/eslint-visitor-keys/LICENSE"
+  },
+  "eslint@9.27.0": {
+    "licenses": "MIT",
+    "repository": "https://github.com/eslint/eslint",
+    "publisher": "Nicholas C. Zakas",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/eslint",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/eslint/LICENSE"
+  },
+  "espree@10.3.0": {
+    "licenses": "BSD-2-Clause",
+    "repository": "https://github.com/eslint/js",
+    "publisher": "Nicholas C. Zakas",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/espree",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/espree/LICENSE"
+  },
+  "esquery@1.6.0": {
+    "licenses": "BSD-3-Clause",
+    "repository": "https://github.com/estools/esquery",
+    "publisher": "Joel Feenstra",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/esquery",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/esquery/license.txt"
+  },
+  "esrecurse@4.3.0": {
+    "licenses": "BSD-2-Clause",
+    "repository": "https://github.com/estools/esrecurse",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/esrecurse",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/esrecurse/README.md"
+  },
+  "estraverse@5.3.0": {
+    "licenses": "BSD-2-Clause",
+    "repository": "https://github.com/estools/estraverse",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/estraverse",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/estraverse/LICENSE.BSD"
+  },
+  "esutils@2.0.3": {
+    "licenses": "BSD-2-Clause",
+    "repository": "https://github.com/estools/esutils",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/esutils",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/esutils/LICENSE.BSD"
+  },
+  "fast-deep-equal@3.1.3": {
+    "licenses": "MIT",
+    "repository": "https://github.com/epoberezkin/fast-deep-equal",
+    "publisher": "Evgeny Poberezkin",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/fast-deep-equal",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/fast-deep-equal/LICENSE"
+  },
+  "fast-glob@3.3.3": {
+    "licenses": "MIT",
+    "repository": "https://github.com/mrmlnc/fast-glob",
+    "publisher": "Denis Malinochkin",
+    "url": "https://mrmlnc.com",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/fast-glob",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/fast-glob/LICENSE"
+  },
+  "fast-json-stable-stringify@2.1.0": {
+    "licenses": "MIT",
+    "repository": "https://github.com/epoberezkin/fast-json-stable-stringify",
+    "publisher": "James Halliday",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "url": "http://substack.net",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/fast-json-stable-stringify",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/fast-json-stable-stringify/LICENSE"
+  },
+  "fast-levenshtein@2.0.6": {
+    "licenses": "MIT",
+    "repository": "https://github.com/hiddentao/fast-levenshtein",
+    "publisher": "Ramesh Nair",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "url": "http://www.hiddentao.com/",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/fast-levenshtein",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/fast-levenshtein/LICENSE.md"
+  },
+  "fastq@1.19.1": {
+    "licenses": "ISC",
+    "repository": "https://github.com/mcollina/fastq",
+    "publisher": "Matteo Collina",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/fastq",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/fastq/LICENSE"
+  },
+  "fdir@6.4.4": {
+    "licenses": "MIT",
+    "repository": "https://github.com/thecodrr/fdir",
+    "publisher": "thecodrr",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/tinyglobby/node_modules/fdir",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/tinyglobby/node_modules/fdir/LICENSE"
+  },
+  "file-entry-cache@8.0.0": {
+    "licenses": "MIT",
+    "repository": "https://github.com/jaredwray/file-entry-cache",
+    "publisher": "Jared Wray",
+    "url": "https://jaredwray.com",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/file-entry-cache",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/file-entry-cache/LICENSE"
+  },
+  "fill-range@7.1.1": {
+    "licenses": "MIT",
+    "repository": "https://github.com/jonschlinkert/fill-range",
+    "publisher": "Jon Schlinkert",
+    "url": "https://github.com/jonschlinkert",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/fill-range",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/fill-range/LICENSE"
+  },
+  "find-up@5.0.0": {
+    "licenses": "MIT",
+    "repository": "https://github.com/sindresorhus/find-up",
+    "publisher": "Sindre Sorhus",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "url": "https://sindresorhus.com",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/find-up",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/find-up/license"
+  },
+  "flat-cache@4.0.1": {
+    "licenses": "MIT",
+    "repository": "https://github.com/jaredwray/flat-cache",
+    "publisher": "Jared Wray",
+    "url": "https://jaredwray.com",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/flat-cache",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/flat-cache/LICENSE"
+  },
+  "flatted@3.3.3": {
+    "licenses": "ISC",
+    "repository": "https://github.com/WebReflection/flatted",
+    "publisher": "Andrea Giammarchi",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/flatted",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/flatted/LICENSE"
+  },
+  "glob-parent@5.1.2": {
+    "licenses": "ISC",
+    "repository": "https://github.com/gulpjs/glob-parent",
+    "publisher": "Gulp Team",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "url": "https://gulpjs.com/",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/fast-glob/node_modules/glob-parent",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/fast-glob/node_modules/glob-parent/LICENSE"
+  },
+  "glob-parent@6.0.2": {
+    "licenses": "ISC",
+    "repository": "https://github.com/gulpjs/glob-parent",
+    "publisher": "Gulp Team",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "url": "https://gulpjs.com/",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/glob-parent",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/glob-parent/LICENSE"
+  },
+  "globals@14.0.0": {
+    "licenses": "MIT",
+    "repository": "https://github.com/sindresorhus/globals",
+    "publisher": "Sindre Sorhus",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "url": "https://sindresorhus.com",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/@eslint/eslintrc/node_modules/globals",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/@eslint/eslintrc/node_modules/globals/license"
+  },
+  "globals@16.1.0": {
+    "licenses": "MIT",
+    "repository": "https://github.com/sindresorhus/globals",
+    "publisher": "Sindre Sorhus",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "url": "https://sindresorhus.com",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/globals",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/globals/license"
+  },
+  "graceful-fs@4.2.11": {
+    "licenses": "ISC",
+    "repository": "https://github.com/isaacs/node-graceful-fs",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/graceful-fs",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/graceful-fs/LICENSE"
+  },
+  "graphemer@1.4.0": {
+    "licenses": "MIT",
+    "repository": "https://github.com/flmnt/graphemer",
+    "publisher": "Matt Davies",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "url": "https://github.com/mattpauldavies",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/graphemer",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/graphemer/LICENSE"
+  },
+  "has-flag@4.0.0": {
+    "licenses": "MIT",
+    "repository": "https://github.com/sindresorhus/has-flag",
+    "publisher": "Sindre Sorhus",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "url": "sindresorhus.com",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/has-flag",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/has-flag/license"
+  },
+  "ignore@5.3.2": {
+    "licenses": "MIT",
+    "repository": "https://github.com/kaelzhang/node-ignore",
+    "publisher": "kael",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/ignore",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/ignore/LICENSE-MIT"
+  },
+  "ignore@7.0.4": {
+    "licenses": "MIT",
+    "repository": "https://github.com/kaelzhang/node-ignore",
+    "publisher": "kael",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/@typescript-eslint/eslint-plugin/node_modules/ignore",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/@typescript-eslint/eslint-plugin/node_modules/ignore/LICENSE-MIT"
+  },
+  "import-fresh@3.3.1": {
+    "licenses": "MIT",
+    "repository": "https://github.com/sindresorhus/import-fresh",
+    "publisher": "Sindre Sorhus",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "url": "https://sindresorhus.com",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/import-fresh",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/import-fresh/license"
+  },
+  "imurmurhash@0.1.4": {
+    "licenses": "MIT",
+    "repository": "https://github.com/jensyt/imurmurhash-js",
+    "publisher": "Jens Taylor",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "url": "https://github.com/homebrewing",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/imurmurhash",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/imurmurhash/README.md"
+  },
+  "is-extglob@2.1.1": {
+    "licenses": "MIT",
+    "repository": "https://github.com/jonschlinkert/is-extglob",
+    "publisher": "Jon Schlinkert",
+    "url": "https://github.com/jonschlinkert",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/is-extglob",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/is-extglob/LICENSE"
+  },
+  "is-glob@4.0.3": {
+    "licenses": "MIT",
+    "repository": "https://github.com/micromatch/is-glob",
+    "publisher": "Jon Schlinkert",
+    "url": "https://github.com/jonschlinkert",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/is-glob",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/is-glob/LICENSE"
+  },
+  "is-number@7.0.0": {
+    "licenses": "MIT",
+    "repository": "https://github.com/jonschlinkert/is-number",
+    "publisher": "Jon Schlinkert",
+    "url": "https://github.com/jonschlinkert",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/is-number",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/is-number/LICENSE"
+  },
+  "isexe@2.0.0": {
+    "licenses": "ISC",
+    "repository": "https://github.com/isaacs/isexe",
+    "publisher": "Isaac Z. Schlueter",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "url": "http://blog.izs.me/",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/isexe",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/isexe/LICENSE"
+  },
+  "jiti@2.4.2": {
+    "licenses": "MIT",
+    "repository": "https://github.com/unjs/jiti",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/jiti",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/jiti/LICENSE"
+  },
+  "js-yaml@4.1.0": {
+    "licenses": "MIT",
+    "repository": "https://github.com/nodeca/js-yaml",
+    "publisher": "Vladimir Zapparov",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/js-yaml",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/js-yaml/LICENSE"
+  },
+  "json-buffer@3.0.1": {
+    "licenses": "MIT",
+    "repository": "https://github.com/dominictarr/json-buffer",
+    "publisher": "Dominic Tarr",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "url": "http://dominictarr.com",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/json-buffer",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/json-buffer/LICENSE"
+  },
+  "json-schema-traverse@0.4.1": {
+    "licenses": "MIT",
+    "repository": "https://github.com/epoberezkin/json-schema-traverse",
+    "publisher": "Evgeny Poberezkin",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/json-schema-traverse",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/json-schema-traverse/LICENSE"
+  },
+  "json-stable-stringify-without-jsonify@1.0.1": {
+    "licenses": "MIT",
+    "repository": "https://github.com/samn/json-stable-stringify",
+    "publisher": "James Halliday",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "url": "http://substack.net",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/json-stable-stringify-without-jsonify",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/json-stable-stringify-without-jsonify/LICENSE"
+  },
+  "bookr-frontend@0.0.0": {
+    "licenses": "UNLICENSED",
+    "private": true,
+    "path": "/home/djpro/Projects/bookr/frontend"
+  },
+  "keyv@4.5.4": {
+    "licenses": "MIT",
+    "repository": "https://github.com/jaredwray/keyv",
+    "publisher": "Jared Wray",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "url": "http://jaredwray.com",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/keyv",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/keyv/README.md"
+  },
+  "levn@0.4.1": {
+    "licenses": "MIT",
+    "repository": "https://github.com/gkz/levn",
+    "publisher": "George Zahariev",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/levn",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/levn/LICENSE"
+  },
+  "lightningcss-linux-x64-gnu@1.30.1": {
+    "licenses": "MPL-2.0",
+    "repository": "https://github.com/parcel-bundler/lightningcss",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/lightningcss-linux-x64-gnu",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/lightningcss-linux-x64-gnu/LICENSE"
+  },
+  "lightningcss@1.30.1": {
+    "licenses": "MPL-2.0",
+    "repository": "https://github.com/parcel-bundler/lightningcss",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/lightningcss",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/lightningcss/LICENSE"
+  },
+  "locate-path@6.0.0": {
+    "licenses": "MIT",
+    "repository": "https://github.com/sindresorhus/locate-path",
+    "publisher": "Sindre Sorhus",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "url": "https://sindresorhus.com",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/locate-path",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/locate-path/license"
+  },
+  "lodash.merge@4.6.2": {
+    "licenses": "MIT",
+    "repository": "https://github.com/lodash/lodash",
+    "publisher": "John-David Dalton",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/lodash.merge",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/lodash.merge/LICENSE"
+  },
+  "magic-string@0.30.17": {
+    "licenses": "MIT",
+    "repository": "https://github.com/rich-harris/magic-string",
+    "publisher": "Rich Harris",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/magic-string",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/magic-string/LICENSE"
+  },
+  "merge2@1.4.1": {
+    "licenses": "MIT",
+    "repository": "https://github.com/teambition/merge2",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/merge2",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/merge2/LICENSE"
+  },
+  "micromatch@4.0.8": {
+    "licenses": "MIT",
+    "repository": "https://github.com/micromatch/micromatch",
+    "publisher": "Jon Schlinkert",
+    "url": "https://github.com/jonschlinkert",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/micromatch",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/micromatch/LICENSE"
+  },
+  "minimatch@3.1.2": {
+    "licenses": "ISC",
+    "repository": "https://github.com/isaacs/minimatch",
+    "publisher": "Isaac Z. Schlueter",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "url": "http://blog.izs.me",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/minimatch",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/minimatch/LICENSE"
+  },
+  "minimatch@9.0.5": {
+    "licenses": "ISC",
+    "repository": "https://github.com/isaacs/minimatch",
+    "publisher": "Isaac Z. Schlueter",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "url": "http://blog.izs.me",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/@typescript-eslint/typescript-estree/node_modules/minimatch",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/@typescript-eslint/typescript-estree/node_modules/minimatch/LICENSE"
+  },
+  "minipass@7.1.2": {
+    "licenses": "ISC",
+    "repository": "https://github.com/isaacs/minipass",
+    "publisher": "Isaac Z. Schlueter",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "url": "http://blog.izs.me/",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/minipass",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/minipass/LICENSE"
+  },
+  "minizlib@3.0.2": {
+    "licenses": "MIT",
+    "repository": "https://github.com/isaacs/minizlib",
+    "publisher": "Isaac Z. Schlueter",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "url": "http://blog.izs.me/",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/minizlib",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/minizlib/LICENSE"
+  },
+  "mkdirp@3.0.1": {
+    "licenses": "MIT",
+    "repository": "https://github.com/isaacs/node-mkdirp",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/mkdirp",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/mkdirp/LICENSE"
+  },
+  "ms@2.1.3": {
+    "licenses": "MIT",
+    "repository": "https://github.com/vercel/ms",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/ms",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/ms/license.md"
+  },
+  "nanoid@3.3.11": {
+    "licenses": "MIT",
+    "repository": "https://github.com/ai/nanoid",
+    "publisher": "Andrey Sitnik",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/nanoid",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/nanoid/LICENSE"
+  },
+  "natural-compare@1.4.0": {
+    "licenses": "MIT",
+    "repository": "https://github.com/litejs/natural-compare-lite",
+    "publisher": "Lauri Rooden",
+    "url": "https://github.com/litejs/natural-compare-lite",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/natural-compare",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/natural-compare/README.md"
+  },
+  "optionator@0.9.4": {
+    "licenses": "MIT",
+    "repository": "https://github.com/gkz/optionator",
+    "publisher": "George Zahariev",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/optionator",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/optionator/LICENSE"
+  },
+  "p-limit@3.1.0": {
+    "licenses": "MIT",
+    "repository": "https://github.com/sindresorhus/p-limit",
+    "publisher": "Sindre Sorhus",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "url": "https://sindresorhus.com",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/p-limit",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/p-limit/license"
+  },
+  "p-locate@5.0.0": {
+    "licenses": "MIT",
+    "repository": "https://github.com/sindresorhus/p-locate",
+    "publisher": "Sindre Sorhus",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "url": "https://sindresorhus.com",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/p-locate",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/p-locate/license"
+  },
+  "parent-module@1.0.1": {
+    "licenses": "MIT",
+    "repository": "https://github.com/sindresorhus/parent-module",
+    "publisher": "Sindre Sorhus",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "url": "sindresorhus.com",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/parent-module",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/parent-module/license"
+  },
+  "path-exists@4.0.0": {
+    "licenses": "MIT",
+    "repository": "https://github.com/sindresorhus/path-exists",
+    "publisher": "Sindre Sorhus",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "url": "sindresorhus.com",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/path-exists",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/path-exists/license"
+  },
+  "path-key@3.1.1": {
+    "licenses": "MIT",
+    "repository": "https://github.com/sindresorhus/path-key",
+    "publisher": "Sindre Sorhus",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "url": "sindresorhus.com",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/path-key",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/path-key/license"
+  },
+  "picocolors@1.1.1": {
+    "licenses": "ISC",
+    "repository": "https://github.com/alexeyraspopov/picocolors",
+    "publisher": "Alexey Raspopov",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/picocolors",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/picocolors/LICENSE"
+  },
+  "picomatch@2.3.1": {
+    "licenses": "MIT",
+    "repository": "https://github.com/micromatch/picomatch",
+    "publisher": "Jon Schlinkert",
+    "url": "https://github.com/jonschlinkert",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/picomatch",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/picomatch/LICENSE"
+  },
+  "picomatch@4.0.2": {
+    "licenses": "MIT",
+    "repository": "https://github.com/micromatch/picomatch",
+    "publisher": "Jon Schlinkert",
+    "url": "https://github.com/jonschlinkert",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/tinyglobby/node_modules/picomatch",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/tinyglobby/node_modules/picomatch/LICENSE"
+  },
+  "postcss@8.5.3": {
+    "licenses": "MIT",
+    "repository": "https://github.com/postcss/postcss",
+    "publisher": "Andrey Sitnik",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/postcss",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/postcss/LICENSE"
+  },
+  "prelude-ls@1.2.1": {
+    "licenses": "MIT",
+    "repository": "https://github.com/gkz/prelude-ls",
+    "publisher": "George Zahariev",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/prelude-ls",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/prelude-ls/LICENSE"
+  },
+  "punycode@2.3.1": {
+    "licenses": "MIT",
+    "repository": "https://github.com/mathiasbynens/punycode.js",
+    "publisher": "Mathias Bynens",
+    "url": "https://mathiasbynens.be/",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/punycode",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/punycode/LICENSE-MIT.txt"
+  },
+  "queue-microtask@1.2.3": {
+    "licenses": "MIT",
+    "repository": "https://github.com/feross/queue-microtask",
+    "publisher": "Feross Aboukhadijeh",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "url": "https://feross.org",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/queue-microtask",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/queue-microtask/LICENSE"
+  },
+  "react-dom@19.1.0": {
+    "licenses": "MIT",
+    "repository": "https://github.com/facebook/react",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/react-dom",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/react-dom/LICENSE"
+  },
+  "react-router@7.6.0": {
+    "licenses": "MIT",
+    "repository": "https://github.com/remix-run/react-router",
+    "publisher": "Remix Software",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/react-router",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/react-router/LICENSE.md"
+  },
+  "react@19.1.0": {
+    "licenses": "MIT",
+    "repository": "https://github.com/facebook/react",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/react",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/react/LICENSE"
+  },
+  "resolve-from@4.0.0": {
+    "licenses": "MIT",
+    "repository": "https://github.com/sindresorhus/resolve-from",
+    "publisher": "Sindre Sorhus",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "url": "sindresorhus.com",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/resolve-from",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/resolve-from/license"
+  },
+  "reusify@1.1.0": {
+    "licenses": "MIT",
+    "repository": "https://github.com/mcollina/reusify",
+    "publisher": "Matteo Collina",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/reusify",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/reusify/LICENSE"
+  },
+  "rollup@4.41.0": {
+    "licenses": "MIT",
+    "repository": "https://github.com/rollup/rollup",
+    "publisher": "Rich Harris",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/rollup",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/rollup/LICENSE.md"
+  },
+  "run-parallel@1.2.0": {
+    "licenses": "MIT",
+    "repository": "https://github.com/feross/run-parallel",
+    "publisher": "Feross Aboukhadijeh",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "url": "https://feross.org",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/run-parallel",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/run-parallel/LICENSE"
+  },
+  "scheduler@0.26.0": {
+    "licenses": "MIT",
+    "repository": "https://github.com/facebook/react",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/scheduler",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/scheduler/LICENSE"
+  },
+  "semver@7.7.2": {
+    "licenses": "ISC",
+    "repository": "https://github.com/npm/node-semver",
+    "publisher": "GitHub Inc.",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/semver",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/semver/LICENSE"
+  },
+  "set-cookie-parser@2.7.1": {
+    "licenses": "MIT",
+    "repository": "https://github.com/nfriedly/set-cookie-parser",
+    "publisher": "Nathan Friedly",
+    "url": "http://nfriedly.com/",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/set-cookie-parser",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/set-cookie-parser/LICENSE"
+  },
+  "shebang-command@2.0.0": {
+    "licenses": "MIT",
+    "repository": "https://github.com/kevva/shebang-command",
+    "publisher": "Kevin Mårtensson",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "url": "github.com/kevva",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/shebang-command",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/shebang-command/license"
+  },
+  "shebang-regex@3.0.0": {
+    "licenses": "MIT",
+    "repository": "https://github.com/sindresorhus/shebang-regex",
+    "publisher": "Sindre Sorhus",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "url": "sindresorhus.com",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/shebang-regex",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/shebang-regex/license"
+  },
+  "source-map-js@1.2.1": {
+    "licenses": "BSD-3-Clause",
+    "repository": "https://github.com/7rulnik/source-map-js",
+    "publisher": "Valentin 7rulnik Semirulnik",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/source-map-js",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/source-map-js/LICENSE"
+  },
+  "strip-json-comments@3.1.1": {
+    "licenses": "MIT",
+    "repository": "https://github.com/sindresorhus/strip-json-comments",
+    "publisher": "Sindre Sorhus",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "url": "https://sindresorhus.com",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/strip-json-comments",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/strip-json-comments/license"
+  },
+  "supports-color@7.2.0": {
+    "licenses": "MIT",
+    "repository": "https://github.com/chalk/supports-color",
+    "publisher": "Sindre Sorhus",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "url": "sindresorhus.com",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/supports-color",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/supports-color/license"
+  },
+  "tailwindcss@4.1.7": {
+    "licenses": "MIT",
+    "repository": "https://github.com/tailwindlabs/tailwindcss",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/tailwindcss",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/tailwindcss/LICENSE"
+  },
+  "tapable@2.2.2": {
+    "licenses": "MIT",
+    "repository": "https://github.com/webpack/tapable",
+    "publisher": "Tobias Koppers @sokra",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/tapable",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/tapable/LICENSE"
+  },
+  "tar@7.4.3": {
+    "licenses": "ISC",
+    "repository": "https://github.com/isaacs/node-tar",
+    "publisher": "Isaac Z. Schlueter",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/tar",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/tar/LICENSE"
+  },
+  "tinyglobby@0.2.13": {
+    "licenses": "MIT",
+    "repository": "https://github.com/SuperchupuDev/tinyglobby",
+    "publisher": "Superchupu",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/tinyglobby",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/tinyglobby/LICENSE"
+  },
+  "to-regex-range@5.0.1": {
+    "licenses": "MIT",
+    "repository": "https://github.com/micromatch/to-regex-range",
+    "publisher": "Jon Schlinkert",
+    "url": "https://github.com/jonschlinkert",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/to-regex-range",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/to-regex-range/LICENSE"
+  },
+  "ts-api-utils@2.1.0": {
+    "licenses": "MIT",
+    "repository": "https://github.com/JoshuaKGoldberg/ts-api-utils",
+    "publisher": "JoshuaKGoldberg",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/ts-api-utils",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/ts-api-utils/LICENSE.md"
+  },
+  "type-check@0.4.0": {
+    "licenses": "MIT",
+    "repository": "https://github.com/gkz/type-check",
+    "publisher": "George Zahariev",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/type-check",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/type-check/LICENSE"
+  },
+  "typescript-eslint@8.32.1": {
+    "licenses": "MIT",
+    "repository": "https://github.com/typescript-eslint/typescript-eslint",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/typescript-eslint",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/typescript-eslint/LICENSE"
+  },
+  "typescript@5.8.3": {
+    "licenses": "Apache-2.0",
+    "repository": "https://github.com/microsoft/TypeScript",
+    "publisher": "Microsoft Corp.",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/typescript",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/typescript/LICENSE.txt"
+  },
+  "uri-js@4.4.1": {
+    "licenses": "BSD-2-Clause",
+    "repository": "https://github.com/garycourt/uri-js",
+    "publisher": "Gary Court",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/uri-js",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/uri-js/LICENSE"
+  },
+  "vite@6.3.5": {
+    "licenses": "MIT",
+    "repository": "https://github.com/vitejs/vite",
+    "publisher": "Evan You",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/vite",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/vite/LICENSE.md"
+  },
+  "which@2.0.2": {
+    "licenses": "ISC",
+    "repository": "https://github.com/isaacs/node-which",
+    "publisher": "Isaac Z. Schlueter",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "url": "http://blog.izs.me",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/which",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/which/LICENSE"
+  },
+  "word-wrap@1.2.5": {
+    "licenses": "MIT",
+    "repository": "https://github.com/jonschlinkert/word-wrap",
+    "publisher": "Jon Schlinkert",
+    "url": "https://github.com/jonschlinkert",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/word-wrap",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/word-wrap/LICENSE"
+  },
+  "yallist@5.0.0": {
+    "licenses": "BlueOak-1.0.0",
+    "repository": "https://github.com/isaacs/yallist",
+    "publisher": "Isaac Z. Schlueter",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "url": "http://blog.izs.me/",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/yallist",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/yallist/LICENSE.md"
+  },
+  "yocto-queue@0.1.0": {
+    "licenses": "MIT",
+    "repository": "https://github.com/sindresorhus/yocto-queue",
+    "publisher": "Sindre Sorhus",
+    "email": "151502370+on9au@users.noreply.github.com",
+    "url": "https://sindresorhus.com",
+    "path": "/home/djpro/Projects/bookr/frontend/node_modules/yocto-queue",
+    "licenseFile": "/home/djpro/Projects/bookr/frontend/node_modules/yocto-queue/license"
+  }
+}
+
