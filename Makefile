@@ -110,11 +110,11 @@ endif
 
 .PHONY: migrate-run
 migrate-run:
-	cd $(BACKEND) && DATABASE_URL=$(DATABASE_URL) sqlx migrate run
+	cd $(BACKEND) && sqlx migrate run
 
 .PHONY: migrate-reset
 migrate-reset:
-	cd $(BACKEND) && DATABASE_URL=$(DATABASE_URL) sqlx migrate reset
+	cd $(BACKEND) && sqlx migrate reset
 
 # --- SHARED TASKS ---
 
