@@ -10,10 +10,15 @@ use crate::config::GLOBAL_CONFIG;
 ///
 /// Called by [`main()`] during application startup.
 ///
+/// # Errors
+/// Returns an error if:
+/// - Any of the initialization steps fail.
+/// - The Axum server fails to start, or returns an error during runtime.
+///
 /// # Panics
 /// Panics if environment variables or configuration are invalid.
 pub async fn init() -> anyhow::Result<()> {
-    let db_pool = init_db().await?;
+    let _db_pool = init_db().await?;
 
     Ok(())
 }

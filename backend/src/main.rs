@@ -9,5 +9,16 @@ async fn main() {
     tracing_subscriber::fmt::init();
 
     // Start the backend server
-    init().await;
+    init().await.unwrap_or_else(|e| {
+        tracing::error!("Backend terminated with error: {}", e);
+        tracing::error!("Backtrace: \n{}", e.backtrace());
+        tracing::error!(
+            "Chain: \n{}",
+            e.chain()
+                .map(|e| format!("  - {}", e))
+                .collect::<Vec<_>>()
+                .join("\n")
+        );
+        std::process::exit(1);
+    });
 }

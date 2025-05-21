@@ -21,4 +21,5 @@
 #![warn(trivial_casts, trivial_numeric_casts)]
 
 pub mod config;
+pub mod db;
 pub mod init;
