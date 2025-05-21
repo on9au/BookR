@@ -2,6 +2,12 @@
 name = "bookr-backend"
 version = "0.1.0"
 edition = "2024"
+description = "Backend for the BookR System"
+authors = [
+    "Dylan Jong <151502370+on9au@users.noreply.github.com>",             # VSV email for SAT purposes
+    "Dylan Jong <151502370+on9au@users.noreply.github.com>", # BookR email for SAT purposes
+]
+license = "UNLICENSED" # This project is not intended for public release
 
 [[bin]]
 name = "bookr"
@@ -27,3 +33,10 @@ sqlx = { version = "0.7", features = [
     "sqlite",
     "chrono",
 ] }
+
+# Dotenvy
+dotenvy = "0.15.7"
+
+# Tracing (logging)
+tracing = "0.1.41"
+tracing-subscriber = "0.3.19"
