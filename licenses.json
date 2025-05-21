@@ -18,15 +18,6 @@
     "description": "A simple clean-room implementation of the Adler-32 checksum"
   },
   {
-    "name": "ahash",
-    "version": "0.8.12",
-    "authors": "Tom Kaitchuck <151502370+on9au@users.noreply.github.com>",
-    "repository": "https://github.com/tkaitchuck/ahash",
-    "license": "Apache-2.0 OR MIT",
-    "license_file": null,
-    "description": "A non-cryptographic hash function using AES-NI for high performance"
-  },
-  {
     "name": "allocator-api2",
     "version": "0.2.21",
     "authors": "Zakarum <151502370+on9au@users.noreply.github.com>",
@@ -109,8 +100,8 @@
   },
   {
     "name": "base64",
-    "version": "0.21.7",
-    "authors": "Alice Maz <151502370+on9au@users.noreply.github.com>|Marshall Pierce <151502370+on9au@users.noreply.github.com>",
+    "version": "0.22.1",
+    "authors": "Marshall Pierce <151502370+on9au@users.noreply.github.com>",
     "repository": "https://github.com/marshallpierce/rust-base64",
     "license": "Apache-2.0 OR MIT",
     "license_file": null,
@@ -196,6 +187,15 @@
     "license": "Apache-2.0 OR MIT",
     "license_file": null,
     "description": "Date and time library for Rust"
+  },
+  {
+    "name": "concurrent-queue",
+    "version": "2.5.0",
+    "authors": "Stjepan Glavina <151502370+on9au@users.noreply.github.com>|Taiki Endo <151502370+on9au@users.noreply.github.com>|John Nunley <151502370+on9au@users.noreply.github.com>",
+    "repository": "https://github.com/smol-rs/concurrent-queue",
+    "license": "Apache-2.0 OR MIT",
+    "license_file": null,
+    "description": "Concurrent multi-producer multi-consumer queue"
   },
   {
     "name": "const-oid",
@@ -333,15 +333,6 @@
     "description": "Traits for key comparison in maps."
   },
   {
-    "name": "errno",
-    "version": "0.3.12",
-    "authors": "Chris Wong <151502370+on9au@users.noreply.github.com>|Dan Gohman <151502370+on9au@users.noreply.github.com>",
-    "repository": "https://github.com/lambda-fairy/rust-errno",
-    "license": "Apache-2.0 OR MIT",
-    "license_file": null,
-    "description": "Cross-platform interface to the `errno` variable."
-  },
-  {
     "name": "etcetera",
     "version": "0.8.0",
     "authors": null,
@@ -352,21 +343,12 @@
   },
   {
     "name": "event-listener",
-    "version": "2.5.3",
-    "authors": "Stjepan Glavina <151502370+on9au@users.noreply.github.com>",
+    "version": "5.4.0",
+    "authors": "Stjepan Glavina <151502370+on9au@users.noreply.github.com>|John Nunley <151502370+on9au@users.noreply.github.com>",
     "repository": "https://github.com/smol-rs/event-listener",
     "license": "Apache-2.0 OR MIT",
     "license_file": null,
     "description": "Notify async tasks or threads"
-  },
-  {
-    "name": "fastrand",
-    "version": "2.3.0",
-    "authors": "Stjepan Glavina <151502370+on9au@users.noreply.github.com>",
-    "repository": "https://github.com/smol-rs/fastrand",
-    "license": "Apache-2.0 OR MIT",
-    "license_file": null,
-    "description": "A simple and fast random number generator"
   },
   {
     "name": "flume",
@@ -385,6 +367,15 @@
     "license": "Apache-2.0 OR MIT",
     "license_file": null,
     "description": "Fowler–Noll–Vo hash function"
+  },
+  {
+    "name": "foldhash",
+    "version": "0.1.5",
+    "authors": "Orson Peters <151502370+on9au@users.noreply.github.com>",
+    "repository": "https://github.com/orlp/foldhash",
+    "license": "Zlib",
+    "license_file": null,
+    "description": "A fast, non-cryptographic, minimally DoS-resistant hashing algorithm."
   },
   {
     "name": "form_urlencoded",
@@ -486,15 +477,6 @@
     "description": "A small cross-platform library for retrieving random data from system source"
   },
   {
-    "name": "getrandom",
-    "version": "0.3.3",
-    "authors": "The Rand Project Developers",
-    "repository": "https://github.com/rust-random/getrandom",
-    "license": "Apache-2.0 OR MIT",
-    "license_file": null,
-    "description": "A small cross-platform library for retrieving random data from system source"
-  },
-  {
     "name": "gimli",
     "version": "0.31.1",
     "authors": null,
@@ -502,15 +484,6 @@
     "license": "Apache-2.0 OR MIT",
     "license_file": null,
     "description": "A library for reading and writing the DWARF debugging format."
-  },
-  {
-    "name": "hashbrown",
-    "version": "0.14.5",
-    "authors": "Amanieu d'Antras <151502370+on9au@users.noreply.github.com>",
-    "repository": "https://github.com/rust-lang/hashbrown",
-    "license": "Apache-2.0 OR MIT",
-    "license_file": null,
-    "description": "A Rust port of Google's SwissTable hash map"
   },
   {
     "name": "hashbrown",
@@ -523,7 +496,7 @@
   },
   {
     "name": "hashlink",
-    "version": "0.8.4",
+    "version": "0.10.0",
     "authors": "kyren <151502370+on9au@users.noreply.github.com>",
     "repository": "https://github.com/kyren/hashlink",
     "license": "Apache-2.0 OR MIT",
@@ -532,8 +505,8 @@
   },
   {
     "name": "heck",
-    "version": "0.4.1",
-    "authors": "Without Boats <151502370+on9au@users.noreply.github.com>",
+    "version": "0.5.0",
+    "authors": null,
     "repository": "https://github.com/withoutboats/heck",
     "license": "Apache-2.0 OR MIT",
     "license_file": null,
@@ -802,21 +775,12 @@
   },
   {
     "name": "libsqlite3-sys",
-    "version": "0.27.0",
+    "version": "0.30.1",
     "authors": "The rusqlite developers",
     "repository": "https://github.com/rusqlite/rusqlite",
     "license": "MIT",
     "license_file": null,
     "description": "Native bindings to the libsqlite3 library"
-  },
-  {
-    "name": "linux-raw-sys",
-    "version": "0.9.4",
-    "authors": "Dan Gohman <151502370+on9au@users.noreply.github.com>",
-    "repository": "https://github.com/sunfishcode/linux-raw-sys",
-    "license": "Apache-2.0 OR Apache-2.0 WITH LLVM-exception OR MIT",
-    "license_file": null,
-    "description": "Generated bindings for Linux's userspace API"
   },
   {
     "name": "litemap",
@@ -882,15 +846,6 @@
     "description": "Strongly Typed Mimes"
   },
   {
-    "name": "minimal-lexical",
-    "version": "0.2.1",
-    "authors": "Alex Huszagh <151502370+on9au@users.noreply.github.com>",
-    "repository": "https://github.com/Alexhuszagh/minimal-lexical",
-    "license": "Apache-2.0 OR MIT",
-    "license_file": null,
-    "description": "Fast float parsing conversion routines."
-  },
-  {
     "name": "miniz_oxide",
     "version": "0.8.8",
     "authors": "Frommi <151502370+on9au@users.noreply.github.com>|oyvindln <151502370+on9au@users.noreply.github.com>|Rich Geldreich 151502370+on9au@users.noreply.github.com",
@@ -907,15 +862,6 @@
     "license": "MIT",
     "license_file": null,
     "description": "Lightweight non-blocking I/O."
-  },
-  {
-    "name": "nom",
-    "version": "7.1.3",
-    "authors": "151502370+on9au@users.noreply.github.com",
-    "repository": "https://github.com/Geal/nom",
-    "license": "MIT",
-    "license_file": null,
-    "description": "A byte-oriented, zero-copy, parser combinators library"
   },
   {
     "name": "nu-ansi-term",
@@ -990,6 +936,15 @@
     "description": "Provides a macro to simplify operator overloading."
   },
   {
+    "name": "parking",
+    "version": "2.2.1",
+    "authors": "Stjepan Glavina <151502370+on9au@users.noreply.github.com>|The Rust Project Developers",
+    "repository": "https://github.com/smol-rs/parking",
+    "license": "Apache-2.0 OR MIT",
+    "license_file": null,
+    "description": "Thread parking and unparking"
+  },
+  {
     "name": "parking_lot",
     "version": "0.12.3",
     "authors": "Amanieu d'Antras <151502370+on9au@users.noreply.github.com>",
@@ -1006,15 +961,6 @@
     "license": "Apache-2.0 OR MIT",
     "license_file": null,
     "description": "An advanced API for creating custom synchronization primitives."
-  },
-  {
-    "name": "paste",
-    "version": "1.0.15",
-    "authors": "David Tolnay <151502370+on9au@users.noreply.github.com>",
-    "repository": "https://github.com/dtolnay/paste",
-    "license": "Apache-2.0 OR MIT",
-    "license_file": null,
-    "description": "Macros for all your token pasting needs"
   },
   {
     "name": "pem-rfc7468",
@@ -1116,15 +1062,6 @@
     "description": "Quasi-quoting macro quote!(...)"
   },
   {
-    "name": "r-efi",
-    "version": "5.2.0",
-    "authors": null,
-    "repository": "https://github.com/r-efi/r-efi",
-    "license": "Apache-2.0 OR LGPL-2.1-or-later OR MIT",
-    "license_file": null,
-    "description": "UEFI Reference Specification Protocol Constants and Definitions"
-  },
-  {
     "name": "rand",
     "version": "0.8.5",
     "authors": "The Rand Project Developers|The Rust Project Developers",
@@ -1188,17 +1125,8 @@
     "description": "Rust compiler symbol demangling."
   },
   {
-    "name": "rustix",
-    "version": "1.0.7",
-    "authors": "Dan Gohman <151502370+on9au@users.noreply.github.com>|Jakub Konka <151502370+on9au@users.noreply.github.com>",
-    "repository": "https://github.com/bytecodealliance/rustix",
-    "license": "Apache-2.0 OR Apache-2.0 WITH LLVM-exception OR MIT",
-    "license_file": null,
-    "description": "Safe Rust bindings to POSIX/Unix/Linux/Winsock-like syscalls"
-  },
-  {
     "name": "rustls",
-    "version": "0.21.12",
+    "version": "0.23.27",
     "authors": null,
     "repository": "https://github.com/rustls/rustls",
     "license": "Apache-2.0 OR ISC OR MIT",
@@ -1206,17 +1134,17 @@
     "description": "Rustls is a modern TLS library written in Rust."
   },
   {
-    "name": "rustls-pemfile",
-    "version": "1.0.4",
+    "name": "rustls-pki-types",
+    "version": "1.12.0",
     "authors": null,
-    "repository": "https://github.com/rustls/pemfile",
-    "license": "Apache-2.0 OR ISC OR MIT",
+    "repository": "https://github.com/rustls/pki-types",
+    "license": "Apache-2.0 OR MIT",
     "license_file": null,
-    "description": "Basic .pem file parser for keys and certificates"
+    "description": "Shared types for the rustls PKI ecosystem"
   },
   {
     "name": "rustls-webpki",
-    "version": "0.101.7",
+    "version": "0.103.3",
     "authors": null,
     "repository": "https://github.com/rustls/webpki",
     "license": "ISC",
@@ -1249,15 +1177,6 @@
     "license": "Apache-2.0 OR MIT",
     "license_file": null,
     "description": "A RAII scope guard that will run a given closure when it goes out of scope, even if the code between panics (assuming unwinding panic).  Defines the macros `defer!`, `defer_on_unwind!`, `defer_on_success!` as shorthands for guards with one of the implemented strategies."
-  },
-  {
-    "name": "sct",
-    "version": "0.7.1",
-    "authors": "Joseph Birr-Pixton <151502370+on9au@users.noreply.github.com>",
-    "repository": "https://github.com/rustls/sct.rs",
-    "license": "Apache-2.0 OR ISC OR MIT",
-    "license_file": null,
-    "description": "Certificate transparency SCT verification library"
   },
   {
     "name": "serde",
@@ -1404,17 +1323,8 @@
     "description": "X.509 Subject Public Key Info (RFC5280) describing public keys as well as their associated AlgorithmIdentifiers (i.e. OIDs)"
   },
   {
-    "name": "sqlformat",
-    "version": "0.2.6",
-    "authors": "Josh Holmer <151502370+on9au@users.noreply.github.com>",
-    "repository": "https://github.com/shssoichiro/sqlformat-rs",
-    "license": "Apache-2.0 OR MIT",
-    "license_file": null,
-    "description": "Formats whitespace in a SQL string to make it easier to read"
-  },
-  {
     "name": "sqlx",
-    "version": "0.7.4",
+    "version": "0.8.6",
     "authors": "Ryan Leckey <151502370+on9au@users.noreply.github.com>|Austin Bonander <151502370+on9au@users.noreply.github.com>|Chloe Ross <151502370+on9au@users.noreply.github.com>|Daniel Akhterov <151502370+on9au@users.noreply.github.com>",
     "repository": "https://github.com/launchbadge/sqlx",
     "license": "Apache-2.0 OR MIT",
@@ -1423,7 +1333,7 @@
   },
   {
     "name": "sqlx-core",
-    "version": "0.7.4",
+    "version": "0.8.6",
     "authors": "Ryan Leckey <151502370+on9au@users.noreply.github.com>|Austin Bonander <151502370+on9au@users.noreply.github.com>|Chloe Ross <151502370+on9au@users.noreply.github.com>|Daniel Akhterov <151502370+on9au@users.noreply.github.com>",
     "repository": "https://github.com/launchbadge/sqlx",
     "license": "Apache-2.0 OR MIT",
@@ -1432,7 +1342,7 @@
   },
   {
     "name": "sqlx-macros",
-    "version": "0.7.4",
+    "version": "0.8.6",
     "authors": "Ryan Leckey <151502370+on9au@users.noreply.github.com>|Austin Bonander <151502370+on9au@users.noreply.github.com>|Chloe Ross <151502370+on9au@users.noreply.github.com>|Daniel Akhterov <151502370+on9au@users.noreply.github.com>",
     "repository": "https://github.com/launchbadge/sqlx",
     "license": "Apache-2.0 OR MIT",
@@ -1441,7 +1351,7 @@
   },
   {
     "name": "sqlx-macros-core",
-    "version": "0.7.4",
+    "version": "0.8.6",
     "authors": "Ryan Leckey <151502370+on9au@users.noreply.github.com>|Austin Bonander <151502370+on9au@users.noreply.github.com>|Chloe Ross <151502370+on9au@users.noreply.github.com>|Daniel Akhterov <151502370+on9au@users.noreply.github.com>",
     "repository": "https://github.com/launchbadge/sqlx",
     "license": "Apache-2.0 OR MIT",
@@ -1450,7 +1360,7 @@
   },
   {
     "name": "sqlx-mysql",
-    "version": "0.7.4",
+    "version": "0.8.6",
     "authors": "Ryan Leckey <151502370+on9au@users.noreply.github.com>|Austin Bonander <151502370+on9au@users.noreply.github.com>|Chloe Ross <151502370+on9au@users.noreply.github.com>|Daniel Akhterov <151502370+on9au@users.noreply.github.com>",
     "repository": "https://github.com/launchbadge/sqlx",
     "license": "Apache-2.0 OR MIT",
@@ -1459,7 +1369,7 @@
   },
   {
     "name": "sqlx-postgres",
-    "version": "0.7.4",
+    "version": "0.8.6",
     "authors": "Ryan Leckey <151502370+on9au@users.noreply.github.com>|Austin Bonander <151502370+on9au@users.noreply.github.com>|Chloe Ross <151502370+on9au@users.noreply.github.com>|Daniel Akhterov <151502370+on9au@users.noreply.github.com>",
     "repository": "https://github.com/launchbadge/sqlx",
     "license": "Apache-2.0 OR MIT",
@@ -1468,7 +1378,7 @@
   },
   {
     "name": "sqlx-sqlite",
-    "version": "0.7.4",
+    "version": "0.8.6",
     "authors": "Ryan Leckey <151502370+on9au@users.noreply.github.com>|Austin Bonander <151502370+on9au@users.noreply.github.com>|Chloe Ross <151502370+on9au@users.noreply.github.com>|Daniel Akhterov <151502370+on9au@users.noreply.github.com>",
     "repository": "https://github.com/launchbadge/sqlx",
     "license": "Apache-2.0 OR MIT",
@@ -1504,15 +1414,6 @@
   },
   {
     "name": "syn",
-    "version": "1.0.109",
-    "authors": "David Tolnay <151502370+on9au@users.noreply.github.com>",
-    "repository": "https://github.com/dtolnay/syn",
-    "license": "Apache-2.0 OR MIT",
-    "license_file": null,
-    "description": "Parser for Rust source code"
-  },
-  {
-    "name": "syn",
     "version": "2.0.101",
     "authors": "David Tolnay <151502370+on9au@users.noreply.github.com>",
     "repository": "https://github.com/dtolnay/syn",
@@ -1539,24 +1440,6 @@
     "description": "Helper methods and macros for custom derives"
   },
   {
-    "name": "tempfile",
-    "version": "3.20.0",
-    "authors": "Steven Allen <151502370+on9au@users.noreply.github.com>|The Rust Project Developers|Ashley Mannix <151502370+on9au@users.noreply.github.com>|Jason White <151502370+on9au@users.noreply.github.com>",
-    "repository": "https://github.com/Stebalien/tempfile",
-    "license": "Apache-2.0 OR MIT",
-    "license_file": null,
-    "description": "A library for managing temporary files and directories."
-  },
-  {
-    "name": "thiserror",
-    "version": "1.0.69",
-    "authors": "David Tolnay <151502370+on9au@users.noreply.github.com>",
-    "repository": "https://github.com/dtolnay/thiserror",
-    "license": "Apache-2.0 OR MIT",
-    "license_file": null,
-    "description": "derive(Error)"
-  },
-  {
     "name": "thiserror",
     "version": "2.0.12",
     "authors": "David Tolnay <151502370+on9au@users.noreply.github.com>",
@@ -1564,15 +1447,6 @@
     "license": "Apache-2.0 OR MIT",
     "license_file": null,
     "description": "derive(Error)"
-  },
-  {
-    "name": "thiserror-impl",
-    "version": "1.0.69",
-    "authors": "David Tolnay <151502370+on9au@users.noreply.github.com>",
-    "repository": "https://github.com/dtolnay/thiserror",
-    "license": "Apache-2.0 OR MIT",
-    "license_file": null,
-    "description": "Implementation detail of the `thiserror` crate"
   },
   {
     "name": "thiserror-impl",
@@ -1764,24 +1638,6 @@
     "description": "Query character Unicode properties according to UAX #44 and UTR #51."
   },
   {
-    "name": "unicode-segmentation",
-    "version": "1.12.0",
-    "authors": "kwantam <151502370+on9au@users.noreply.github.com>|Manish Goregaokar <151502370+on9au@users.noreply.github.com>",
-    "repository": "https://github.com/unicode-rs/unicode-segmentation",
-    "license": "Apache-2.0 OR MIT",
-    "license_file": null,
-    "description": "This crate provides Grapheme Cluster, Word and Sentence boundaries according to Unicode Standard Annex #29 rules."
-  },
-  {
-    "name": "unicode_categories",
-    "version": "0.1.1",
-    "authors": "Sean Gillespie <151502370+on9au@users.noreply.github.com>",
-    "repository": "https://github.com/swgillespie/unicode-categories",
-    "license": "Apache-2.0 OR MIT",
-    "license_file": null,
-    "description": "Query Unicode category membership for chars"
-  },
-  {
     "name": "untrusted",
     "version": "0.9.0",
     "authors": "Brian Smith <151502370+on9au@users.noreply.github.com>",
@@ -1798,15 +1654,6 @@
     "license": "Apache-2.0 OR MIT",
     "license_file": null,
     "description": "URL library for Rust, based on the WHATWG URL Standard"
-  },
-  {
-    "name": "urlencoding",
-    "version": "2.1.3",
-    "authors": "Kornel <151502370+on9au@users.noreply.github.com>|Bertram Truong <151502370+on9au@users.noreply.github.com>",
-    "repository": "https://github.com/kornelski/rust_urlencoding",
-    "license": "MIT",
-    "license_file": null,
-    "description": "A Rust library for doing URL percentage encoding."
   },
   {
     "name": "utf8_iter",
@@ -1852,15 +1699,6 @@
     "license": "Apache-2.0 OR Apache-2.0 WITH LLVM-exception OR MIT",
     "license_file": null,
     "description": "Experimental WASI API bindings for Rust"
-  },
-  {
-    "name": "wasi",
-    "version": "0.14.2+wasi-0.2.4",
-    "authors": "The Cranelift Project Developers",
-    "repository": "https://github.com/bytecodealliance/wasi-rs",
-    "license": "Apache-2.0 OR Apache-2.0 WITH LLVM-exception OR MIT",
-    "license_file": null,
-    "description": "WASI API bindings for Rust"
   },
   {
     "name": "wasite",
@@ -1918,10 +1756,19 @@
   },
   {
     "name": "webpki-roots",
-    "version": "0.25.4",
+    "version": "0.26.11",
     "authors": null,
     "repository": "https://github.com/rustls/webpki-roots",
-    "license": "MPL-2.0",
+    "license": "CDLA-Permissive-2.0",
+    "license_file": null,
+    "description": "Mozilla's CA root certificates for use with webpki"
+  },
+  {
+    "name": "webpki-roots",
+    "version": "1.0.0",
+    "authors": null,
+    "repository": "https://github.com/rustls/webpki-roots",
+    "license": "CDLA-Permissive-2.0",
     "license_file": null,
     "description": "Mozilla's CA root certificates for use with webpki"
   },
@@ -2194,15 +2041,6 @@
     "license": "Apache-2.0 OR MIT",
     "license_file": null,
     "description": "Import lib for Windows"
-  },
-  {
-    "name": "wit-bindgen-rt",
-    "version": "0.39.0",
-    "authors": null,
-    "repository": "https://github.com/bytecodealliance/wit-bindgen",
-    "license": "Apache-2.0 OR Apache-2.0 WITH LLVM-exception OR MIT",
-    "license_file": null,
-    "description": "Runtime support for the `wit-bindgen` crate"
   },
   {
     "name": "writeable",

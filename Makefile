@@ -63,6 +63,22 @@ setup: $(env)
 		echo "✅ license-checker already installed."; \
 	fi
 
+	@echo "🐳 Starting up dev database via docker compose..."
+	@if [ -f docker-compose.yml ]; then \
+		docker compose up --env-file $(env) -d; \
+		echo "✅ Docker containers started."; \
+	else \
+		echo "ℹ️  No docker-compose.yml found, skipping Docker startup."; \
+	fi
+
+	@echo "🔧 Setting up database..."
+	@if [ -f $(BACKEND)/migrations ]; then \
+		echo "📦 Running database migrations..."; \
+		cd $(BACKEND) && DATABASE_URL=$(DATABASE_URL) sqlx migrate run; \
+	else \
+		echo "ℹ️  No migrations found, skipping database setup."; \
+	fi
+
 	@echo "✅ Setup complete. You can now run 'make dev'."
 
 # --- FRONTEND ---
