@@ -123,7 +123,8 @@ impl<'a> UsersRepository<'a> {
             SET
                 name = COALESCE($1, name),
                 password_hash = COALESCE($2, password_hash),
-                role = COALESCE($3, role)
+                role = COALESCE($3, role),
+                updated_at = NOW()
             WHERE user_id = $4
             "#,
             user.name.as_deref(),

@@ -175,7 +175,8 @@ impl<'a> BookingsRepository<'a> {
                 user_id = COALESCE($1, user_id),
                 room_id = COALESCE($2, room_id),
                 time_id = COALESCE($3, time_id),
-                status = COALESCE($4, status)
+                status = COALESCE($4, status),
+                updated_at = NOW()
             WHERE booking_id = $5
             "#,
             booking.user_id,
@@ -204,7 +205,7 @@ impl<'a> BookingsRepository<'a> {
         let query = sqlx::query!(
             r#"
             UPDATE bookings
-            SET status = $1
+            SET status = $1, updated_at = NOW()
             WHERE booking_id = $2
             "#,
             models::BookingStatus::Cancelled as _,
@@ -230,7 +231,7 @@ impl<'a> BookingsRepository<'a> {
         let query = sqlx::query!(
             r#"
             UPDATE bookings
-            SET status = $1
+            SET status = $1, updated_at = NOW()
             WHERE booking_id = $2
             "#,
             models::BookingStatus::Approved as _,
@@ -256,7 +257,7 @@ impl<'a> BookingsRepository<'a> {
         let query = sqlx::query!(
             r#"
             UPDATE bookings
-            SET status = $1
+            SET status = $1, updated_at = NOW()
             WHERE booking_id = $2
             "#,
             models::BookingStatus::Rejected as _,

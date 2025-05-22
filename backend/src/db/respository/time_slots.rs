@@ -118,13 +118,45 @@ impl<'a> TimeSlotsRepository<'a> {
             SET name = COALESCE($1, name),
                 start_time = COALESCE($2, start_time),
                 end_time = COALESCE($3, end_time),
-                student_bookable = COALESCE($4, student_bookable)
+                student_bookable = COALESCE($4, student_bookable),
+                updated_at = NOW()
             WHERE time_id = $5
             "#,
             time_slot.name,
             time_slot.start_time,
             time_slot.end_time,
             time_slot.student_bookable,
+            time_id
+        )
+        .execute(self.db)
+        .await?;
+
+        Ok(query.rows_affected() > 0)
+    }
+
+    /// Sets the student bookable status of a time slot.
+    ///
+    /// # Arguments
+    /// - `time_id` - The ID of the time slot to be updated.
+    /// - `student_bookable` - The new bookable status.
+    ///
+    /// # Returns
+    /// A result with a boolean indicating if the update was successful (rows were affected).
+    ///
+    /// # Errors
+    /// Returns an error if the database operation fails or if the time slot is not found.
+    pub async fn set_student_bookable(
+        &self,
+        time_id: i64,
+        student_bookable: bool,
+    ) -> anyhow::Result<bool> {
+        let query = sqlx::query!(
+            r#"
+            UPDATE time_slots
+            SET student_bookable = $1, updated_at = NOW()
+            WHERE time_id = $2
+            "#,
+            student_bookable,
             time_id
         )
         .execute(self.db)
