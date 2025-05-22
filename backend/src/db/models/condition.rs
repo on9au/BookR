@@ -9,7 +9,7 @@ use sqlx::FromRow;
 #[derive(Debug, FromRow)]
 pub struct Condition {
     /// Unique identifier for the condition as an integer
-    pub condition_id: u64,
+    pub condition_id: i64,
     /// The name of the condition
     pub name: String,
     /// Created at timestamp

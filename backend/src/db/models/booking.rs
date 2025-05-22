@@ -11,13 +11,13 @@ use super::enums;
 #[derive(Debug, FromRow)]
 pub struct Booking {
     /// Unique identifier for the booking as an integer
-    pub booking_id: u64,
+    pub booking_id: i64,
     /// The ID of the user who made the booking
     pub user_id: String,
     /// The ID of the room being booked
-    pub room_id: u64,
+    pub room_id: i64,
     /// The ID of the time slot being booked
-    pub time_slot_id: u64,
+    pub time_slot_id: i64,
     /// The status of the booking
     pub status: enums::BookingStatus,
     /// Created at timestamp
@@ -32,9 +32,9 @@ pub struct CreateBooking {
     /// The ID of the user who made the booking
     pub user_id: String,
     /// The ID of the room being booked
-    pub room_id: u64,
+    pub room_id: i64,
     /// The ID of the time slot being booked
-    pub time_slot_id: u64,
+    pub time_slot_id: i64,
     /// The status of the booking
     pub status: enums::BookingStatus,
 }
@@ -45,9 +45,9 @@ pub struct UpdateBooking {
     /// The ID of the user who made the booking
     pub user_id: Option<String>,
     /// The ID of the room being booked
-    pub room_id: Option<u64>,
+    pub room_id: Option<i64>,
     /// The ID of the time slot being booked
-    pub time_slot_id: Option<u64>,
+    pub time_slot_id: Option<i64>,
     /// The status of the booking
     pub status: Option<enums::BookingStatus>,
 }

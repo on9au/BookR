@@ -61,7 +61,7 @@ impl<'a> TimeSlotsRepository<'a> {
     ///
     /// # Errors
     /// Returns an error if the database operation fails or if the time slot is not found.
-    pub async fn get_time_slot_by_id(&self, time_id: u64) -> anyhow::Result<models::TimeSlot> {
+    pub async fn get_time_slot_by_id(&self, time_id: i64) -> anyhow::Result<models::TimeSlot> {
         let time_slot = sqlx::query_as!(
             models::TimeSlot,
             r#"
@@ -73,5 +73,83 @@ impl<'a> TimeSlotsRepository<'a> {
         .await?;
 
         Ok(time_slot)
+    }
+
+    /// Gets all time slots from the database.
+    ///
+    /// # Returns
+    /// A result containing a vector of time slots if found, or an error if not.
+    ///
+    /// # Errors
+    /// Returns an error if the database operation fails or if no time slots are found.
+    pub async fn get_all_time_slots(&self) -> anyhow::Result<Vec<models::TimeSlot>> {
+        let time_slots = sqlx::query_as!(
+            models::TimeSlot,
+            r#"
+            SELECT * FROM time_slots
+            "#
+        )
+        .fetch_all(self.db)
+        .await?;
+
+        Ok(time_slots)
+    }
+
+    /// Updates an existing time slot in the database.
+    ///
+    /// # Arguments
+    /// - `time_id` - The ID of the time slot to be updated.
+    /// - `time_slot` - A reference to the time slot object containing the updated values.
+    ///
+    /// # Returns
+    /// A result with a boolean indicating if the update was successful (rows were affected).
+    ///
+    /// # Errors
+    /// Returns an error if the database operation fails or if the time slot is not found.
+    pub async fn update_time_slot(
+        &self,
+        time_id: i64,
+        time_slot: models::UpdateTimeSlot,
+    ) -> anyhow::Result<bool> {
+        let query = sqlx::query!(
+            r#"
+            UPDATE time_slots
+            SET name = COALESCE($1, name),
+                start_time = COALESCE($2, start_time),
+                end_time = COALESCE($3, end_time)
+            WHERE time_id = $4
+            "#,
+            time_slot.name,
+            time_slot.start_time,
+            time_slot.end_time,
+            time_id
+        )
+        .execute(self.db)
+        .await?;
+
+        Ok(query.rows_affected() > 0)
+    }
+
+    /// Deletes a time slot from the database.
+    ///
+    /// # Arguments
+    /// - `time_id` - The ID of the time slot to be deleted.
+    ///
+    /// # Returns
+    /// A result with a boolean indicating if the deletion was successful (rows were affected).
+    ///
+    /// # Errors
+    /// Returns an error if the database operation fails or if the time slot is not found.
+    pub async fn delete_time_slot(&self, time_id: i64) -> anyhow::Result<bool> {
+        let query = sqlx::query!(
+            r#"
+            DELETE FROM time_slots WHERE time_id = $1
+            "#,
+            time_id
+        )
+        .execute(self.db)
+        .await?;
+
+        Ok(query.rows_affected() > 0)
     }
 }

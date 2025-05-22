@@ -9,7 +9,7 @@ use sqlx::FromRow;
 #[derive(Debug, FromRow)]
 pub struct TimeSlot {
     /// Unique identifier for the time slot as an integer
-    pub time_id: u64,
+    pub time_id: i64,
     /// The name of the time slot
     pub name: String,
     /// The start time of the time slot

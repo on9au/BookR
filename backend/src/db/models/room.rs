@@ -9,7 +9,7 @@ use sqlx::FromRow;
 #[derive(Debug, FromRow)]
 pub struct Room {
     /// Unique identifier for the room as an integer
-    pub room_id: u64,
+    pub room_id: i64,
     /// The name of the room
     pub name: String,
     /// Created at timestamp
