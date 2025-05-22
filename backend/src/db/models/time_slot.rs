@@ -17,6 +17,8 @@ pub struct TimeSlot {
     pub start_time: NaiveTime,
     /// The end time of the time slot
     pub end_time: NaiveTime,
+    /// Whether students can book this time slot
+    pub student_bookable: bool,
     /// Created at timestamp
     pub created_at: DateTime<Utc>,
 }
@@ -34,6 +36,8 @@ pub struct CreateTimeSlot {
     pub(in crate::db) start_time: NaiveTime,
     /// The end time of the time slot
     pub(in crate::db) end_time: NaiveTime,
+    /// Whether students can book this time slot
+    pub(in crate::db) student_bookable: bool,
 }
 
 /// Update time slot struct for updating an existing time slot.
@@ -49,4 +53,6 @@ pub struct UpdateTimeSlot {
     pub(in crate::db) start_time: Option<NaiveTime>,
     /// The end time of the time slot
     pub(in crate::db) end_time: Option<NaiveTime>,
+    /// Whether students can book this time slot
+    pub(in crate::db) student_bookable: Option<bool>,
 }

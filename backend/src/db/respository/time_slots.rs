@@ -38,12 +38,13 @@ impl<'a> TimeSlotsRepository<'a> {
     pub async fn create_time_slot(&self, time_slot: models::CreateTimeSlot) -> anyhow::Result<()> {
         sqlx::query!(
             r#"
-            INSERT INTO time_slots (name, start_time, end_time)
-            VALUES ($1, $2, $3)
+            INSERT INTO time_slots (name, start_time, end_time, student_bookable)
+            VALUES ($1, $2, $3, $4)
             "#,
             time_slot.name,
             time_slot.start_time,
             time_slot.end_time,
+            time_slot.student_bookable
         )
         .execute(self.db)
         .await?;
@@ -116,12 +117,14 @@ impl<'a> TimeSlotsRepository<'a> {
             UPDATE time_slots
             SET name = COALESCE($1, name),
                 start_time = COALESCE($2, start_time),
-                end_time = COALESCE($3, end_time)
-            WHERE time_id = $4
+                end_time = COALESCE($3, end_time),
+                student_bookable = COALESCE($4, student_bookable)
+            WHERE time_id = $5
             "#,
             time_slot.name,
             time_slot.start_time,
             time_slot.end_time,
+            time_slot.student_bookable,
             time_id
         )
         .execute(self.db)
