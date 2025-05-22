@@ -21,6 +21,8 @@ pub struct TimeSlot {
     pub student_bookable: bool,
     /// Created at timestamp
     pub created_at: DateTime<Utc>,
+    /// Updated at timestamp
+    pub updated_at: DateTime<Utc>,
 }
 
 /// Create time slot struct for creating a new time slot.
