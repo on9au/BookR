@@ -2,8 +2,14 @@
 //!
 //! Houses database queries and interactions with the database.
 
-pub mod bookings;
-pub mod conditions;
-pub mod rooms;
-pub mod time_slots;
-pub mod users;
+mod bookings;
+mod conditions;
+mod rooms;
+mod time_slots;
+mod users;
+
+pub use bookings::*;
+pub use conditions::*;
+pub use rooms::*;
+pub use time_slots::*;
+pub use users::*;
