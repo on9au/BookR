@@ -22,8 +22,8 @@ pub enum BookingStatus {
     Pending,
     /// Booking is approved
     Approved,
-    /// Booking is denied
-    Denied,
+    /// Booking is rejected
+    Rejected,
     /// Booking is cancelled
     Cancelled,
     /// Booking is considered a blockout created by an admin

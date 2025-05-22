@@ -190,6 +190,84 @@ impl<'a> BookingsRepository<'a> {
         Ok(query.rows_affected() > 0)
     }
 
+    /// Cancels a booking in the database.
+    ///
+    /// # Arguments
+    /// - `booking_id` - The ID of the booking to be cancelled.
+    ///
+    /// # Returns
+    /// A result with a boolean indicating if the cancellation was successful (rows were affected).
+    ///
+    /// # Errors
+    /// Returns an error if the database operation fails.
+    pub async fn cancel_booking(&self, booking_id: i64) -> anyhow::Result<bool> {
+        let query = sqlx::query!(
+            r#"
+            UPDATE bookings
+            SET status = $1
+            WHERE booking_id = $2
+            "#,
+            models::BookingStatus::Cancelled as _,
+            booking_id
+        )
+        .execute(self.db)
+        .await?;
+
+        Ok(query.rows_affected() > 0)
+    }
+
+    /// Approves a booking in the database.
+    ///
+    /// # Arguments
+    /// - `booking_id` - The ID of the booking to be approved.
+    ///
+    /// # Returns
+    /// A result with a boolean indicating if the approval was successful (rows were affected).
+    ///
+    /// # Errors
+    /// Returns an error if the database operation fails.
+    pub async fn approve_booking(&self, booking_id: i64) -> anyhow::Result<bool> {
+        let query = sqlx::query!(
+            r#"
+            UPDATE bookings
+            SET status = $1
+            WHERE booking_id = $2
+            "#,
+            models::BookingStatus::Approved as _,
+            booking_id
+        )
+        .execute(self.db)
+        .await?;
+
+        Ok(query.rows_affected() > 0)
+    }
+
+    /// Rejects a booking in the database.
+    ///
+    /// # Arguments
+    /// - `booking_id` - The ID of the booking to be rejected.
+    ///
+    /// # Returns
+    /// A result with a boolean indicating if the rejection was successful (rows were affected).
+    ///
+    /// # Errors
+    /// Returns an error if the database operation fails.
+    pub async fn reject_booking(&self, booking_id: i64) -> anyhow::Result<bool> {
+        let query = sqlx::query!(
+            r#"
+            UPDATE bookings
+            SET status = $1
+            WHERE booking_id = $2
+            "#,
+            models::BookingStatus::Rejected as _,
+            booking_id
+        )
+        .execute(self.db)
+        .await?;
+
+        Ok(query.rows_affected() > 0)
+    }
+
     /// Deletes a booking from the database.
     ///
     /// # Arguments
