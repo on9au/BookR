@@ -8,8 +8,6 @@ use crate::config::GLOBAL_CONFIG;
 
 /// Initializes the backend and starts the server.
 ///
-/// Called by [`main()`] during application startup.
-///
 /// # Errors
 /// Returns an error if:
 /// - Any of the initialization steps fail.
