@@ -8,7 +8,6 @@ use crate::db::models;
 ///
 /// This struct is responsible for interacting with the users table in the database.
 #[derive(Debug)]
-
 pub struct UsersRepository<'a> {
     db: &'a sqlx::PgPool,
 }
