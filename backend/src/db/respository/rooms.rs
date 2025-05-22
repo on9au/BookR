@@ -1,3 +1,51 @@
 //! Room repository module for the backend.
 //!
 //! Houses database queries and interactions related to the rooms table.
+
+use crate::db::models;
+
+/// Room repository struct.
+///
+/// This struct is responsible for interacting with the rooms table in the database.
+#[derive(Debug)]
+pub struct RoomsRepository<'a> {
+    db: &'a sqlx::PgPool,
+}
+
+impl<'a> RoomsRepository<'a> {
+    /// Creates a new instance of `RoomsRepository`.
+    ///
+    /// # Arguments
+    /// - `db` - A reference to the database connection pool.
+    ///
+    /// # Returns
+    /// A new instance of `RoomsRepository`.
+    #[must_use]
+    pub const fn new(db: &'a sqlx::PgPool) -> Self {
+        Self { db }
+    }
+
+    /// Creates a new room in the database.
+    ///
+    /// # Arguments
+    /// - `room` - A reference to the room object to be created.
+    ///
+    /// # Returns
+    /// A result with a boolean indicating if the update was successful (rows were affected).
+    ///
+    /// # Errors
+    /// Returns an error if the database operation fails.
+    pub async fn create_room(&self, room: models::CreateRoom) -> anyhow::Result<bool> {
+        let query = sqlx::query!(
+            r#"
+            INSERT INTO rooms (name)
+            VALUES ($1)
+            "#,
+            room.name,
+        )
+        .execute(self.db)
+        .await?;
+
+        Ok(query.rows_affected() > 0)
+    }
+}
