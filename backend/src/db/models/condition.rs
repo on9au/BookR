@@ -10,8 +10,8 @@ use sqlx::FromRow;
 pub struct Condition {
     /// Unique identifier for the condition as an integer
     pub condition_id: i64,
-    /// The name of the condition
-    pub name: String,
+    /// The description of the condition
+    pub description: String,
     /// Created at timestamp
     pub created_at: DateTime<Utc>,
 }
@@ -19,13 +19,13 @@ pub struct Condition {
 /// Create condition struct for creating a new condition.
 #[derive(Debug)]
 pub struct CreateCondition {
-    /// The name of the condition
-    pub name: String,
+    /// The description of the condition
+    pub description: String,
 }
 
 /// Update condition struct for updating an existing condition.
 #[derive(Debug)]
 pub struct UpdateCondition {
-    /// The name of the condition
-    pub name: Option<String>,
+    /// The description of the condition
+    pub description: Option<String>,
 }

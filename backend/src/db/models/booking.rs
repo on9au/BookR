@@ -17,7 +17,7 @@ pub struct Booking {
     /// The ID of the room being booked
     pub room_id: i64,
     /// The ID of the time slot being booked
-    pub time_slot_id: i64,
+    pub time_id: i64,
     /// The status of the booking
     pub status: enums::BookingStatus,
     /// Created at timestamp
@@ -34,7 +34,7 @@ pub struct CreateBooking {
     /// The ID of the room being booked
     pub room_id: i64,
     /// The ID of the time slot being booked
-    pub time_slot_id: i64,
+    pub time_id: i64,
     /// The status of the booking
     pub status: enums::BookingStatus,
 }
@@ -47,7 +47,7 @@ pub struct UpdateBooking {
     /// The ID of the room being booked
     pub room_id: Option<i64>,
     /// The ID of the time slot being booked
-    pub time_slot_id: Option<i64>,
+    pub time_id: Option<i64>,
     /// The status of the booking
     pub status: Option<enums::BookingStatus>,
 }

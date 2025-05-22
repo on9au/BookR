@@ -31,17 +31,119 @@ impl<'a> RoomsRepository<'a> {
     /// - `room` - A reference to the room object to be created.
     ///
     /// # Returns
-    /// A result with a boolean indicating if the update was successful (rows were affected).
+    /// A result indicating success or failure.
     ///
     /// # Errors
     /// Returns an error if the database operation fails.
-    pub async fn create_room(&self, room: models::CreateRoom) -> anyhow::Result<bool> {
-        let query = sqlx::query!(
+    pub async fn create_room(&self, room: models::CreateRoom) -> anyhow::Result<()> {
+        sqlx::query!(
             r#"
             INSERT INTO rooms (name)
             VALUES ($1)
             "#,
             room.name,
+        )
+        .execute(self.db)
+        .await?;
+
+        Ok(())
+    }
+
+    /// Retrieves a room by its ID.
+    ///
+    /// # Arguments
+    /// - `room_id` - The ID of the room to be retrieved.
+    ///
+    /// # Returns
+    /// A result containing the room if found, or an error if not.
+    ///
+    /// # Errors
+    /// Returns an error if the database operation fails.
+    pub async fn get_room_by_id(&self, room_id: i64) -> anyhow::Result<Option<models::Room>> {
+        let room = sqlx::query_as!(
+            models::Room,
+            r#"
+            SELECT room_id, name, created_at
+            FROM rooms
+            WHERE room_id = $1
+            "#,
+            room_id,
+        )
+        .fetch_optional(self.db)
+        .await?;
+
+        Ok(room)
+    }
+
+    /// Retrieves all rooms from the database.
+    ///
+    /// # Returns
+    /// A result containing a vector of all rooms.
+    ///
+    /// # Errors
+    /// Returns an error if the database operation fails.
+    pub async fn get_all_rooms(&self) -> anyhow::Result<Vec<models::Room>> {
+        let rooms = sqlx::query_as!(
+            models::Room,
+            r#"
+            SELECT room_id, name, created_at
+            FROM rooms
+            "#,
+        )
+        .fetch_all(self.db)
+        .await?;
+
+        Ok(rooms)
+    }
+
+    /// Updates a room in the database.
+    ///
+    /// # Arguments
+    /// - `room_id` - The ID of the room to be updated.
+    /// - `room` - A reference to the room object with updated values.
+    ///
+    /// # Returns
+    /// A result with a boolean indicating if the update was successful (rows were affected).
+    ///
+    /// # Errors
+    /// Returns an error if the database operation fails.
+    pub async fn update_room(
+        &self,
+        room_id: i64,
+        room: models::UpdateRoom,
+    ) -> anyhow::Result<bool> {
+        let query = sqlx::query!(
+            r#"
+            UPDATE rooms
+            SET name = COALESCE($1, name)
+            WHERE room_id = $2
+            "#,
+            room.name,
+            room_id,
+        )
+        .execute(self.db)
+        .await?;
+
+        Ok(query.rows_affected() > 0)
+    }
+
+    /// Deletes a room from the database.
+    ///
+    /// # Arguments
+    /// - `room_id` - The ID of the room to be deleted.
+    ///
+    /// # Returns
+    /// A result with a boolean indicating if the room was deleted (rows were affected).
+    ///
+    /// # Errors
+    /// Returns an error if the database operation fails.
+    pub async fn delete_room(&self, room_id: i64) -> anyhow::Result<bool> {
+        let query = sqlx::query!(
+            r#"
+            DELETE FROM rooms
+            WHERE room_id = $1
+            "#,
+            room_id,
         )
         .execute(self.db)
         .await?;
