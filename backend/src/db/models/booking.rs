@@ -3,6 +3,7 @@
 //! Contains the booking struct, and related structs to interact with the database.
 
 use chrono::{DateTime, Utc};
+use derive_builder::Builder;
 use sqlx::FromRow;
 
 use super::enums;
@@ -27,27 +28,35 @@ pub struct Booking {
 }
 
 /// Create booking struct for creating a new booking.
-#[derive(Debug)]
+///
+/// This struct should be constructed via the [`CreateBookingBuilder`] only.
+/// All fields are required
+#[derive(Debug, Builder)]
+#[builder(setter(into))]
 pub struct CreateBooking {
     /// The ID of the user who made the booking
-    pub user_id: String,
+    pub(in crate::db) user_id: String,
     /// The ID of the room being booked
-    pub room_id: i64,
+    pub(in crate::db) room_id: i64,
     /// The ID of the time slot being booked
-    pub time_id: i64,
+    pub(in crate::db) time_id: i64,
     /// The status of the booking
-    pub status: enums::BookingStatus,
+    pub(in crate::db) status: enums::BookingStatus,
 }
 
 /// Update booking struct for updating an existing booking.
-#[derive(Debug)]
+///
+/// This struct should be constructed via the [`UpdateBookingBuilder`] only.
+/// All fields are optional to support partial updates
+#[derive(Debug, Default, Builder)]
+#[builder(setter(into, strip_option), default)]
 pub struct UpdateBooking {
     /// The ID of the user who made the booking
-    pub user_id: Option<String>,
+    pub(in crate::db) user_id: Option<String>,
     /// The ID of the room being booked
-    pub room_id: Option<i64>,
+    pub(in crate::db) room_id: Option<i64>,
     /// The ID of the time slot being booked
-    pub time_id: Option<i64>,
+    pub(in crate::db) time_id: Option<i64>,
     /// The status of the booking
-    pub status: Option<enums::BookingStatus>,
+    pub(in crate::db) status: Option<enums::BookingStatus>,
 }

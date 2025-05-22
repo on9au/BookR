@@ -3,6 +3,7 @@
 //! Contains the room struct, and related structs to interact with the database.
 
 use chrono::{DateTime, Utc};
+use derive_builder::Builder;
 use sqlx::FromRow;
 
 /// Represents a room in the system.
@@ -17,15 +18,23 @@ pub struct Room {
 }
 
 /// Create room struct for creating a new room.
-#[derive(Debug)]
+///
+/// This struct should be constructed via the [`CreateRoomBuilder`] only.
+/// All fields are required
+#[derive(Debug, Builder)]
+#[builder(setter(into))]
 pub struct CreateRoom {
     /// The name of the room
-    pub name: String,
+    pub(in crate::db) name: String,
 }
 
 /// Update room struct for updating an existing room.
-#[derive(Debug)]
+///
+/// This struct should be constructed via the [`UpdateRoomBuilder`] only.
+/// All fields are optional to support partial updates
+#[derive(Debug, Default, Builder)]
+#[builder(setter(into, strip_option), default)]
 pub struct UpdateRoom {
     /// The name of the room
-    pub name: Option<String>,
+    pub(in crate::db) name: Option<String>,
 }

@@ -3,6 +3,7 @@
 //! Contains the time slot struct, and related structs to interact with the database.
 
 use chrono::{DateTime, NaiveTime, Utc};
+use derive_builder::Builder;
 use sqlx::FromRow;
 
 /// Represents a time slot in the system.
@@ -21,23 +22,31 @@ pub struct TimeSlot {
 }
 
 /// Create time slot struct for creating a new time slot.
-#[derive(Debug)]
+///
+/// This struct should be constructed via the [`CreateTimeSlotBuilder`] only.
+/// All fields are required
+#[derive(Debug, Builder)]
+#[builder(setter(into))]
 pub struct CreateTimeSlot {
     /// The name of the time slot
-    pub name: String,
+    pub(in crate::db) name: String,
     /// The start time of the time slot
-    pub start_time: NaiveTime,
+    pub(in crate::db) start_time: NaiveTime,
     /// The end time of the time slot
-    pub end_time: NaiveTime,
+    pub(in crate::db) end_time: NaiveTime,
 }
 
 /// Update time slot struct for updating an existing time slot.
-#[derive(Debug)]
+///
+/// This struct should be constructed via the [`UpdateTimeSlotBuilder`] only.
+/// All fields are optional to support partial updates
+#[derive(Debug, Default, Builder)]
+#[builder(setter(into, strip_option), default)]
 pub struct UpdateTimeSlot {
     /// The name of the time slot
-    pub name: Option<String>,
+    pub(in crate::db) name: Option<String>,
     /// The start time of the time slot
-    pub start_time: Option<NaiveTime>,
+    pub(in crate::db) start_time: Option<NaiveTime>,
     /// The end time of the time slot
-    pub end_time: Option<NaiveTime>,
+    pub(in crate::db) end_time: Option<NaiveTime>,
 }

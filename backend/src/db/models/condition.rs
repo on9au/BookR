@@ -3,6 +3,7 @@
 //! Contains the condition struct, and related structs to interact with the database.
 
 use chrono::{DateTime, Utc};
+use derive_builder::Builder;
 use sqlx::FromRow;
 
 /// Represents a condition in the system.
@@ -17,15 +18,23 @@ pub struct Condition {
 }
 
 /// Create condition struct for creating a new condition.
-#[derive(Debug)]
+///
+/// This struct should be constructed via the [`CreateConditionBuilder`] only.
+/// All fields are required
+#[derive(Debug, Builder)]
+#[builder(setter(into))]
 pub struct CreateCondition {
     /// The description of the condition
-    pub description: String,
+    pub(in crate::db) description: String,
 }
 
 /// Update condition struct for updating an existing condition.
-#[derive(Debug)]
+///
+/// This struct should be constructed via the [`UpdateConditionBuilder`] only.
+/// All fields are optional to support partial updates
+#[derive(Debug, Default, Builder)]
+#[builder(setter(into, strip_option), default)]
 pub struct UpdateCondition {
     /// The description of the condition
-    pub description: Option<String>,
+    pub(in crate::db) description: Option<String>,
 }

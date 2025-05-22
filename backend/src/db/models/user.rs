@@ -3,6 +3,7 @@
 //! Contains the user struct, and related structs to interact with the database.
 
 use chrono::{DateTime, Utc};
+use derive_builder::Builder;
 use sqlx::FromRow;
 
 use super::enums;
@@ -28,28 +29,36 @@ pub struct User {
 }
 
 /// Create user struct for creating a new user.
-#[derive(Debug)]
+///
+/// This struct should be constructed via the [`CreateUserBuilder`] only.
+/// All fields are required
+#[derive(Debug, Builder)]
+#[builder(setter(into))]
 pub struct CreateUser {
     /// Unique identifier for the user.
     /// String format to follow the school's user ID format.
     ///
     /// e.g. `ABC0001`
-    pub user_id: String,
+    pub(in crate::db) user_id: String,
     /// A student's full name
-    pub name: String,
+    pub(in crate::db) name: String,
     /// The password stored as an Argon2 hash
-    pub password_hash: String,
+    pub(in crate::db) password_hash: String,
     /// A student's role in the system
-    pub role: enums::UserRole,
+    pub(in crate::db) role: enums::UserRole,
 }
 
 /// Update user struct for updating an existing user.
-#[derive(Debug)]
+///
+/// This struct should be constructed via the [`UpdateUserBuilder`] only.
+/// All fields are optional to support partial updates
+#[derive(Debug, Default, Builder)]
+#[builder(setter(into, strip_option), default)]
 pub struct UpdateUser {
     /// A student's full name
-    pub name: Option<String>,
+    pub(in crate::db) name: Option<String>,
     /// The password stored as an Argon2 hash
-    pub password_hash: Option<String>,
+    pub(in crate::db) password_hash: Option<String>,
     /// A student's role in the system
-    pub role: Option<enums::UserRole>,
+    pub(in crate::db) role: Option<enums::UserRole>,
 }
