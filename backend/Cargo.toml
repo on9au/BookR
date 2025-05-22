@@ -5,7 +5,7 @@ edition = "2024"
 description = "Backend for the BookR System"
 authors = [
     "Dylan Jong <151502370+on9au@users.noreply.github.com>",             # VSV email for SAT purposes
-    "Dylan Jong <151502370+on9au@users.noreply.github.com>", # BookR email for SAT purposes
+    "Dylan Jong <151502370+on9au@users.noreply.github.com>", # BookR email for project purposes
 ]
 license = "UNLICENSED" # This project is not intended for public release
 
