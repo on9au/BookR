@@ -49,6 +49,38 @@ impl<'a> ConditionsRepository<'a> {
         Ok(())
     }
 
+    /// Creates a new condition with a specific ID in the database.
+    ///
+    /// Intended for use in testing.
+    ///
+    /// # Arguments
+    /// - `condition_id` - The ID of the condition to be created.
+    /// - `condition` - A reference to the condition object to be created.
+    ///
+    /// # Returns
+    /// A result indicating success or failure.
+    ///
+    /// # Errors
+    /// Returns an error if the database operation fails.
+    pub async fn create_condition_with_id(
+        &self,
+        condition_id: i64,
+        condition: models::CreateCondition,
+    ) -> anyhow::Result<()> {
+        sqlx::query!(
+            r#"
+            INSERT INTO conditions (condition_id, description)
+            VALUES ($1, $2)
+            "#,
+            condition_id,
+            condition.description,
+        )
+        .execute(self.db)
+        .await?;
+
+        Ok(())
+    }
+
     /// Retrieves a condition by its ID.
     ///
     /// # Arguments

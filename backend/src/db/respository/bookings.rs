@@ -38,11 +38,48 @@ impl<'a> BookingsRepository<'a> {
     pub async fn create_booking(&self, booking: models::CreateBooking) -> anyhow::Result<()> {
         sqlx::query!(
             r#"
-            INSERT INTO bookings (user_id, room_id, time_id, status)
-            VALUES ($1, $2, $3, $4)
+            INSERT INTO bookings (user_id, room_id, date, time_id, status)
+            VALUES ($1, $2, $3, $4, $5)
             "#,
             booking.user_id,
             booking.room_id,
+            booking.date,
+            booking.time_id,
+            booking.status as _,
+        )
+        .execute(self.db)
+        .await?;
+
+        Ok(())
+    }
+
+    /// Create a new booking with a specific ID in the database.
+    ///
+    /// Intended for use in testing.
+    ///
+    /// # Arguments
+    /// - `booking_id` - The ID of the booking to be created.
+    /// - `booking` - A reference to the booking object to be created.
+    ///
+    /// # Returns
+    /// A result indicating success or failure.
+    ///
+    /// # Errors
+    /// Returns an error if the database operation fails.
+    pub async fn create_booking_with_id(
+        &self,
+        booking_id: i64,
+        booking: models::CreateBooking,
+    ) -> anyhow::Result<()> {
+        sqlx::query!(
+            r#"
+            INSERT INTO bookings (booking_id, user_id, room_id, date, time_id, status)
+            VALUES ($1, $2, $3, $4, $5, $6)
+            "#,
+            booking_id,
+            booking.user_id,
+            booking.room_id,
+            booking.date,
             booking.time_id,
             booking.status as _,
         )
@@ -73,6 +110,7 @@ impl<'a> BookingsRepository<'a> {
                 booking_id,
                 user_id,
                 room_id,
+                date,
                 time_id,
                 status as "status: _",
                 created_at,
@@ -103,6 +141,7 @@ impl<'a> BookingsRepository<'a> {
                 booking_id,
                 user_id,
                 room_id,
+                date,
                 time_id,
                 status as "status: _",
                 created_at,
@@ -137,6 +176,7 @@ impl<'a> BookingsRepository<'a> {
                 booking_id,
                 user_id,
                 room_id,
+                date,
                 time_id,
                 status as "status: _",
                 created_at,
@@ -174,13 +214,15 @@ impl<'a> BookingsRepository<'a> {
             SET
                 user_id = COALESCE($1, user_id),
                 room_id = COALESCE($2, room_id),
-                time_id = COALESCE($3, time_id),
-                status = COALESCE($4, status),
+                date = COALESCE($3, date),
+                time_id = COALESCE($4, time_id),
+                status = COALESCE($5, status),
                 updated_at = NOW()
-            WHERE booking_id = $5
+            WHERE booking_id = $6
             "#,
             booking.user_id,
             booking.room_id,
+            booking.date,
             booking.time_id,
             booking.status as _,
             booking_id

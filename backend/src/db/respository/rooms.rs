@@ -49,6 +49,38 @@ impl<'a> RoomsRepository<'a> {
         Ok(())
     }
 
+    /// Creates a new room with a specific ID in the database.
+    ///
+    /// Intended for use in testing.
+    ///
+    /// # Arguments
+    /// - `room_id` - The ID of the room to be created.
+    /// - `room` - A reference to the room object to be created.
+    ///
+    /// # Returns
+    /// A result indicating success or failure.
+    ///
+    /// # Errors
+    /// Returns an error if the database operation fails.
+    pub async fn create_room_with_id(
+        &self,
+        room_id: i64,
+        room: models::CreateRoom,
+    ) -> anyhow::Result<()> {
+        sqlx::query!(
+            r#"
+            INSERT INTO rooms (room_id, name)
+            VALUES ($1, $2)
+            "#,
+            room_id,
+            room.name,
+        )
+        .execute(self.db)
+        .await?;
+
+        Ok(())
+    }
+
     /// Retrieves a room by its ID.
     ///
     /// # Arguments

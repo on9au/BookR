@@ -52,6 +52,41 @@ impl<'a> TimeSlotsRepository<'a> {
         Ok(())
     }
 
+    /// Creates a new time slot with a specific ID in the database.
+    ///
+    /// Intended for use in testing.
+    ///
+    /// # Arguments
+    /// - `time_id` - The ID of the time slot to be created.
+    /// - `time_slot` - A reference to the time slot object to be created.
+    ///
+    /// # Returns
+    /// A result indicating success or failure.
+    ///
+    /// # Errors
+    /// Returns an error if the database operation fails.
+    pub async fn create_time_slot_with_id(
+        &self,
+        time_id: i64,
+        time_slot: models::CreateTimeSlot,
+    ) -> anyhow::Result<()> {
+        sqlx::query!(
+            r#"
+            INSERT INTO time_slots (time_id, name, start_time, end_time, student_bookable)
+            VALUES ($1, $2, $3, $4, $5)
+            "#,
+            time_id,
+            time_slot.name,
+            time_slot.start_time,
+            time_slot.end_time,
+            time_slot.student_bookable
+        )
+        .execute(self.db)
+        .await?;
+
+        Ok(())
+    }
+
     /// Retrieves a time slot by its ID.
     ///
     /// # Arguments

@@ -2,7 +2,7 @@
 //!
 //! Contains the booking struct, and related structs to interact with the database.
 
-use chrono::{DateTime, Utc};
+use chrono::{DateTime, NaiveDate, Utc};
 use derive_builder::Builder;
 use sqlx::FromRow;
 
@@ -17,6 +17,8 @@ pub struct Booking {
     pub user_id: String,
     /// The ID of the room being booked
     pub room_id: i64,
+    /// The date of the booking
+    pub date: NaiveDate,
     /// The ID of the time slot being booked
     pub time_id: i64,
     /// The status of the booking
@@ -38,6 +40,8 @@ pub struct CreateBooking {
     pub(in crate::db) user_id: String,
     /// The ID of the room being booked
     pub(in crate::db) room_id: i64,
+    /// The date of the booking
+    pub(in crate::db) date: NaiveDate,
     /// The ID of the time slot being booked
     pub(in crate::db) time_id: i64,
     /// The status of the booking
@@ -55,6 +59,8 @@ pub struct UpdateBooking {
     pub(in crate::db) user_id: Option<String>,
     /// The ID of the room being booked
     pub(in crate::db) room_id: Option<i64>,
+    /// The date of the booking
+    pub(in crate::db) date: Option<NaiveDate>,
     /// The ID of the time slot being booked
     pub(in crate::db) time_id: Option<i64>,
     /// The status of the booking
