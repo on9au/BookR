@@ -531,6 +531,15 @@
     "description": "A small cross-platform library for retrieving random data from system source"
   },
   {
+    "name": "getrandom",
+    "version": "0.3.3",
+    "authors": "The Rand Project Developers",
+    "repository": "https://github.com/rust-random/getrandom",
+    "license": "Apache-2.0 OR MIT",
+    "license_file": null,
+    "description": "A small cross-platform library for retrieving random data from system source"
+  },
+  {
     "name": "gimli",
     "version": "0.31.1",
     "authors": null,
@@ -1123,6 +1132,15 @@
     "license": "Apache-2.0 OR MIT",
     "license_file": null,
     "description": "Quasi-quoting macro quote!(...)"
+  },
+  {
+    "name": "r-efi",
+    "version": "5.2.0",
+    "authors": null,
+    "repository": "https://github.com/r-efi/r-efi",
+    "license": "Apache-2.0 OR LGPL-2.1-or-later OR MIT",
+    "license_file": null,
+    "description": "UEFI Reference Specification Protocol Constants and Definitions"
   },
   {
     "name": "rand",
@@ -1737,6 +1755,15 @@
     "description": "Iterator by char over potentially-invalid UTF-8 in &[u8]"
   },
   {
+    "name": "uuid",
+    "version": "1.16.0",
+    "authors": "Ashley Mannix<151502370+on9au@users.noreply.github.com>|Dylan DPC<151502370+on9au@users.noreply.github.com>|Hunar Roop Kahlon<151502370+on9au@users.noreply.github.com>",
+    "repository": "https://github.com/uuid-rs/uuid",
+    "license": "Apache-2.0 OR MIT",
+    "license_file": null,
+    "description": "A library to generate and parse UUIDs."
+  },
+  {
     "name": "valuable",
     "version": "0.1.1",
     "authors": null,
@@ -1771,6 +1798,15 @@
     "license": "Apache-2.0 OR Apache-2.0 WITH LLVM-exception OR MIT",
     "license_file": null,
     "description": "Experimental WASI API bindings for Rust"
+  },
+  {
+    "name": "wasi",
+    "version": "0.14.2+wasi-0.2.4",
+    "authors": "The Cranelift Project Developers",
+    "repository": "https://github.com/bytecodealliance/wasi-rs",
+    "license": "Apache-2.0 OR Apache-2.0 WITH LLVM-exception OR MIT",
+    "license_file": null,
+    "description": "WASI API bindings for Rust"
   },
   {
     "name": "wasite",
@@ -2113,6 +2149,15 @@
     "license": "Apache-2.0 OR MIT",
     "license_file": null,
     "description": "Import lib for Windows"
+  },
+  {
+    "name": "wit-bindgen-rt",
+    "version": "0.39.0",
+    "authors": null,
+    "repository": "https://github.com/bytecodealliance/wit-bindgen",
+    "license": "Apache-2.0 OR Apache-2.0 WITH LLVM-exception OR MIT",
+    "license_file": null,
+    "description": "Runtime support for the `wit-bindgen` crate"
   },
   {
     "name": "writeable",

@@ -4,7 +4,7 @@ VER ?= dev
 
 FRONTEND := frontend
 BACKEND := backend
-STATIC_DIR := $(BACKEND)/static
+STATIC_DIR := static
 RUST_BIN := bookr
 
 $(env):
@@ -20,6 +20,25 @@ setup: $(env)
 	@echo "📦 Checking for Rust toolchain..."
 	@if ! command -v cargo > /dev/null; then \
 		echo "❌ Rust is not installed. Please install Rust from https://rustup.rs and re-run make setup."; \
+		exit 1; \
+	fi
+
+	@echo "📦 Checking for Node.js..."
+	@if ! command -v node > /dev/null; then \
+		echo "❌ Node.js is not installed. Please install Node.js from https://nodejs.org and re-run make setup."; \
+		exit 1; \
+	fi
+
+	@echo "📦 Verifying Node.js Version..."
+	@NODE_VERSION=$$(node -v | cut -c 2-); \
+	if [ "$$NODE_VERSION" != "$$(cat $(FRONTEND)/.nvmrc)" ]; then \
+		echo "❌ Node.js version mismatch. Please use the version specified in .nvmrc: $$(cat $(FRONTEND)/.nvmrc)"; \
+		exit 1; \
+	fi
+
+	@echo "📦 Checking for docker..."
+	@if ! command -v docker > /dev/null; then \
+		echo "❌ Docker is not installed. Please install Docker from https://docs.docker.com/get-docker/ and re-run make setup."; \
 		exit 1; \
 	fi
 
@@ -63,6 +82,14 @@ setup: $(env)
 		echo "✅ license-checker already installed."; \
 	fi
 
+	@echo "🔍 Checking for cargo-license..."
+	@if ! command -v cargo-license > /dev/null; then \
+		echo "📦 Installing cargo-license..."; \
+		cargo install cargo-license; \
+	else \
+		echo "✅ cargo-license already installed."; \
+	fi
+
 	@echo "🐳 Starting up dev database via docker compose..."
 	@if [ -f docker-compose.yml ]; then \
 		docker compose up --env-file $(env) -d; \
@@ -72,12 +99,8 @@ setup: $(env)
 	fi
 
 	@echo "🔧 Setting up database..."
-	@if [ -f $(BACKEND)/migrations ]; then \
-		echo "📦 Running database migrations..."; \
-		cd $(BACKEND) && DATABASE_URL=$(DATABASE_URL) sqlx migrate run; \
-	else \
-		echo "ℹ️  No migrations found, skipping database setup."; \
-	fi
+	echo "📦 Running database migrations..."; \
+	cd $(BACKEND) && sqlx migrate run; \
 
 	@echo "✅ Setup complete. You can now run 'make dev'."
 
@@ -148,8 +171,8 @@ generate-licenses:
 
 	# Now copy it to `static/NOTICE`
 	@echo "📦 Copying NOTICE file to static directory..."
-	mkdir -p static
-	cp NOTICE static/NOTICE
+	mkdir -p $(STATIC_DIR)
+	cp NOTICE $(STATIC_DIR)/NOTICE
 	@echo "✅ NOTICE file copied to static directory!"
 	@echo "📝 LICENSES/NOTICE file generation completed!"
 
@@ -159,18 +182,18 @@ generate-licenses:
 dev: $(env) npm-i build-client generate-licenses
 	rm -rf $(STATIC_DIR) && mkdir -p $(STATIC_DIR) && cp -r $(FRONTEND)/dist/* $(STATIC_DIR)
 	cp NOTICE $(STATIC_DIR)/NOTICE
-	cd $(BACKEND) && RUST_LOG=debug SQLX_OFFLINE=$(SQLX_OFFLINE) cargo run --bin $(RUST_BIN)
+	cd $(BACKEND) && RUST_LOG=debug cargo run --bin $(RUST_BIN)
 
 .PHONY: preview
 preview: $(env) build-client generate-licenses
 	rm -rf $(STATIC_DIR) && mkdir -p $(STATIC_DIR) && cp -r $(FRONTEND)/dist/* $(STATIC_DIR)
 	cp NOTICE $(STATIC_DIR)/NOTICE
-	cd $(BACKEND) && SQLX_OFFLINE=$(SQLX_OFFLINE) cargo run --release --bin $(RUST_BIN)
+	cd $(BACKEND) && cargo run --release --bin $(RUST_BIN)
 
 .PHONY: build
 build: $(env) build-client sqlx-prepare generate-licenses
 	cp NOTICE $(STATIC_DIR)/NOTICE
-	cd $(BACKEND) && SQLX_OFFLINE=$(SQLX_OFFLINE) cargo build --release --bin $(RUST_BIN)
+	cd $(BACKEND) && cargo build --release --bin $(RUST_BIN)
 
 # --- CLEANUP ---
 

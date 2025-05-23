@@ -1,0 +1,118 @@
+# BookR Music Room Booking System
+
+Music room booking system for the school.
+
+## Requirements
+
+- [Rust](https://rustup.rs) (latest stable)
+- [Node.js](https://nodejs.org) (LTS v22.15.1 — use `.nvmrc` if using `nvm`)
+- `make` (standard on Linux/macOS; use WSL on Windows)
+- `docker` + `docker-compose`
+- Internet access (for installing dependencies and running `setup`)
+
+## Supported Build Platforms
+
+- Windows on WSL (Normal Windows is not supported as makefiles are used here)
+- Linux
+- macOS
+
+## Development Setup
+
+Run everything with one command:
+
+```bash
+make setup
+```
+
+This will:
+
+- Check for the required tools (Rust, Node.js, Docker, etc.)
+- Create a `.env` if not found (using the `.env.example` as a template)
+- Install frontend dependencies
+- Install Rust tools (`sqlx-cli`)
+- Ensure `jq`, `license-checker`, and `cargo-license` are installed
+- Start the PostgreSQL database in Docker
+- Run the database migrations
+
+## Running the Application
+
+### For Development
+
+```bash
+make dev
+```
+
+This will:
+
+- Start the frontend in development mode (hot reloading)
+- Run the backend in dev profile with `RUST_LOG=debug` for dev logging
+
+### For Preview Build (Release backend + Prod frontend)
+
+```bash
+make preview
+```
+
+This will:
+
+- Build the frontend in production mode
+- Build the backend in release mode
+- Start the backend and frontend in production mode
+
+### For Production
+
+```bash
+make build
+```
+
+This will:
+
+- Build the frontend in production mode
+- Build the backend in release mode
+
+## Running Migrations
+
+Add a new migration:
+
+```bash
+make migrate-new name="migration_name"
+```
+
+Run migrations:
+
+```bash
+make migrate-run
+```
+
+Revert last migration:
+
+```bash
+make migrate-revert
+```
+
+## License and Notice Generation
+
+To regenerate the license and the `NOTICE` files, run:
+
+```bash
+make generate-licenses
+```
+
+Note that running the application will automatically generate the `NOTICE`.
+
+## Deployment Notes
+
+- Backend binary name: `bookr`
+- Frontend is statically built and served from `/static`
+- Docker Compose manages local PostgreSQL; Production may use an external database
+
+## Troubleshooting
+
+- **`make` command not found**: Ensure you have `make` installed. On Windows, use WSL.
+- **Database connection issues**: Check your database configuration in the `.env` file and ensure the database is running.
+- **Missing `jq`, `license-checker`, or `cargo-license`**: Ensure they are installed and available in your PATH. You may need to install them manually if not using `make setup`.
+
+## Developer Notes
+
+- Internal documentation is provided via Rust's doc comments `///`.
+- Documentation webpage can be generated using `cargo doc --open`.
