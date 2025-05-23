@@ -31,22 +31,26 @@ impl<'a> ConditionsRepository<'a> {
     /// - `condition` - A reference to the condition object to be created.
     ///
     /// # Returns
-    /// A result indicating success or failure.
+    /// A result with the condition ID if successful.
     ///
     /// # Errors
     /// Returns an error if the database operation fails.
-    pub async fn create_condition(&self, condition: models::CreateCondition) -> anyhow::Result<()> {
-        sqlx::query!(
+    pub async fn create_condition(
+        &self,
+        condition: models::CreateCondition,
+    ) -> anyhow::Result<i64> {
+        let rec = sqlx::query!(
             r#"
             INSERT INTO conditions (description)
             VALUES ($1)
+            RETURNING condition_id
             "#,
             condition.description,
         )
-        .execute(self.db)
+        .fetch_one(self.db)
         .await?;
 
-        Ok(())
+        Ok(rec.condition_id)
     }
 
     /// Creates a new condition with a specific ID in the database.

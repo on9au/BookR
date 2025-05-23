@@ -31,22 +31,23 @@ impl<'a> RoomsRepository<'a> {
     /// - `room` - A reference to the room object to be created.
     ///
     /// # Returns
-    /// A result indicating success or failure.
+    /// A result with the room ID if successful.
     ///
     /// # Errors
     /// Returns an error if the database operation fails.
-    pub async fn create_room(&self, room: models::CreateRoom) -> anyhow::Result<()> {
-        sqlx::query!(
+    pub async fn create_room(&self, room: models::CreateRoom) -> anyhow::Result<i64> {
+        let rec = sqlx::query!(
             r#"
             INSERT INTO rooms (name)
             VALUES ($1)
+            RETURNING room_id
             "#,
             room.name,
         )
-        .execute(self.db)
+        .fetch_one(self.db)
         .await?;
 
-        Ok(())
+        Ok(rec.room_id)
     }
 
     /// Creates a new room with a specific ID in the database.

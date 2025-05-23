@@ -31,15 +31,16 @@ impl<'a> BookingsRepository<'a> {
     /// - `booking` - A reference to the booking object to be created.
     ///
     /// # Returns
-    /// A result indicating success or failure.
+    /// A result with the booking ID if successful.
     ///
     /// # Errors
     /// Returns an error if the database operation fails.
-    pub async fn create_booking(&self, booking: models::CreateBooking) -> anyhow::Result<()> {
-        sqlx::query!(
+    pub async fn create_booking(&self, booking: models::CreateBooking) -> anyhow::Result<i64> {
+        let rec = sqlx::query!(
             r#"
             INSERT INTO bookings (user_id, room_id, date, time_id, status)
             VALUES ($1, $2, $3, $4, $5)
+            RETURNING booking_id
             "#,
             booking.user_id,
             booking.room_id,
@@ -47,10 +48,10 @@ impl<'a> BookingsRepository<'a> {
             booking.time_id,
             booking.status as _,
         )
-        .execute(self.db)
+        .fetch_one(self.db)
         .await?;
 
-        Ok(())
+        Ok(rec.booking_id)
     }
 
     /// Create a new booking with a specific ID in the database.
@@ -333,5 +334,84 @@ impl<'a> BookingsRepository<'a> {
         .await?;
 
         Ok(query.rows_affected() > 0)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Helper function to insert a test user into the database.
+    pub async fn insert_test_user(db: &sqlx::PgPool) -> String {
+        let repo = crate::db::respository::UsersRepository::new(db);
+
+        let user_id = uuid::Uuid::new_v4().to_string();
+
+        let user = models::CreateUserBuilder::default()
+            .user_id(user_id.clone())
+            .name("Test User".to_string())
+            .password_hash("hashed_password".to_string())
+            .role(models::UserRole::Student)
+            .build()
+            .unwrap();
+
+        repo.create_user(user).await.unwrap();
+
+        user_id
+    }
+
+    /// Helper function to insert a test room into the database.
+    pub async fn insert_test_room(db: &sqlx::PgPool) -> i64 {
+        let repo = crate::db::respository::RoomsRepository::new(db);
+
+        let room = models::CreateRoomBuilder::default()
+            .name("Test Room".to_string())
+            .build()
+            .unwrap();
+
+        repo.create_room(room).await.unwrap()
+    }
+
+    /// Helper function to insert a test time slot into the database.
+    pub async fn insert_test_time_slot(db: &sqlx::PgPool) -> i64 {
+        let repo = crate::db::respository::TimeSlotsRepository::new(db);
+
+        let time_slot = models::CreateTimeSlotBuilder::default()
+            .name("Test Time Slot".to_string())
+            .start_time(chrono::NaiveTime::from_hms_opt(9, 0, 0).unwrap())
+            .end_time(chrono::NaiveTime::from_hms_opt(10, 0, 0).unwrap())
+            .student_bookable(true)
+            .build()
+            .unwrap();
+
+        repo.create_time_slot(time_slot).await.unwrap()
+    }
+
+    /// Test function for creating a booking.
+    #[sqlx::test]
+    async fn test_create_booking(pool: sqlx::PgPool) {
+        let repo = BookingsRepository::new(&pool);
+
+        // Arrange
+        let user_id = insert_test_user(&pool).await;
+        let room_id = insert_test_room(&pool).await;
+        let time_id = insert_test_time_slot(&pool).await;
+        let date = chrono::NaiveDate::from_ymd_opt(2025, 1, 1).unwrap();
+
+        let booking = models::CreateBookingBuilder::default()
+            .user_id(user_id.clone())
+            .room_id(room_id)
+            .date(date)
+            .time_id(time_id)
+            .status(models::BookingStatus::Pending)
+            .build()
+            .unwrap();
+
+        // Act
+        repo.create_booking(booking).await.unwrap();
+
+        // Assert
+        let all = repo.get_bookings_by_user_id(&user_id).await.unwrap();
+        assert_eq!(all.len(), 1);
     }
 }
