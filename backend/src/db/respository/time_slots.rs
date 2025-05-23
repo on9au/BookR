@@ -98,7 +98,10 @@ impl<'a> TimeSlotsRepository<'a> {
     ///
     /// # Errors
     /// Returns an error if the database operation fails or if the time slot is not found.
-    pub async fn get_time_slot_by_id(&self, time_id: i64) -> anyhow::Result<models::TimeSlot> {
+    pub async fn get_time_slot_by_id(
+        &self,
+        time_id: i64,
+    ) -> anyhow::Result<Option<models::TimeSlot>> {
         let time_slot = sqlx::query_as!(
             models::TimeSlot,
             r#"
@@ -106,7 +109,7 @@ impl<'a> TimeSlotsRepository<'a> {
             "#,
             time_id
         )
-        .fetch_one(self.db)
+        .fetch_optional(self.db)
         .await?;
 
         Ok(time_slot)
@@ -222,5 +225,109 @@ impl<'a> TimeSlotsRepository<'a> {
         .await?;
 
         Ok(query.rows_affected() > 0)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::db::models;
+    use crate::db::respository::test_utils::insert_test_time_slot;
+
+    /// Test for creating a time slot and retrieving it by ID.
+    #[sqlx::test]
+    async fn test_create_time_slot(db: sqlx::PgPool) {
+        let repo = TimeSlotsRepository::new(&db);
+
+        let time_slot = models::CreateTimeSlotBuilder::default()
+            .name("Test Time Slot".to_string())
+            .start_time(chrono::NaiveTime::from_hms_opt(9, 0, 0).unwrap())
+            .end_time(chrono::NaiveTime::from_hms_opt(10, 0, 0).unwrap())
+            .student_bookable(true)
+            .build()
+            .unwrap();
+
+        let time_id = repo.create_time_slot(time_slot).await.unwrap();
+        let fetched_time_slot = repo.get_time_slot_by_id(time_id).await.unwrap().unwrap();
+
+        assert_eq!(fetched_time_slot.time_id, time_id);
+        assert_eq!(fetched_time_slot.name, "Test Time Slot");
+        assert_eq!(
+            fetched_time_slot.start_time,
+            chrono::NaiveTime::from_hms_opt(9, 0, 0).unwrap()
+        );
+        assert_eq!(
+            fetched_time_slot.end_time,
+            chrono::NaiveTime::from_hms_opt(10, 0, 0).unwrap()
+        );
+        assert!(fetched_time_slot.student_bookable);
+    }
+
+    /// Test for updating a time slot.
+    #[sqlx::test]
+    async fn test_update_time_slot(db: sqlx::PgPool) {
+        let repo = TimeSlotsRepository::new(&db);
+
+        let time_id = insert_test_time_slot(&db).await;
+
+        let updated_time_slot = models::UpdateTimeSlotBuilder::default()
+            .name("Updated Time Slot".to_string())
+            .student_bookable(false)
+            .build()
+            .unwrap();
+
+        let updated = repo
+            .update_time_slot(time_id, updated_time_slot)
+            .await
+            .unwrap();
+
+        assert!(updated);
+
+        let fetched_time_slot = repo.get_time_slot_by_id(time_id).await.unwrap().unwrap();
+        assert_eq!(fetched_time_slot.name, "Updated Time Slot");
+        assert!(!fetched_time_slot.student_bookable);
+    }
+
+    /// Test for deleting a time slot.
+    #[sqlx::test]
+    async fn test_delete_time_slot(db: sqlx::PgPool) {
+        let repo = TimeSlotsRepository::new(&db);
+
+        let time_id = insert_test_time_slot(&db).await;
+
+        let deleted = repo.delete_time_slot(time_id).await.unwrap();
+
+        assert!(deleted);
+
+        let fetched_time_slot = repo.get_time_slot_by_id(time_id).await.unwrap();
+        assert!(fetched_time_slot.is_none());
+    }
+
+    /// Test for retrieving all time slots.
+    #[sqlx::test]
+    async fn test_get_all_time_slots(db: sqlx::PgPool) {
+        let repo = TimeSlotsRepository::new(&db);
+
+        let time_id = insert_test_time_slot(&db).await;
+
+        let time_slots = repo.get_all_time_slots().await.unwrap();
+
+        assert_eq!(time_slots.len(), 1);
+        assert_eq!(time_slots[0].time_id, time_id);
+    }
+
+    /// Test for setting student bookable status.
+    #[sqlx::test]
+    async fn test_set_student_bookable(db: sqlx::PgPool) {
+        let repo = TimeSlotsRepository::new(&db);
+
+        let time_id = insert_test_time_slot(&db).await;
+
+        let updated = repo.set_student_bookable(time_id, false).await.unwrap();
+
+        assert!(updated);
+
+        let fetched_time_slot = repo.get_time_slot_by_id(time_id).await.unwrap().unwrap();
+        assert!(!fetched_time_slot.student_bookable);
     }
 }

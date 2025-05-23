@@ -339,57 +339,53 @@ impl<'a> BookingsRepository<'a> {
 
 #[cfg(test)]
 mod tests {
+    use crate::db::respository::test_utils::{
+        insert_test_booking, insert_test_room, insert_test_time_slot, insert_test_user,
+    };
+
     use super::*;
 
-    /// Helper function to insert a test user into the database.
-    pub async fn insert_test_user(db: &sqlx::PgPool) -> String {
-        let repo = crate::db::respository::UsersRepository::new(db);
-
-        let user_id = uuid::Uuid::new_v4().to_string();
-
-        let user = models::CreateUserBuilder::default()
-            .user_id(user_id.clone())
-            .name("Test User".to_string())
-            .password_hash("hashed_password".to_string())
-            .role(models::UserRole::Student)
-            .build()
-            .unwrap();
-
-        repo.create_user(user).await.unwrap();
-
-        user_id
-    }
-
-    /// Helper function to insert a test room into the database.
-    pub async fn insert_test_room(db: &sqlx::PgPool) -> i64 {
-        let repo = crate::db::respository::RoomsRepository::new(db);
-
-        let room = models::CreateRoomBuilder::default()
-            .name("Test Room".to_string())
-            .build()
-            .unwrap();
-
-        repo.create_room(room).await.unwrap()
-    }
-
-    /// Helper function to insert a test time slot into the database.
-    pub async fn insert_test_time_slot(db: &sqlx::PgPool) -> i64 {
-        let repo = crate::db::respository::TimeSlotsRepository::new(db);
-
-        let time_slot = models::CreateTimeSlotBuilder::default()
-            .name("Test Time Slot".to_string())
-            .start_time(chrono::NaiveTime::from_hms_opt(9, 0, 0).unwrap())
-            .end_time(chrono::NaiveTime::from_hms_opt(10, 0, 0).unwrap())
-            .student_bookable(true)
-            .build()
-            .unwrap();
-
-        repo.create_time_slot(time_slot).await.unwrap()
-    }
-
-    /// Test function for creating a booking.
+    /// Test for creating a booking and fetching it by all bookings.
     #[sqlx::test]
-    async fn test_create_booking(pool: sqlx::PgPool) {
+    async fn test_create_get_booking(pool: sqlx::PgPool) {
+        let repo = BookingsRepository::new(&pool);
+
+        insert_test_booking(&pool).await;
+
+        // Assert
+        let all = repo.get_all_bookings().await.unwrap();
+        assert_eq!(all.len(), 1);
+    }
+
+    /// Test for getting a booking by user ID.
+    #[sqlx::test]
+    async fn test_get_booking_by_user_id(pool: sqlx::PgPool) {
+        let repo = BookingsRepository::new(&pool);
+
+        // Arrange
+        let user_id = insert_test_user(&pool).await;
+        let room_id = insert_test_room(&pool).await;
+        let time_id = insert_test_time_slot(&pool).await;
+
+        let booking = models::CreateBookingBuilder::default()
+            .user_id(user_id.clone())
+            .room_id(room_id)
+            .date(chrono::NaiveDate::from_ymd_opt(2025, 1, 1).unwrap())
+            .time_id(time_id)
+            .status(models::BookingStatus::Pending)
+            .build()
+            .unwrap();
+
+        repo.create_booking(booking).await.unwrap();
+
+        // Act
+        let result = repo.get_bookings_by_user_id(user_id).await.unwrap();
+        assert_eq!(result.len(), 1);
+    }
+
+    /// Test for getting a booking by ID.
+    #[sqlx::test]
+    async fn test_get_booking_by_id(pool: sqlx::PgPool) {
         let repo = BookingsRepository::new(&pool);
 
         // Arrange
@@ -407,11 +403,107 @@ mod tests {
             .build()
             .unwrap();
 
+        let booking_id = repo.create_booking(booking).await.unwrap();
+
         // Act
-        repo.create_booking(booking).await.unwrap();
+        let result = repo.get_booking_by_id(booking_id).await.unwrap();
 
         // Assert
-        let all = repo.get_bookings_by_user_id(&user_id).await.unwrap();
-        assert_eq!(all.len(), 1);
+        assert!(result.is_some());
+        let booking = result.unwrap();
+        assert_eq!(booking.user_id, user_id);
+        assert_eq!(booking.room_id, room_id);
+        assert_eq!(booking.date, date);
+        assert_eq!(booking.time_id, time_id);
+        assert_eq!(booking.status, models::BookingStatus::Pending);
+    }
+
+    /// Test for updating a booking.
+    #[sqlx::test]
+    async fn test_update_booking(pool: sqlx::PgPool) {
+        let repo = BookingsRepository::new(&pool);
+
+        let booking_id = insert_test_booking(&pool).await;
+
+        // Act
+        let updated_booking = models::UpdateBookingBuilder::default()
+            .date(chrono::NaiveDate::from_ymd_opt(2025, 1, 2).unwrap())
+            .status(models::BookingStatus::Approved)
+            .build()
+            .unwrap();
+
+        repo.update_booking(booking_id, updated_booking)
+            .await
+            .unwrap();
+
+        // Assert
+        let result = repo.get_booking_by_id(booking_id).await.unwrap().unwrap();
+
+        assert_eq!(
+            result.date,
+            chrono::NaiveDate::from_ymd_opt(2025, 1, 2).unwrap()
+        );
+
+        assert_eq!(result.status, models::BookingStatus::Approved);
+    }
+
+    /// Test for deleting a booking.
+    #[sqlx::test]
+    async fn test_delete_booking(pool: sqlx::PgPool) {
+        let repo = BookingsRepository::new(&pool);
+
+        let booking_id = insert_test_booking(&pool).await;
+
+        // Act
+        repo.delete_booking(booking_id).await.unwrap();
+
+        // Assert
+        let result = repo.get_booking_by_id(booking_id).await.unwrap();
+        assert!(result.is_none());
+    }
+
+    /// Test for cancelling a booking.
+    #[sqlx::test]
+    async fn test_cancel_booking(pool: sqlx::PgPool) {
+        let repo = BookingsRepository::new(&pool);
+
+        let booking_id = insert_test_booking(&pool).await;
+
+        // Act
+        repo.cancel_booking(booking_id).await.unwrap();
+
+        // Assert
+        let result = repo.get_booking_by_id(booking_id).await.unwrap().unwrap();
+        assert_eq!(result.status, models::BookingStatus::Cancelled);
+    }
+
+    /// Test for approving a booking.
+    #[sqlx::test]
+    async fn test_approve_booking(pool: sqlx::PgPool) {
+        let repo = BookingsRepository::new(&pool);
+
+        let booking_id = insert_test_booking(&pool).await;
+
+        // Act
+        repo.approve_booking(booking_id).await.unwrap();
+
+        // Assert
+        let result = repo.get_booking_by_id(booking_id).await.unwrap().unwrap();
+        assert_eq!(result.status, models::BookingStatus::Approved);
+    }
+
+    /// Test for rejecting a booking.
+    #[sqlx::test]
+    async fn test_reject_booking(pool: sqlx::PgPool) {
+        let repo = BookingsRepository::new(&pool);
+
+        let booking_id = insert_test_booking(&pool).await;
+
+        // Act
+        repo.reject_booking(booking_id).await.unwrap();
+
+        // Assert
+        let result = repo.get_booking_by_id(booking_id).await.unwrap().unwrap();
+        assert_eq!(result.status, models::BookingStatus::Rejected);
     }
 }

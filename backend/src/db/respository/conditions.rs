@@ -190,3 +190,59 @@ impl<'a> ConditionsRepository<'a> {
         Ok(query.rows_affected() > 0)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::db::{models, respository::test_utils::insert_test_condition};
+
+    /// Test for creating a condition and fetching it by all conditions.
+    #[sqlx::test]
+    async fn test_create_condition(db: sqlx::PgPool) {
+        let repo = ConditionsRepository::new(&db);
+
+        let condition = models::CreateConditionBuilder::default()
+            .description("Test Condition".to_string())
+            .build()
+            .unwrap();
+
+        repo.create_condition(condition).await.unwrap();
+
+        let conditions = repo.get_all_conditions().await.unwrap();
+        assert_eq!(conditions.len(), 1);
+        assert_eq!(conditions[0].description, "Test Condition");
+    }
+
+    /// Test for updating a condition.
+    #[sqlx::test]
+    async fn test_update_condition(db: sqlx::PgPool) {
+        let repo = ConditionsRepository::new(&db);
+
+        let condition_id = insert_test_condition(&db).await;
+
+        let updated_condition = models::UpdateConditionBuilder::default()
+            .description("Updated Condition".to_string())
+            .build()
+            .unwrap();
+
+        repo.update_condition(condition_id, updated_condition)
+            .await
+            .unwrap();
+
+        let condition = repo.get_condition_by_id(condition_id).await.unwrap();
+        assert_eq!(condition.unwrap().description, "Updated Condition");
+    }
+
+    /// Test for deleting a condition.
+    #[sqlx::test]
+    async fn test_delete_condition(db: sqlx::PgPool) {
+        let repo = ConditionsRepository::new(&db);
+
+        let condition_id = insert_test_condition(&db).await;
+
+        repo.delete_condition(condition_id).await.unwrap();
+
+        let condition = repo.get_condition_by_id(condition_id).await.unwrap();
+        assert!(condition.is_none());
+    }
+}

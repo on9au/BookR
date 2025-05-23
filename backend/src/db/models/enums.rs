@@ -3,7 +3,7 @@
 //! Contains the enumerations used throughout the database models.
 
 /// Represents user roles in the system.
-#[derive(Debug, Clone, Copy, sqlx::Type)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, sqlx::Type)]
 #[sqlx(type_name = "user_role", rename_all = "snake_case")] // matches Postgres enum
 pub enum UserRole {
     /// Represents a student user
@@ -15,7 +15,7 @@ pub enum UserRole {
 }
 
 /// Represents the status of a specific booking.
-#[derive(Debug, Clone, Copy, sqlx::Type)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, sqlx::Type)]
 #[sqlx(type_name = "booking_status", rename_all = "snake_case")] // matches Postgres enum
 pub enum BookingStatus {
     /// Booking is pending approval

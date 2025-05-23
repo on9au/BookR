@@ -162,3 +162,62 @@ impl<'a> UsersRepository<'a> {
         Ok(query.rows_affected() > 0)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use crate::db::respository::test_utils::insert_test_user;
+
+    use super::*;
+
+    /// Test for creating a user and retrieving it by ID.
+    #[sqlx::test]
+    async fn test_create_user(db: sqlx::PgPool) {
+        let repo = UsersRepository::new(&db);
+
+        let user_id = insert_test_user(&db).await;
+        let user = repo.get_user_by_id(&user_id).await.unwrap();
+        assert!(user.is_some());
+    }
+
+    /// Test for updating a user in the database.
+    #[sqlx::test]
+    async fn test_update_user(db: sqlx::PgPool) {
+        let repo = UsersRepository::new(&db);
+
+        let user_id = insert_test_user(&db).await;
+
+        let updated_user = models::UpdateUserBuilder::default()
+            .name("Updated User".to_string())
+            .build()
+            .unwrap();
+
+        let result = repo.update_user(&user_id, updated_user).await.unwrap();
+        assert!(result);
+    }
+
+    /// Test for deleting a user from the database.
+    #[sqlx::test]
+    async fn test_delete_user(db: sqlx::PgPool) {
+        let repo = UsersRepository::new(&db);
+
+        let user_id = insert_test_user(&db).await;
+
+        let result = repo.delete_user(&user_id).await.unwrap();
+        assert!(result);
+
+        let user = repo.get_user_by_id(&user_id).await.unwrap();
+        assert!(user.is_none());
+    }
+
+    /// Test for retrieving all users from the database.
+    #[sqlx::test]
+    async fn test_get_all_users(db: sqlx::PgPool) {
+        let repo = UsersRepository::new(&db);
+
+        let user_id = insert_test_user(&db).await;
+
+        let users = repo.get_all_users().await.unwrap();
+        assert_eq!(users.len(), 1);
+        assert_eq!(users[0].user_id, user_id);
+    }
+}

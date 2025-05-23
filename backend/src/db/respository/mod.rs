@@ -8,6 +8,9 @@ mod rooms;
 mod time_slots;
 mod users;
 
+#[cfg(test)]
+mod test_utils;
+
 pub use bookings::*;
 pub use conditions::*;
 pub use rooms::*;

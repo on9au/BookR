@@ -184,3 +184,76 @@ impl<'a> RoomsRepository<'a> {
         Ok(query.rows_affected() > 0)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::db::respository::test_utils::insert_test_room;
+    use sqlx::PgPool;
+
+    /// Test for creating a room in the database and retrieving it by ID.
+    #[sqlx::test]
+    async fn test_create_room(db: PgPool) {
+        let repo = RoomsRepository::new(&db);
+
+        let room = models::CreateRoomBuilder::default()
+            .name("Test Room".to_string())
+            .build()
+            .unwrap();
+
+        let room_id = repo.create_room(room).await.unwrap();
+
+        let fetched_room = repo.get_room_by_id(room_id).await.unwrap().unwrap();
+
+        assert_eq!(fetched_room.room_id, room_id);
+        assert_eq!(fetched_room.name, "Test Room");
+    }
+
+    /// Test for updating a room in the database.
+    #[sqlx::test]
+    async fn test_update_room(db: PgPool) {
+        let repo = RoomsRepository::new(&db);
+
+        let room_id = insert_test_room(&db).await;
+
+        let updated_room = models::UpdateRoomBuilder::default()
+            .name("Updated Room".to_string())
+            .build()
+            .unwrap();
+
+        let updated = repo.update_room(room_id, updated_room).await.unwrap();
+
+        assert!(updated);
+
+        let fetched_room = repo.get_room_by_id(room_id).await.unwrap().unwrap();
+        assert_eq!(fetched_room.name, "Updated Room");
+    }
+
+    /// Test for deleting a room from the database.
+    #[sqlx::test]
+    async fn test_delete_room(db: PgPool) {
+        let repo = RoomsRepository::new(&db);
+
+        let room_id = insert_test_room(&db).await;
+
+        let deleted = repo.delete_room(room_id).await.unwrap();
+
+        assert!(deleted);
+
+        let fetched_room = repo.get_room_by_id(room_id).await.unwrap();
+        assert!(fetched_room.is_none());
+    }
+
+    /// Test for retrieving all rooms from the database.
+    #[sqlx::test]
+    async fn test_get_all_rooms(db: PgPool) {
+        let repo = RoomsRepository::new(&db);
+
+        let room_id = insert_test_room(&db).await;
+
+        let rooms = repo.get_all_rooms().await.unwrap();
+
+        assert_eq!(rooms.len(), 1);
+        assert_eq!(rooms[0].room_id, room_id);
+    }
+}
