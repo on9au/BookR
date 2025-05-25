@@ -5,7 +5,7 @@ Music room booking system for the school.
 ## Requirements
 
 - [Rust](https://rustup.rs) (latest stable)
-- [Node.js](https://nodejs.org) (LTS v22.15.1 — use `.nvmrc` if using `nvm`)
+- [Node.js](https://nodejs.org) (LTS v22.15.1 — use `.nvmrc` if using `nvm` or equivalent)
 - `make` (standard on Linux/macOS; use WSL on Windows)
 - `docker` + `docker-compose`
 - Internet access (for installing dependencies and running `setup`)
