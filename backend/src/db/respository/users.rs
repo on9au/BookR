@@ -4,6 +4,8 @@
 
 use crate::db::models;
 
+use super::QueryOptions;
+
 /// Users repository struct.
 ///
 /// This struct is responsible for interacting with the users table in the database.
@@ -87,13 +89,16 @@ impl<'a> UsersRepository<'a> {
     ///
     /// # Errors
     /// Returns an error if the database operation fails.
-    pub async fn get_all_users(&self) -> anyhow::Result<Vec<models::User>> {
+    pub async fn get_all_users(&self, options: QueryOptions) -> anyhow::Result<Vec<models::User>> {
         let users: Vec<models::User> = sqlx::query_as!(
             models::User,
             r#"
             SELECT user_id, name, password_hash, role as "role: _", created_at, updated_at
             FROM users
+            LIMIT $1 OFFSET $2
             "#,
+            options.limit,
+            options.offset.unwrap_or(0),
         )
         .fetch_all(self.db)
         .await?;
@@ -216,7 +221,7 @@ mod tests {
 
         let user_id = insert_test_user(&db).await;
 
-        let users = repo.get_all_users().await.unwrap();
+        let users = repo.get_all_users(QueryOptions::new()).await.unwrap();
         assert_eq!(users.len(), 1);
         assert_eq!(users[0].user_id, user_id);
     }

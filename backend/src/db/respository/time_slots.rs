@@ -4,6 +4,8 @@
 
 use crate::db::models;
 
+use super::QueryOptions;
+
 /// Time slot repository struct.
 ///
 /// This struct is responsible for interacting with the time slots table in the database.
@@ -122,12 +124,19 @@ impl<'a> TimeSlotsRepository<'a> {
     ///
     /// # Errors
     /// Returns an error if the database operation fails or if no time slots are found.
-    pub async fn get_all_time_slots(&self) -> anyhow::Result<Vec<models::TimeSlot>> {
+    pub async fn get_all_time_slots(
+        &self,
+        options: QueryOptions,
+    ) -> anyhow::Result<Vec<models::TimeSlot>> {
         let time_slots = sqlx::query_as!(
             models::TimeSlot,
             r#"
             SELECT * FROM time_slots
-            "#
+            ORDER BY start_time, end_time
+            LIMIT $1 OFFSET $2
+            "#,
+            options.limit,
+            options.offset.unwrap_or(0),
         )
         .fetch_all(self.db)
         .await?;
@@ -310,7 +319,7 @@ mod tests {
 
         let time_id = insert_test_time_slot(&db).await;
 
-        let time_slots = repo.get_all_time_slots().await.unwrap();
+        let time_slots = repo.get_all_time_slots(QueryOptions::new()).await.unwrap();
 
         assert_eq!(time_slots.len(), 1);
         assert_eq!(time_slots[0].time_id, time_id);

@@ -4,6 +4,8 @@
 
 use crate::db::models;
 
+use super::QueryOptions;
+
 /// Room repository struct.
 ///
 /// This struct is responsible for interacting with the rooms table in the database.
@@ -115,13 +117,16 @@ impl<'a> RoomsRepository<'a> {
     ///
     /// # Errors
     /// Returns an error if the database operation fails.
-    pub async fn get_all_rooms(&self) -> anyhow::Result<Vec<models::Room>> {
+    pub async fn get_all_rooms(&self, options: QueryOptions) -> anyhow::Result<Vec<models::Room>> {
         let rooms = sqlx::query_as!(
             models::Room,
             r#"
             SELECT room_id, name, created_at
             FROM rooms
+            LIMIT $1 OFFSET $2
             "#,
+            options.limit,
+            options.offset.unwrap_or(0),
         )
         .fetch_all(self.db)
         .await?;
@@ -251,7 +256,7 @@ mod tests {
 
         let room_id = insert_test_room(&db).await;
 
-        let rooms = repo.get_all_rooms().await.unwrap();
+        let rooms = repo.get_all_rooms(QueryOptions::new()).await.unwrap();
 
         assert_eq!(rooms.len(), 1);
         assert_eq!(rooms[0].room_id, room_id);

@@ -27,5 +27,5 @@ pub enum BookingStatus {
     /// Booking is cancelled
     Cancelled,
     /// Booking is considered a blockout created by an admin
-    AdminBlocked,
+    AdminBlockout,
 }

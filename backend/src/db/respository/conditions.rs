@@ -4,6 +4,8 @@
 
 use crate::db::models;
 
+use super::QueryOptions;
+
 /// Condition repository struct.
 ///
 /// This struct is responsible for interacting with the conditions table in the database.
@@ -121,13 +123,19 @@ impl<'a> ConditionsRepository<'a> {
     ///
     /// # Errors
     /// Returns an error if the database operation fails.
-    pub async fn get_all_conditions(&self) -> anyhow::Result<Vec<models::Condition>> {
+    pub async fn get_all_conditions(
+        &self,
+        options: QueryOptions,
+    ) -> anyhow::Result<Vec<models::Condition>> {
         let conditions = sqlx::query_as!(
             models::Condition,
             r#"
             SELECT *
             FROM conditions
+            LIMIT $1 OFFSET $2
             "#,
+            options.limit,
+            options.offset.unwrap_or(0),
         )
         .fetch_all(self.db)
         .await?;
@@ -208,7 +216,7 @@ mod tests {
 
         repo.create_condition(condition).await.unwrap();
 
-        let conditions = repo.get_all_conditions().await.unwrap();
+        let conditions = repo.get_all_conditions(QueryOptions::new()).await.unwrap();
         assert_eq!(conditions.len(), 1);
         assert_eq!(conditions[0].description, "Test Condition");
     }

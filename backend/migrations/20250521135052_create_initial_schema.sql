@@ -6,7 +6,7 @@ CREATE TYPE booking_status AS ENUM (
     'approved',
     'denied',
     'cancelled',
-    'admin_blocked'
+    'admin_blockout'
 );
 
 CREATE TABLE
@@ -39,7 +39,9 @@ CREATE TABLE
         name TEXT NOT NULL,
         start_time TIME NOT NULL,
         end_time TIME NOT NULL,
-        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW ()
+        student_bookable BOOLEAN NOT NULL DEFAULT TRUE,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW (),
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW ()
     );
 
 CREATE TABLE

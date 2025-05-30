@@ -4,6 +4,8 @@
 
 use crate::db::models;
 
+use super::QueryOptions;
+
 /// Booking repository struct.
 ///
 /// This struct is responsible for interacting with the bookings table in the database.
@@ -134,7 +136,10 @@ impl<'a> BookingsRepository<'a> {
     ///
     /// # Errors
     /// Returns an error if the database operation fails.
-    pub async fn get_all_bookings(&self) -> anyhow::Result<Vec<models::Booking>> {
+    pub async fn get_all_bookings(
+        &self,
+        options: QueryOptions,
+    ) -> anyhow::Result<Vec<models::Booking>> {
         let bookings = sqlx::query_as!(
             models::Booking,
             r#"
@@ -148,7 +153,10 @@ impl<'a> BookingsRepository<'a> {
                 created_at,
                 updated_at
             FROM bookings
+            LIMIT $1 OFFSET $2
             "#,
+            options.limit,
+            options.offset,
         )
         .fetch_all(self.db)
         .await?;
@@ -353,7 +361,7 @@ mod tests {
         insert_test_booking(&pool).await;
 
         // Assert
-        let all = repo.get_all_bookings().await.unwrap();
+        let all = repo.get_all_bookings(QueryOptions::new()).await.unwrap();
         assert_eq!(all.len(), 1);
     }
 
