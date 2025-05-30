@@ -40,8 +40,8 @@ impl<'a> BookingsRepository<'a> {
     pub async fn create_booking(&self, booking: models::CreateBooking) -> anyhow::Result<i64> {
         let rec = sqlx::query!(
             r#"
-            INSERT INTO bookings (user_id, room_id, date, time_id, status)
-            VALUES ($1, $2, $3, $4, $5)
+            INSERT INTO bookings (user_id, room_id, date, time_id, status, details)
+            VALUES ($1, $2, $3, $4, $5, $6)
             RETURNING booking_id
             "#,
             booking.user_id,
@@ -49,6 +49,7 @@ impl<'a> BookingsRepository<'a> {
             booking.date,
             booking.time_id,
             booking.status as _,
+            booking.details as _,
         )
         .fetch_one(self.db)
         .await?;
@@ -76,8 +77,8 @@ impl<'a> BookingsRepository<'a> {
     ) -> anyhow::Result<()> {
         sqlx::query!(
             r#"
-            INSERT INTO bookings (booking_id, user_id, room_id, date, time_id, status)
-            VALUES ($1, $2, $3, $4, $5, $6)
+            INSERT INTO bookings (booking_id, user_id, room_id, date, time_id, status, details)
+            VALUES ($1, $2, $3, $4, $5, $6, $7)
             "#,
             booking_id,
             booking.user_id,
@@ -85,6 +86,7 @@ impl<'a> BookingsRepository<'a> {
             booking.date,
             booking.time_id,
             booking.status as _,
+            booking.details as _,
         )
         .execute(self.db)
         .await?;
@@ -116,6 +118,7 @@ impl<'a> BookingsRepository<'a> {
                 date,
                 time_id,
                 status as "status: _",
+                details as "details: _",
                 created_at,
                 updated_at
             FROM bookings
@@ -150,6 +153,7 @@ impl<'a> BookingsRepository<'a> {
                 date,
                 time_id,
                 status as "status: _",
+                details as "details: _",
                 created_at,
                 updated_at
             FROM bookings
@@ -188,6 +192,7 @@ impl<'a> BookingsRepository<'a> {
                 date,
                 time_id,
                 status as "status: _",
+                details as "details: _",
                 created_at,
                 updated_at
             FROM bookings
@@ -226,14 +231,16 @@ impl<'a> BookingsRepository<'a> {
                 date = COALESCE($3, date),
                 time_id = COALESCE($4, time_id),
                 status = COALESCE($5, status),
+                details = COALESCE($6, details),
                 updated_at = NOW()
-            WHERE booking_id = $6
+            WHERE booking_id = $7
             "#,
             booking.user_id,
             booking.room_id,
             booking.date,
             booking.time_id,
             booking.status as _,
+            booking.details as _,
             booking_id
         )
         .execute(self.db)

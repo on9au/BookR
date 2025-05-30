@@ -4,7 +4,8 @@
 
 use chrono::{DateTime, NaiveDate, Utc};
 use derive_builder::Builder;
-use sqlx::FromRow;
+use serde::{Deserialize, Serialize};
+use sqlx::{Decode, FromRow};
 
 use super::enums;
 
@@ -23,6 +24,8 @@ pub struct Booking {
     pub time_id: i64,
     /// The status of the booking
     pub status: enums::BookingStatus,
+    /// The details of the booking
+    pub details: sqlx::types::Json<BookingDetails>,
     /// Created at timestamp
     pub created_at: DateTime<Utc>,
     /// Updated at timestamp
@@ -46,6 +49,8 @@ pub struct CreateBooking {
     pub(in crate::db) time_id: i64,
     /// The status of the booking
     pub(in crate::db) status: enums::BookingStatus,
+    /// The details of the booking
+    pub(in crate::db) details: sqlx::types::Json<BookingDetails>,
 }
 
 /// Update booking struct for updating an existing booking.
@@ -65,4 +70,28 @@ pub struct UpdateBooking {
     pub(in crate::db) time_id: Option<i64>,
     /// The status of the booking
     pub(in crate::db) status: Option<enums::BookingStatus>,
+    /// The details of the booking
+    pub(in crate::db) details: Option<sqlx::types::Json<BookingDetails>>,
+}
+
+/// Represents the details of a booking.
+///
+/// Stored in the database as a JSONB field.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(tag = "type", content = "data")]
+pub enum BookingDetails {
+    /// Student bookings. Only applies for all status except `AdminBlockout`.
+    Student {
+        /// Purpose of the booking
+        purpose: String,
+        /// Attendees of the booking
+        attendees: String,
+        /// Requirements for the booking
+        requirements: String,
+    },
+    /// Admin blockout bookings. Only applies for `AdminBlockout` status.
+    AdminBlockout {
+        /// The reason for the admin blockout
+        reason: String,
+    },
 }

@@ -52,6 +52,7 @@ CREATE TABLE
         date DATE NOT NULL,
         time_id BIGINT NOT NULL REFERENCES time_slots (time_id),
         status booking_status NOT NULL,
+        details JSONB NOT NULL,
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW (),
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW ()
     );
