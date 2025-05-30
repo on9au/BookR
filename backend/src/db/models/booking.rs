@@ -5,7 +5,7 @@
 use chrono::{DateTime, NaiveDate, Utc};
 use derive_builder::Builder;
 use serde::{Deserialize, Serialize};
-use sqlx::{Decode, FromRow};
+use sqlx::FromRow;
 
 use super::enums;
 
