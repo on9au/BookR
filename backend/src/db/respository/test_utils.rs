@@ -6,7 +6,7 @@
 
 #![allow(dead_code)] // Allow dead code for test utilities
 
-use crate::db::models;
+use crate::db::models::{self, BookingDetails};
 
 /// Helper function to insert a test user into the database.
 ///
@@ -102,6 +102,11 @@ pub async fn insert_test_booking(pool: &sqlx::PgPool) -> i64 {
         .date(chrono::NaiveDate::from_ymd_opt(2023, 10, 1).unwrap())
         .time_id(insert_test_time_slot(pool).await)
         .status(models::BookingStatus::Pending)
+        .details(BookingDetails::Student {
+            purpose: "Test booking".to_string(),
+            attendees: "Test attendee".to_string(),
+            requirements: "Test requirements".to_string(),
+        })
         .build()
         .unwrap();
 

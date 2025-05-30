@@ -354,8 +354,11 @@ impl<'a> BookingsRepository<'a> {
 
 #[cfg(test)]
 mod tests {
-    use crate::db::respository::test_utils::{
-        insert_test_booking, insert_test_room, insert_test_time_slot, insert_test_user,
+    use crate::db::{
+        models::BookingDetails,
+        respository::test_utils::{
+            insert_test_booking, insert_test_room, insert_test_time_slot, insert_test_user,
+        },
     };
 
     use super::*;
@@ -388,6 +391,11 @@ mod tests {
             .date(chrono::NaiveDate::from_ymd_opt(2025, 1, 1).unwrap())
             .time_id(time_id)
             .status(models::BookingStatus::Pending)
+            .details(BookingDetails::Student {
+                purpose: "Test booking".to_string(),
+                attendees: "Test attendee".to_string(),
+                requirements: "Test requirements".to_string(),
+            })
             .build()
             .unwrap();
 
@@ -415,6 +423,11 @@ mod tests {
             .date(date)
             .time_id(time_id)
             .status(models::BookingStatus::Pending)
+            .details(BookingDetails::Student {
+                purpose: "Test booking".to_string(),
+                attendees: "Test attendee".to_string(),
+                requirements: "Test requirements".to_string(),
+            })
             .build()
             .unwrap();
 

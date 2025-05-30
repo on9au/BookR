@@ -4,7 +4,7 @@ CREATE TYPE user_role AS ENUM ('student', 'admin');
 CREATE TYPE booking_status AS ENUM (
     'pending',
     'approved',
-    'denied',
+    'rejected',
     'cancelled',
     'admin_blockout'
 );
