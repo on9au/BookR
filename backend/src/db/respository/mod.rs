@@ -2,6 +2,7 @@
 //!
 //! Houses database queries and interactions with the database.
 
+mod availability;
 mod bookings;
 mod conditions;
 mod rooms;
@@ -11,6 +12,7 @@ mod users;
 #[cfg(test)]
 mod test_utils;
 
+pub use availability::*;
 pub use bookings::*;
 pub use conditions::*;
 pub use rooms::*;
