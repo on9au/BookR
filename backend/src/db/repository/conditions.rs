@@ -202,7 +202,7 @@ impl<'a> ConditionsRepository<'a> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::db::{models, respository::test_utils::insert_test_condition};
+    use crate::db::{models, repository::test_utils::insert_test_condition};
 
     /// Test for creating a condition and fetching it by all conditions.
     #[sqlx::test]

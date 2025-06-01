@@ -193,7 +193,7 @@ impl<'a> RoomsRepository<'a> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::db::respository::test_utils::insert_test_room;
+    use crate::db::repository::test_utils::insert_test_room;
     use sqlx::PgPool;
 
     /// Test for creating a room in the database and retrieving it by ID.

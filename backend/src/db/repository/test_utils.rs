@@ -19,7 +19,7 @@ use crate::db::models::{self, BookingDetails};
 /// # Panics
 /// Panics if the database operation fails.
 pub async fn insert_test_user(pool: &sqlx::PgPool) -> String {
-    let repo = crate::db::respository::UsersRepository::new(pool);
+    let repo = crate::db::repository::UsersRepository::new(pool);
 
     let user_id = uuid::Uuid::new_v4().to_string();
 
@@ -47,7 +47,7 @@ pub async fn insert_test_user(pool: &sqlx::PgPool) -> String {
 /// # Panics
 /// Panics if the database operation fails.
 pub async fn insert_test_room(pool: &sqlx::PgPool) -> i64 {
-    let repo = crate::db::respository::RoomsRepository::new(pool);
+    let repo = crate::db::repository::RoomsRepository::new(pool);
 
     let room = models::CreateRoomBuilder::default()
         .name("Test Room".to_string())
@@ -68,7 +68,7 @@ pub async fn insert_test_room(pool: &sqlx::PgPool) -> i64 {
 /// # Panics
 /// Panics if the database operation fails.
 pub async fn insert_test_time_slot(pool: &sqlx::PgPool) -> i64 {
-    let repo = crate::db::respository::TimeSlotsRepository::new(pool);
+    let repo = crate::db::repository::TimeSlotsRepository::new(pool);
 
     let time_slot = models::CreateTimeSlotBuilder::default()
         .name("Test Time Slot".to_string())
@@ -94,7 +94,7 @@ pub async fn insert_test_time_slot(pool: &sqlx::PgPool) -> i64 {
 /// # Panics
 /// Panics if the database operation fails.
 pub async fn insert_test_booking(pool: &sqlx::PgPool) -> i64 {
-    let repo = crate::db::respository::BookingsRepository::new(pool);
+    let repo = crate::db::repository::BookingsRepository::new(pool);
 
     let booking = models::CreateBookingBuilder::default()
         .user_id(insert_test_user(pool).await)
@@ -124,7 +124,7 @@ pub async fn insert_test_booking(pool: &sqlx::PgPool) -> i64 {
 /// # Panics
 /// Panics if the database operation fails.
 pub async fn insert_test_condition(pool: &sqlx::PgPool) -> i64 {
-    let repo = crate::db::respository::ConditionsRepository::new(pool);
+    let repo = crate::db::repository::ConditionsRepository::new(pool);
 
     let condition = models::CreateConditionBuilder::default()
         .description("Test Description".to_string())

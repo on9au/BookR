@@ -241,7 +241,7 @@ impl<'a> TimeSlotsRepository<'a> {
 mod tests {
     use super::*;
     use crate::db::models;
-    use crate::db::respository::test_utils::insert_test_time_slot;
+    use crate::db::repository::test_utils::insert_test_time_slot;
 
     /// Test for creating a time slot and retrieving it by ID.
     #[sqlx::test]

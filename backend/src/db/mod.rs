@@ -3,4 +3,4 @@
 //! Houses database models and queries to interact with the database.
 
 pub mod models;
-pub mod respository;
+pub mod repository;

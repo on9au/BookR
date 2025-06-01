@@ -170,7 +170,7 @@ impl<'a> UsersRepository<'a> {
 
 #[cfg(test)]
 mod tests {
-    use crate::db::respository::test_utils::insert_test_user;
+    use crate::db::repository::test_utils::insert_test_user;
 
     use super::*;
 

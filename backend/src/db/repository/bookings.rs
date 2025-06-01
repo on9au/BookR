@@ -356,7 +356,7 @@ impl<'a> BookingsRepository<'a> {
 mod tests {
     use crate::db::{
         models::BookingDetails,
-        respository::test_utils::{
+        repository::test_utils::{
             insert_test_booking, insert_test_room, insert_test_time_slot, insert_test_user,
         },
     };
