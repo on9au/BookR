@@ -17,6 +17,7 @@ pub use availability::*;
 pub use bookings::*;
 pub use conditions::*;
 pub use rooms::*;
+pub use temporary_locks::*;
 pub use time_slots::*;
 pub use users::*;
 

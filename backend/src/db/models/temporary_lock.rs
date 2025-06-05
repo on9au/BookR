@@ -10,7 +10,7 @@ pub struct TemporaryLock {
     /// Unique identifier for the temporary lock
     pub lock_id: i64,
     /// The user ID associated with the temporary lock
-    pub user_id: i64,
+    pub user_id: String,
     /// The room ID associated with the temporary lock
     pub room_id: i64,
     /// The time slot ID associated with the temporary lock
@@ -31,7 +31,7 @@ pub struct TemporaryLock {
 #[builder(setter(into))]
 pub struct CreateTemporaryLock {
     /// The user ID associated with the temporary lock
-    pub(in crate::db) user_id: i64,
+    pub(in crate::db) user_id: String,
     /// The room ID associated with the temporary lock
     pub(in crate::db) room_id: i64,
     /// The time slot ID associated with the temporary lock
@@ -47,7 +47,7 @@ pub struct CreateTemporaryLock {
 #[builder(setter(into, strip_option), default)]
 pub struct UpdateTemporaryLock {
     /// The user ID associated with the temporary lock
-    pub(in crate::db) user_id: Option<i64>,
+    pub(in crate::db) user_id: Option<String>,
     /// The room ID associated with the temporary lock
     pub(in crate::db) room_id: Option<i64>,
     /// The time slot ID associated with the temporary lock
