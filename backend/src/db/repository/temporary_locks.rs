@@ -22,7 +22,7 @@ impl<'a> TemporaryLockRepository<'a> {
         TemporaryLockRepository { db }
     }
 
-    // /// Creates a new temporar lock in the database.
+    // /// Creates a new temporary lock in the database.
     // ///
     // /// # Arguments
     // /// - `lock` - The temporary lock to be created.

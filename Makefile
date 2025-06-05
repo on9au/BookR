@@ -92,7 +92,7 @@ setup: $(env)
 
 	@echo "🐳 Starting up dev database via docker compose..."
 	@if [ -f docker-compose.yml ]; then \
-		docker compose up --env-file $(env) -d; \
+		docker compose up -d; \
 		echo "✅ Docker containers started."; \
 	else \
 		echo "ℹ️  No docker-compose.yml found, skipping Docker startup."; \
