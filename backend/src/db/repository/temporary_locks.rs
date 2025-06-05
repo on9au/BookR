@@ -111,6 +111,37 @@ impl<'a> TemporaryLockRepository<'a> {
         Ok(recs)
     }
 
+    /// Get all temporary locks on a specific date and time.
+    ///
+    /// # Arguments
+    /// - `date` - The date for which to retrieve temporary locks.
+    /// - `time_id` - The time ID for which to retrieve temporary locks.
+    ///
+    /// # Returns
+    /// A result containing a vector of temporary locks if successful.
+    ///
+    /// # Errors
+    /// Returns an error if the database operation fails.
+    pub async fn get_temporary_locks_by_date_and_time(
+        &self,
+        date: chrono::NaiveDate,
+        time_id: i64,
+    ) -> anyhow::Result<Vec<models::TemporaryLock>> {
+        let recs = sqlx::query_as!(
+            models::TemporaryLock,
+            r#"
+            SELECT lock_id, user_id, room_id, time_id, date, created_at, expires_at
+            FROM temporary_locks
+            WHERE date = $1 AND time_id = $2
+            "#,
+            date,
+            time_id,
+        )
+        .fetch_all(self.db)
+        .await?;
+        Ok(recs)
+    }
+
     /// Deletes a temporary lock from the database.
     ///
     /// # Arguments

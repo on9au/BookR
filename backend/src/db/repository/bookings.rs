@@ -206,6 +206,83 @@ impl<'a> BookingsRepository<'a> {
         Ok(bookings)
     }
 
+    /// Get all bookings on a specific date.
+    ///
+    /// # Arguments
+    /// - `date` - The date to get all the bookings.
+    ///
+    /// # Returns
+    /// - A result containing a vector of bookings on the specific date.
+    ///
+    /// # Errors
+    /// Returns an error if the database operation fails.
+    pub async fn get_bookings_by_date(
+        &self,
+        date: chrono::NaiveDate,
+    ) -> anyhow::Result<Vec<models::Booking>> {
+        let bookings = sqlx::query_as!(
+            models::Booking,
+            r#"
+            SELECT 
+            booking_id,
+            user_id,
+            room_id,
+            date,
+            time_id,
+            status as "status: _",
+            details as "details: _",
+            created_at,
+            updated_at
+            FROM bookings
+            WHERE date = $1
+            "#,
+            date
+        )
+        .fetch_all(self.db)
+        .await?;
+        Ok(bookings)
+    }
+
+    /// Get all bookings on a specific date and time slot.
+    ///
+    /// # Arguments
+    /// - `date` - The date to get all the bookings.
+    /// - `time_id` - The ID of the time slot to get all the bookings.
+    ///
+    /// # Returns
+    /// A result containing a vector of bookings on the specific date and time slot.
+    ///
+    /// # Errors
+    /// Returns an error if the database operation fails.
+    pub async fn get_bookings_by_date_and_time(
+        &self,
+        date: chrono::NaiveDate,
+        time_id: i64,
+    ) -> anyhow::Result<Vec<models::Booking>> {
+        let bookings = sqlx::query_as!(
+            models::Booking,
+            r#"
+            SELECT 
+                booking_id,
+                user_id,
+                room_id,
+                date,
+                time_id,
+                status as "status: _",
+                details as "details: _",
+                created_at,
+                updated_at
+            FROM bookings
+            WHERE date = $1 AND time_id = $2
+            "#,
+            date,
+            time_id
+        )
+        .fetch_all(self.db)
+        .await?;
+        Ok(bookings)
+    }
+
     /// Updates an existing booking in the database.
     ///
     /// # Arguments

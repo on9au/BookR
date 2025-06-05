@@ -25,6 +25,24 @@ impl<'a> AvailabilityRepository<'a> {
         Self { db }
     }
 
+    /// Internal helper method to create a bookings repository.
+    ///
+    /// # Returns
+    /// A new instance of `AvailabilityRepository`.
+    #[must_use]
+    const fn bookings(&self) -> AvailabilityRepository<'_> {
+        AvailabilityRepository::new(self.db)
+    }
+
+    /// Internal helper method to create a temporary locks repository.
+    ///
+    /// # Returns
+    /// A new instance of `AvailabilityRepository`.
+    #[must_use]
+    const fn temporary_locks(&self) -> AvailabilityRepository<'_> {
+        AvailabilityRepository::new(self.db)
+    }
+
     /// Returns available time slots given a specific date.
     ///
     /// # Arguments
