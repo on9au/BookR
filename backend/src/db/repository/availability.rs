@@ -39,6 +39,6 @@ impl<'a> AvailabilityRepository<'a> {
         &self,
         date: chrono::NaiveDate,
     ) -> anyhow::Result<Vec<models::TimeSlot>> {
-        todo!()
+        
     }
 }

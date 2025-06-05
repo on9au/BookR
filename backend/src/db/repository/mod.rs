@@ -6,6 +6,7 @@ mod availability;
 mod bookings;
 mod conditions;
 mod rooms;
+mod temporary_locks;
 mod time_slots;
 mod users;
 

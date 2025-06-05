@@ -9,6 +9,7 @@ mod booking;
 mod condition;
 mod enums;
 mod room;
+mod temporary_lock;
 mod time_slot;
 mod user;
 
@@ -16,5 +17,6 @@ pub use booking::*;
 pub use condition::*;
 pub use enums::*;
 pub use room::*;
+pub use temporary_lock::*;
 pub use time_slot::*;
 pub use user::*;
