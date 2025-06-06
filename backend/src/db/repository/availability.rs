@@ -25,24 +25,6 @@ impl<'a> AvailabilityRepository<'a> {
         Self { db }
     }
 
-    /// Internal helper method to create a bookings repository.
-    ///
-    /// # Returns
-    /// A new instance of `AvailabilityRepository`.
-    #[must_use]
-    const fn bookings(&self) -> AvailabilityRepository<'_> {
-        AvailabilityRepository::new(self.db)
-    }
-
-    /// Internal helper method to create a temporary locks repository.
-    ///
-    /// # Returns
-    /// A new instance of `AvailabilityRepository`.
-    #[must_use]
-    const fn temporary_locks(&self) -> AvailabilityRepository<'_> {
-        AvailabilityRepository::new(self.db)
-    }
-
     /// Returns available time slots given a specific date.
     ///
     /// # Arguments
@@ -57,6 +39,83 @@ impl<'a> AvailabilityRepository<'a> {
         &self,
         date: chrono::NaiveDate,
     ) -> anyhow::Result<Vec<models::TimeSlot>> {
-        todo!()
+        let times = sqlx::query_as!(
+            models::TimeSlot,
+            r#"
+            SELECT DISTINCT time_id, name, start_time, end_time, student_bookable, created_at, updated_at
+            FROM time_slots
+            WHERE student_bookable = TRUE
+              AND EXISTS (
+                SELECT 1
+                FROM rooms r
+                WHERE NOT EXISTS (
+                    SELECT 1 FROM bookings b
+                    WHERE b.room_id = r.room_id
+                      AND b.time_id = time_slots.time_id
+                      AND b.date = $1
+                      AND b.status IN ('pending', 'approved', 'admin_blockout')
+                )
+                AND NOT EXISTS (
+                    SELECT 1 FROM temporary_locks l
+                    WHERE l.room_id = r.room_id
+                      AND l.time_id = time_slots.time_id
+                      AND l.date = $1
+                      AND l.expires_at > NOW()
+                )
+              )
+            ORDER BY start_time
+            "#,
+            date
+        )
+        .fetch_all(self.db)
+        .await?;
+
+        Ok(times)
+    }
+
+    /// Returns available rooms given a specific date and time slot.
+    ///
+    /// # Arguments
+    /// - `date` - The date for which to retrieve available rooms.
+    /// - `time_id` - The time slot ID for which to retrieve available rooms.
+    ///
+    /// # Returns
+    /// A vector of available rooms for the specified date and time slot.
+    ///
+    /// # Errors
+    /// Returns an error if the database operation fails.
+    pub async fn get_available_rooms(
+        &self,
+        date: chrono::NaiveDate,
+        time_id: i64,
+    ) -> anyhow::Result<Vec<models::Room>> {
+        let rooms = sqlx::query_as!(
+            models::Room,
+            r#"
+
+SELECT r.*
+FROM rooms r
+WHERE NOT EXISTS (
+    SELECT 1 FROM bookings b
+    WHERE b.room_id = r.room_id
+      AND b.date = $1::DATE
+      AND b.time_id = $2
+      AND b.status IN ('pending', 'approved', 'admin_blockout')
+)
+AND NOT EXISTS (
+    SELECT 1 FROM temporary_locks l
+    WHERE l.room_id = r.room_id
+      AND l.date = $1::DATE
+      AND l.time_id = $2
+      AND l.expires_at > NOW()
+)
+ORDER BY r.name;
+            "#,
+            date,
+            time_id
+        )
+        .fetch_all(self.db)
+        .await?;
+        Ok(rooms)
     }
 }
