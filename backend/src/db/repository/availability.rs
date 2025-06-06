@@ -93,23 +93,23 @@ impl<'a> AvailabilityRepository<'a> {
             models::Room,
             r#"
 
-SELECT r.*
-FROM rooms r
-WHERE NOT EXISTS (
-    SELECT 1 FROM bookings b
-    WHERE b.room_id = r.room_id
-      AND b.date = $1::DATE
-      AND b.time_id = $2
-      AND b.status IN ('pending', 'approved', 'admin_blockout')
-)
-AND NOT EXISTS (
-    SELECT 1 FROM temporary_locks l
-    WHERE l.room_id = r.room_id
-      AND l.date = $1::DATE
-      AND l.time_id = $2
-      AND l.expires_at > NOW()
-)
-ORDER BY r.name;
+            SELECT r.*
+            FROM rooms r
+            WHERE NOT EXISTS (
+                SELECT 1 FROM bookings b
+                WHERE b.room_id = r.room_id
+                  AND b.date = $1::DATE
+                  AND b.time_id = $2
+                  AND b.status IN ('pending', 'approved', 'admin_blockout')
+            )
+            AND NOT EXISTS (
+                SELECT 1 FROM temporary_locks l
+                WHERE l.room_id = r.room_id
+                  AND l.date = $1::DATE
+                  AND l.time_id = $2
+                  AND l.expires_at > NOW()
+            )
+            ORDER BY r.name;
             "#,
             date,
             time_id
