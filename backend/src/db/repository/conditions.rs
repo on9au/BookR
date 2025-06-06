@@ -208,8 +208,10 @@ mod tests {
 
     /// Test for creating a condition and fetching it by all conditions.
     #[sqlx::test]
-    async fn test_create_condition(db: sqlx::PgPool) {
-        let repo = ConditionsRepository::new(&db);
+    async fn test_create_condition(pool: sqlx::PgPool) {
+        let pool = Arc::new(pool);
+
+        let repo = ConditionsRepository::new(pool);
 
         let condition = models::CreateConditionBuilder::default()
             .description("Test Condition".to_string())
@@ -225,10 +227,12 @@ mod tests {
 
     /// Test for updating a condition.
     #[sqlx::test]
-    async fn test_update_condition(db: sqlx::PgPool) {
-        let repo = ConditionsRepository::new(&db);
+    async fn test_update_condition(pool: sqlx::PgPool) {
+        let pool = Arc::new(pool);
 
-        let condition_id = insert_test_condition(&db).await;
+        let repo = ConditionsRepository::new(pool.clone());
+
+        let condition_id = insert_test_condition(pool.clone()).await;
 
         let updated_condition = models::UpdateConditionBuilder::default()
             .description("Updated Condition".to_string())
@@ -245,10 +249,12 @@ mod tests {
 
     /// Test for deleting a condition.
     #[sqlx::test]
-    async fn test_delete_condition(db: sqlx::PgPool) {
-        let repo = ConditionsRepository::new(&db);
+    async fn test_delete_condition(pool: sqlx::PgPool) {
+        let pool = Arc::new(pool);
 
-        let condition_id = insert_test_condition(&db).await;
+        let repo = ConditionsRepository::new(pool.clone());
+
+        let condition_id = insert_test_condition(pool).await;
 
         repo.delete_condition(condition_id).await.unwrap();
 

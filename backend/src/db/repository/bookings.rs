@@ -449,7 +449,7 @@ mod tests {
 
         let repo = BookingsRepository::new(pool.clone());
 
-        insert_test_booking(&pool).await;
+        insert_test_booking(pool).await;
 
         // Assert
         let all = repo.get_all_bookings(QueryOptions::new()).await.unwrap();
@@ -464,9 +464,9 @@ mod tests {
         let repo = BookingsRepository::new(pool.clone());
 
         // Arrange
-        let user_id = insert_test_user(&pool).await;
-        let room_id = insert_test_room(&pool).await;
-        let time_id = insert_test_time_slot(&pool).await;
+        let user_id = insert_test_user(pool.clone()).await;
+        let room_id = insert_test_room(pool.clone()).await;
+        let time_id = insert_test_time_slot(pool).await;
 
         let booking = models::CreateBookingBuilder::default()
             .user_id(user_id.clone())
@@ -497,9 +497,9 @@ mod tests {
         let repo = BookingsRepository::new(pool.clone());
 
         // Arrange
-        let user_id = insert_test_user(&pool).await;
-        let room_id = insert_test_room(&pool).await;
-        let time_id = insert_test_time_slot(&pool).await;
+        let user_id = insert_test_user(pool.clone()).await;
+        let room_id = insert_test_room(pool.clone()).await;
+        let time_id = insert_test_time_slot(pool).await;
         let date = chrono::NaiveDate::from_ymd_opt(2025, 1, 1).unwrap();
 
         let booking = models::CreateBookingBuilder::default()
@@ -538,7 +538,7 @@ mod tests {
 
         let repo = BookingsRepository::new(pool.clone());
 
-        let booking_id = insert_test_booking(&pool).await;
+        let booking_id = insert_test_booking(pool).await;
 
         // Act
         let updated_booking = models::UpdateBookingBuilder::default()
@@ -569,7 +569,7 @@ mod tests {
 
         let repo = BookingsRepository::new(pool.clone());
 
-        let booking_id = insert_test_booking(&pool).await;
+        let booking_id = insert_test_booking(pool).await;
 
         // Act
         repo.delete_booking(booking_id).await.unwrap();
@@ -586,7 +586,7 @@ mod tests {
 
         let repo = BookingsRepository::new(pool.clone());
 
-        let booking_id = insert_test_booking(&pool).await;
+        let booking_id = insert_test_booking(pool).await;
 
         // Act
         repo.cancel_booking(booking_id).await.unwrap();
@@ -603,7 +603,7 @@ mod tests {
 
         let repo = BookingsRepository::new(pool.clone());
 
-        let booking_id = insert_test_booking(&pool).await;
+        let booking_id = insert_test_booking(pool).await;
 
         // Act
         repo.approve_booking(booking_id).await.unwrap();
@@ -620,7 +620,7 @@ mod tests {
 
         let repo = BookingsRepository::new(pool.clone());
 
-        let booking_id = insert_test_booking(&pool).await;
+        let booking_id = insert_test_booking(pool).await;
 
         // Act
         repo.reject_booking(booking_id).await.unwrap();

@@ -247,8 +247,10 @@ mod tests {
 
     /// Test for creating a time slot and retrieving it by ID.
     #[sqlx::test]
-    async fn test_create_time_slot(db: sqlx::PgPool) {
-        let repo = TimeSlotsRepository::new(&db);
+    async fn test_create_time_slot(pool: sqlx::PgPool) {
+        let pool = Arc::new(pool);
+
+        let repo = TimeSlotsRepository::new(pool);
 
         let time_slot = models::CreateTimeSlotBuilder::default()
             .name("Test Time Slot".to_string())
@@ -276,10 +278,12 @@ mod tests {
 
     /// Test for updating a time slot.
     #[sqlx::test]
-    async fn test_update_time_slot(db: sqlx::PgPool) {
-        let repo = TimeSlotsRepository::new(&db);
+    async fn test_update_time_slot(pool: sqlx::PgPool) {
+        let pool = Arc::new(pool);
 
-        let time_id = insert_test_time_slot(&db).await;
+        let repo = TimeSlotsRepository::new(pool.clone());
+
+        let time_id = insert_test_time_slot(pool).await;
 
         let updated_time_slot = models::UpdateTimeSlotBuilder::default()
             .name("Updated Time Slot".to_string())
@@ -301,10 +305,12 @@ mod tests {
 
     /// Test for deleting a time slot.
     #[sqlx::test]
-    async fn test_delete_time_slot(db: sqlx::PgPool) {
-        let repo = TimeSlotsRepository::new(&db);
+    async fn test_delete_time_slot(pool: sqlx::PgPool) {
+        let pool = Arc::new(pool);
 
-        let time_id = insert_test_time_slot(&db).await;
+        let repo = TimeSlotsRepository::new(pool.clone());
+
+        let time_id = insert_test_time_slot(pool).await;
 
         let deleted = repo.delete_time_slot(time_id).await.unwrap();
 
@@ -316,10 +322,12 @@ mod tests {
 
     /// Test for retrieving all time slots.
     #[sqlx::test]
-    async fn test_get_all_time_slots(db: sqlx::PgPool) {
-        let repo = TimeSlotsRepository::new(&db);
+    async fn test_get_all_time_slots(pool: sqlx::PgPool) {
+        let pool = Arc::new(pool);
 
-        let time_id = insert_test_time_slot(&db).await;
+        let repo = TimeSlotsRepository::new(pool.clone());
+
+        let time_id = insert_test_time_slot(pool).await;
 
         let time_slots = repo.get_all_time_slots(QueryOptions::new()).await.unwrap();
 
@@ -329,10 +337,12 @@ mod tests {
 
     /// Test for setting student bookable status.
     #[sqlx::test]
-    async fn test_set_student_bookable(db: sqlx::PgPool) {
-        let repo = TimeSlotsRepository::new(&db);
+    async fn test_set_student_bookable(pool: sqlx::PgPool) {
+        let pool = Arc::new(pool);
 
-        let time_id = insert_test_time_slot(&db).await;
+        let repo = TimeSlotsRepository::new(pool.clone());
+
+        let time_id = insert_test_time_slot(pool).await;
 
         let updated = repo.set_student_bookable(time_id, false).await.unwrap();
 

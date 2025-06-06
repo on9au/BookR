@@ -200,8 +200,10 @@ mod tests {
 
     /// Test for creating a room in the database and retrieving it by ID.
     #[sqlx::test]
-    async fn test_create_room(db: PgPool) {
-        let repo = RoomsRepository::new(&db);
+    async fn test_create_room(pool: PgPool) {
+        let pool = Arc::new(pool);
+
+        let repo = RoomsRepository::new(pool);
 
         let room = models::CreateRoomBuilder::default()
             .name("Test Room".to_string())
@@ -218,10 +220,12 @@ mod tests {
 
     /// Test for updating a room in the database.
     #[sqlx::test]
-    async fn test_update_room(db: PgPool) {
-        let repo = RoomsRepository::new(&db);
+    async fn test_update_room(pool: PgPool) {
+        let pool = Arc::new(pool);
 
-        let room_id = insert_test_room(&db).await;
+        let repo = RoomsRepository::new(pool.clone());
+
+        let room_id = insert_test_room(pool).await;
 
         let updated_room = models::UpdateRoomBuilder::default()
             .name("Updated Room".to_string())
@@ -238,10 +242,12 @@ mod tests {
 
     /// Test for deleting a room from the database.
     #[sqlx::test]
-    async fn test_delete_room(db: PgPool) {
-        let repo = RoomsRepository::new(&db);
+    async fn test_delete_room(pool: PgPool) {
+        let pool = Arc::new(pool);
 
-        let room_id = insert_test_room(&db).await;
+        let repo = RoomsRepository::new(pool.clone());
+
+        let room_id = insert_test_room(pool).await;
 
         let deleted = repo.delete_room(room_id).await.unwrap();
 
@@ -253,10 +259,12 @@ mod tests {
 
     /// Test for retrieving all rooms from the database.
     #[sqlx::test]
-    async fn test_get_all_rooms(db: PgPool) {
-        let repo = RoomsRepository::new(&db);
+    async fn test_get_all_rooms(pool: PgPool) {
+        let pool = Arc::new(pool);
 
-        let room_id = insert_test_room(&db).await;
+        let repo = RoomsRepository::new(pool.clone());
+
+        let room_id = insert_test_room(pool).await;
 
         let rooms = repo.get_all_rooms(QueryOptions::new()).await.unwrap();
 

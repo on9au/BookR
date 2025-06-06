@@ -25,8 +25,8 @@ impl UsersRepository {
     /// # Returns
     /// A new instance of `UsersRepository`.
     #[must_use]
-    pub const fn new(db: Arc<sqlx::PgPool>) -> Self {
-        Self { db }
+    pub fn new(db: impl Into<Arc<sqlx::PgPool>>) -> Self {
+        Self { db: db.into() }
     }
 
     /// Creates a new user in the database.
@@ -178,20 +178,24 @@ mod tests {
 
     /// Test for creating a user and retrieving it by ID.
     #[sqlx::test]
-    async fn test_create_user(db: sqlx::PgPool) {
-        let repo = UsersRepository::new(&db);
+    async fn test_create_user(pool: sqlx::PgPool) {
+        let pool = Arc::new(pool);
 
-        let user_id = insert_test_user(&db).await;
+        let repo = UsersRepository::new(pool.clone());
+
+        let user_id = insert_test_user(pool).await;
         let user = repo.get_user_by_id(&user_id).await.unwrap();
         assert!(user.is_some());
     }
 
     /// Test for updating a user in the database.
     #[sqlx::test]
-    async fn test_update_user(db: sqlx::PgPool) {
-        let repo = UsersRepository::new(&db);
+    async fn test_update_user(pool: sqlx::PgPool) {
+        let pool = Arc::new(pool);
 
-        let user_id = insert_test_user(&db).await;
+        let repo = UsersRepository::new(pool.clone());
+
+        let user_id = insert_test_user(pool).await;
 
         let updated_user = models::UpdateUserBuilder::default()
             .name("Updated User".to_string())
@@ -204,10 +208,12 @@ mod tests {
 
     /// Test for deleting a user from the database.
     #[sqlx::test]
-    async fn test_delete_user(db: sqlx::PgPool) {
-        let repo = UsersRepository::new(&db);
+    async fn test_delete_user(pool: sqlx::PgPool) {
+        let pool = Arc::new(pool);
 
-        let user_id = insert_test_user(&db).await;
+        let repo = UsersRepository::new(pool.clone());
+
+        let user_id = insert_test_user(pool).await;
 
         let result = repo.delete_user(&user_id).await.unwrap();
         assert!(result);
@@ -218,10 +224,12 @@ mod tests {
 
     /// Test for retrieving all users from the database.
     #[sqlx::test]
-    async fn test_get_all_users(db: sqlx::PgPool) {
-        let repo = UsersRepository::new(&db);
+    async fn test_get_all_users(pool: sqlx::PgPool) {
+        let pool = Arc::new(pool);
 
-        let user_id = insert_test_user(&db).await;
+        let repo = UsersRepository::new(pool.clone());
+
+        let user_id = insert_test_user(pool).await;
 
         let users = repo.get_all_users(QueryOptions::new()).await.unwrap();
         assert_eq!(users.len(), 1);
