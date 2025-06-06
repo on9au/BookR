@@ -12,11 +12,11 @@ use super::QueryOptions;
 ///
 /// This struct is responsible for interacting with the users table in the database.
 #[derive(Debug)]
-pub struct UsersRepository {
+pub struct UserRepository {
     db: Arc<sqlx::PgPool>,
 }
 
-impl UsersRepository {
+impl UserRepository {
     /// Creates a new instance of `UsersRepository`.
     ///
     /// # Arguments
@@ -181,7 +181,7 @@ mod tests {
     async fn test_create_user(pool: sqlx::PgPool) {
         let pool = Arc::new(pool);
 
-        let repo = UsersRepository::new(pool.clone());
+        let repo = UserRepository::new(pool.clone());
 
         let user_id = insert_test_user(pool).await;
         let user = repo.get_user_by_id(&user_id).await.unwrap();
@@ -193,7 +193,7 @@ mod tests {
     async fn test_update_user(pool: sqlx::PgPool) {
         let pool = Arc::new(pool);
 
-        let repo = UsersRepository::new(pool.clone());
+        let repo = UserRepository::new(pool.clone());
 
         let user_id = insert_test_user(pool).await;
 
@@ -211,7 +211,7 @@ mod tests {
     async fn test_delete_user(pool: sqlx::PgPool) {
         let pool = Arc::new(pool);
 
-        let repo = UsersRepository::new(pool.clone());
+        let repo = UserRepository::new(pool.clone());
 
         let user_id = insert_test_user(pool).await;
 
@@ -227,7 +227,7 @@ mod tests {
     async fn test_get_all_users(pool: sqlx::PgPool) {
         let pool = Arc::new(pool);
 
-        let repo = UsersRepository::new(pool.clone());
+        let repo = UserRepository::new(pool.clone());
 
         let user_id = insert_test_user(pool).await;
 

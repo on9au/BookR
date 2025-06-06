@@ -12,11 +12,11 @@ use super::QueryOptions;
 ///
 /// This struct is responsible for interacting with the bookings table in the database.
 #[derive(Debug)]
-pub struct BookingsRepository {
+pub struct BookingRepository {
     db: Arc<sqlx::PgPool>,
 }
 
-impl BookingsRepository {
+impl BookingRepository {
     /// Creates a new instance of `BookingsRepository`.
     ///
     /// # Arguments
@@ -447,7 +447,7 @@ mod tests {
     async fn test_create_get_booking(pool: sqlx::PgPool) {
         let pool = Arc::new(pool);
 
-        let repo = BookingsRepository::new(pool.clone());
+        let repo = BookingRepository::new(pool.clone());
 
         insert_test_booking(pool).await;
 
@@ -461,7 +461,7 @@ mod tests {
     async fn test_get_booking_by_user_id(pool: sqlx::PgPool) {
         let pool = Arc::new(pool);
 
-        let repo = BookingsRepository::new(pool.clone());
+        let repo = BookingRepository::new(pool.clone());
 
         // Arrange
         let user_id = insert_test_user(pool.clone()).await;
@@ -494,7 +494,7 @@ mod tests {
     async fn test_get_booking_by_id(pool: sqlx::PgPool) {
         let pool = Arc::new(pool);
 
-        let repo = BookingsRepository::new(pool.clone());
+        let repo = BookingRepository::new(pool.clone());
 
         // Arrange
         let user_id = insert_test_user(pool.clone()).await;
@@ -536,7 +536,7 @@ mod tests {
     async fn test_update_booking(pool: sqlx::PgPool) {
         let pool = Arc::new(pool);
 
-        let repo = BookingsRepository::new(pool.clone());
+        let repo = BookingRepository::new(pool.clone());
 
         let booking_id = insert_test_booking(pool).await;
 
@@ -567,7 +567,7 @@ mod tests {
     async fn test_delete_booking(pool: sqlx::PgPool) {
         let pool = Arc::new(pool);
 
-        let repo = BookingsRepository::new(pool.clone());
+        let repo = BookingRepository::new(pool.clone());
 
         let booking_id = insert_test_booking(pool).await;
 
@@ -584,7 +584,7 @@ mod tests {
     async fn test_cancel_booking(pool: sqlx::PgPool) {
         let pool = Arc::new(pool);
 
-        let repo = BookingsRepository::new(pool.clone());
+        let repo = BookingRepository::new(pool.clone());
 
         let booking_id = insert_test_booking(pool).await;
 
@@ -601,7 +601,7 @@ mod tests {
     async fn test_approve_booking(pool: sqlx::PgPool) {
         let pool = Arc::new(pool);
 
-        let repo = BookingsRepository::new(pool.clone());
+        let repo = BookingRepository::new(pool.clone());
 
         let booking_id = insert_test_booking(pool).await;
 
@@ -618,7 +618,7 @@ mod tests {
     async fn test_reject_booking(pool: sqlx::PgPool) {
         let pool = Arc::new(pool);
 
-        let repo = BookingsRepository::new(pool.clone());
+        let repo = BookingRepository::new(pool.clone());
 
         let booking_id = insert_test_booking(pool).await;
 

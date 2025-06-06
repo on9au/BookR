@@ -3,23 +3,23 @@
 //! Houses database queries and interactions with the database.
 
 mod availability;
-mod bookings;
-mod conditions;
-mod rooms;
-mod temporary_locks;
-mod time_slots;
-mod users;
+mod booking;
+mod condition;
+mod room;
+mod temporary_lock;
+mod time_slot;
+mod user;
 
 #[cfg(test)]
 mod test_utils;
 
 pub use availability::*;
-pub use bookings::*;
-pub use conditions::*;
-pub use rooms::*;
-pub use temporary_locks::*;
-pub use time_slots::*;
-pub use users::*;
+pub use booking::*;
+pub use condition::*;
+pub use room::*;
+pub use temporary_lock::*;
+pub use time_slot::*;
+pub use user::*;
 
 /// Struct for query options. Used to specify pagination and limits for database queries.
 #[derive(Debug, Default)]

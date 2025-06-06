@@ -12,11 +12,11 @@ use super::QueryOptions;
 ///
 /// This struct is responsible for interacting with the conditions table in the database.
 #[derive(Debug)]
-pub struct ConditionsRepository {
+pub struct ConditionRepository {
     db: Arc<sqlx::PgPool>,
 }
 
-impl ConditionsRepository {
+impl ConditionRepository {
     /// Creates a new instance of `ConditionsRepository`.
     ///
     /// # Arguments
@@ -211,7 +211,7 @@ mod tests {
     async fn test_create_condition(pool: sqlx::PgPool) {
         let pool = Arc::new(pool);
 
-        let repo = ConditionsRepository::new(pool);
+        let repo = ConditionRepository::new(pool);
 
         let condition = models::CreateConditionBuilder::default()
             .description("Test Condition".to_string())
@@ -230,7 +230,7 @@ mod tests {
     async fn test_update_condition(pool: sqlx::PgPool) {
         let pool = Arc::new(pool);
 
-        let repo = ConditionsRepository::new(pool.clone());
+        let repo = ConditionRepository::new(pool.clone());
 
         let condition_id = insert_test_condition(pool.clone()).await;
 
@@ -252,7 +252,7 @@ mod tests {
     async fn test_delete_condition(pool: sqlx::PgPool) {
         let pool = Arc::new(pool);
 
-        let repo = ConditionsRepository::new(pool.clone());
+        let repo = ConditionRepository::new(pool.clone());
 
         let condition_id = insert_test_condition(pool).await;
 

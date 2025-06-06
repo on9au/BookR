@@ -12,11 +12,11 @@ use super::QueryOptions;
 ///
 /// This struct is responsible for interacting with the time slots table in the database.
 #[derive(Debug)]
-pub struct TimeSlotsRepository {
+pub struct TimeSlotRepository {
     db: Arc<sqlx::PgPool>,
 }
 
-impl TimeSlotsRepository {
+impl TimeSlotRepository {
     /// Creates a new instance of `TimeSlotsRepository`.
     ///
     /// # Arguments
@@ -250,7 +250,7 @@ mod tests {
     async fn test_create_time_slot(pool: sqlx::PgPool) {
         let pool = Arc::new(pool);
 
-        let repo = TimeSlotsRepository::new(pool);
+        let repo = TimeSlotRepository::new(pool);
 
         let time_slot = models::CreateTimeSlotBuilder::default()
             .name("Test Time Slot".to_string())
@@ -281,7 +281,7 @@ mod tests {
     async fn test_update_time_slot(pool: sqlx::PgPool) {
         let pool = Arc::new(pool);
 
-        let repo = TimeSlotsRepository::new(pool.clone());
+        let repo = TimeSlotRepository::new(pool.clone());
 
         let time_id = insert_test_time_slot(pool).await;
 
@@ -308,7 +308,7 @@ mod tests {
     async fn test_delete_time_slot(pool: sqlx::PgPool) {
         let pool = Arc::new(pool);
 
-        let repo = TimeSlotsRepository::new(pool.clone());
+        let repo = TimeSlotRepository::new(pool.clone());
 
         let time_id = insert_test_time_slot(pool).await;
 
@@ -325,7 +325,7 @@ mod tests {
     async fn test_get_all_time_slots(pool: sqlx::PgPool) {
         let pool = Arc::new(pool);
 
-        let repo = TimeSlotsRepository::new(pool.clone());
+        let repo = TimeSlotRepository::new(pool.clone());
 
         let time_id = insert_test_time_slot(pool).await;
 
@@ -340,7 +340,7 @@ mod tests {
     async fn test_set_student_bookable(pool: sqlx::PgPool) {
         let pool = Arc::new(pool);
 
-        let repo = TimeSlotsRepository::new(pool.clone());
+        let repo = TimeSlotRepository::new(pool.clone());
 
         let time_id = insert_test_time_slot(pool).await;
 

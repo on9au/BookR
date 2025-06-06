@@ -12,11 +12,11 @@ use super::QueryOptions;
 ///
 /// This struct is responsible for interacting with the rooms table in the database.
 #[derive(Debug)]
-pub struct RoomsRepository {
+pub struct RoomRepository {
     db: Arc<sqlx::PgPool>,
 }
 
-impl RoomsRepository {
+impl RoomRepository {
     /// Creates a new instance of `RoomsRepository`.
     ///
     /// # Arguments
@@ -203,7 +203,7 @@ mod tests {
     async fn test_create_room(pool: PgPool) {
         let pool = Arc::new(pool);
 
-        let repo = RoomsRepository::new(pool);
+        let repo = RoomRepository::new(pool);
 
         let room = models::CreateRoomBuilder::default()
             .name("Test Room".to_string())
@@ -223,7 +223,7 @@ mod tests {
     async fn test_update_room(pool: PgPool) {
         let pool = Arc::new(pool);
 
-        let repo = RoomsRepository::new(pool.clone());
+        let repo = RoomRepository::new(pool.clone());
 
         let room_id = insert_test_room(pool).await;
 
@@ -245,7 +245,7 @@ mod tests {
     async fn test_delete_room(pool: PgPool) {
         let pool = Arc::new(pool);
 
-        let repo = RoomsRepository::new(pool.clone());
+        let repo = RoomRepository::new(pool.clone());
 
         let room_id = insert_test_room(pool).await;
 
@@ -262,7 +262,7 @@ mod tests {
     async fn test_get_all_rooms(pool: PgPool) {
         let pool = Arc::new(pool);
 
-        let repo = RoomsRepository::new(pool.clone());
+        let repo = RoomRepository::new(pool.clone());
 
         let room_id = insert_test_room(pool).await;
 
