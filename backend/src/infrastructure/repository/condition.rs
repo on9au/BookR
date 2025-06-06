@@ -4,7 +4,7 @@
 
 use std::sync::Arc;
 
-use crate::db::models;
+use crate::infrastructure::models;
 
 use super::QueryOptions;
 
@@ -204,7 +204,7 @@ impl ConditionRepository {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::db::{models, repository::test_utils::insert_test_condition};
+    use crate::infrastructure::{models, repository::test_utils::insert_test_condition};
 
     /// Test for creating a condition and fetching it by all conditions.
     #[sqlx::test]

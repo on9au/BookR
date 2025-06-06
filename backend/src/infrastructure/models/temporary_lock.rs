@@ -31,13 +31,13 @@ pub struct TemporaryLock {
 #[builder(setter(into))]
 pub struct CreateTemporaryLock {
     /// The user ID associated with the temporary lock
-    pub(in crate::db) user_id: String,
+    pub(in crate::infrastructure) user_id: String,
     /// The room ID associated with the temporary lock
-    pub(in crate::db) room_id: i64,
+    pub(in crate::infrastructure) room_id: i64,
     /// The time slot ID associated with the temporary lock
-    pub(in crate::db) time_id: i64,
+    pub(in crate::infrastructure) time_id: i64,
     /// The date of the temporary lock
-    pub(in crate::db) date: chrono::NaiveDate,
+    pub(in crate::infrastructure) date: chrono::NaiveDate,
 }
 
 /// Update temporary lock struct for updating an existing time slot.
@@ -47,11 +47,11 @@ pub struct CreateTemporaryLock {
 #[builder(setter(into, strip_option), default)]
 pub struct UpdateTemporaryLock {
     /// The user ID associated with the temporary lock
-    pub(in crate::db) user_id: Option<String>,
+    pub(in crate::infrastructure) user_id: Option<String>,
     /// The room ID associated with the temporary lock
-    pub(in crate::db) room_id: Option<i64>,
+    pub(in crate::infrastructure) room_id: Option<i64>,
     /// The time slot ID associated with the temporary lock
-    pub(in crate::db) time_id: Option<i64>,
+    pub(in crate::infrastructure) time_id: Option<i64>,
     /// The date of the temporary lock
-    pub(in crate::db) date: Option<chrono::NaiveDate>,
+    pub(in crate::infrastructure) date: Option<chrono::NaiveDate>,
 }

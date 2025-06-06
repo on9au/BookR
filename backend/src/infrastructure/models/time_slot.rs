@@ -33,13 +33,13 @@ pub struct TimeSlot {
 #[builder(setter(into))]
 pub struct CreateTimeSlot {
     /// The name of the time slot
-    pub(in crate::db) name: String,
+    pub(in crate::infrastructure) name: String,
     /// The start time of the time slot
-    pub(in crate::db) start_time: NaiveTime,
+    pub(in crate::infrastructure) start_time: NaiveTime,
     /// The end time of the time slot
-    pub(in crate::db) end_time: NaiveTime,
+    pub(in crate::infrastructure) end_time: NaiveTime,
     /// Whether students can book this time slot
-    pub(in crate::db) student_bookable: bool,
+    pub(in crate::infrastructure) student_bookable: bool,
 }
 
 /// Update time slot struct for updating an existing time slot.
@@ -50,11 +50,11 @@ pub struct CreateTimeSlot {
 #[builder(setter(into, strip_option), default)]
 pub struct UpdateTimeSlot {
     /// The name of the time slot
-    pub(in crate::db) name: Option<String>,
+    pub(in crate::infrastructure) name: Option<String>,
     /// The start time of the time slot
-    pub(in crate::db) start_time: Option<NaiveTime>,
+    pub(in crate::infrastructure) start_time: Option<NaiveTime>,
     /// The end time of the time slot
-    pub(in crate::db) end_time: Option<NaiveTime>,
+    pub(in crate::infrastructure) end_time: Option<NaiveTime>,
     /// Whether students can book this time slot
-    pub(in crate::db) student_bookable: Option<bool>,
+    pub(in crate::infrastructure) student_bookable: Option<bool>,
 }

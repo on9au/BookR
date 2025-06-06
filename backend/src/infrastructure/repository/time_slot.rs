@@ -4,7 +4,7 @@
 
 use std::sync::Arc;
 
-use crate::db::models;
+use crate::infrastructure::models;
 
 use super::QueryOptions;
 
@@ -242,8 +242,8 @@ impl TimeSlotRepository {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::db::models;
-    use crate::db::repository::test_utils::insert_test_time_slot;
+    use crate::infrastructure::models;
+    use crate::infrastructure::repository::test_utils::insert_test_time_slot;
 
     /// Test for creating a time slot and retrieving it by ID.
     #[sqlx::test]

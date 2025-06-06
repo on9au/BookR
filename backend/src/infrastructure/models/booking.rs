@@ -40,17 +40,17 @@ pub struct Booking {
 #[builder(setter(into))]
 pub struct CreateBooking {
     /// The ID of the user who made the booking
-    pub(in crate::db) user_id: String,
+    pub(in crate::infrastructure) user_id: String,
     /// The ID of the room being booked
-    pub(in crate::db) room_id: i64,
+    pub(in crate::infrastructure) room_id: i64,
     /// The date of the booking
-    pub(in crate::db) date: NaiveDate,
+    pub(in crate::infrastructure) date: NaiveDate,
     /// The ID of the time slot being booked
-    pub(in crate::db) time_id: i64,
+    pub(in crate::infrastructure) time_id: i64,
     /// The status of the booking
-    pub(in crate::db) status: enums::BookingStatus,
+    pub(in crate::infrastructure) status: enums::BookingStatus,
     /// The details of the booking
-    pub(in crate::db) details: sqlx::types::Json<BookingDetails>,
+    pub(in crate::infrastructure) details: sqlx::types::Json<BookingDetails>,
 }
 
 /// Update booking struct for updating an existing booking.
@@ -61,17 +61,17 @@ pub struct CreateBooking {
 #[builder(setter(into, strip_option), default)]
 pub struct UpdateBooking {
     /// The ID of the user who made the booking
-    pub(in crate::db) user_id: Option<String>,
+    pub(in crate::infrastructure) user_id: Option<String>,
     /// The ID of the room being booked
-    pub(in crate::db) room_id: Option<i64>,
+    pub(in crate::infrastructure) room_id: Option<i64>,
     /// The date of the booking
-    pub(in crate::db) date: Option<NaiveDate>,
+    pub(in crate::infrastructure) date: Option<NaiveDate>,
     /// The ID of the time slot being booked
-    pub(in crate::db) time_id: Option<i64>,
+    pub(in crate::infrastructure) time_id: Option<i64>,
     /// The status of the booking
-    pub(in crate::db) status: Option<enums::BookingStatus>,
+    pub(in crate::infrastructure) status: Option<enums::BookingStatus>,
     /// The details of the booking
-    pub(in crate::db) details: Option<sqlx::types::Json<BookingDetails>>,
+    pub(in crate::infrastructure) details: Option<sqlx::types::Json<BookingDetails>>,
 }
 
 /// Represents the details of a booking.

@@ -25,7 +25,7 @@ pub struct Condition {
 #[builder(setter(into))]
 pub struct CreateCondition {
     /// The description of the condition
-    pub(in crate::db) description: String,
+    pub(in crate::infrastructure) description: String,
 }
 
 /// Update condition struct for updating an existing condition.
@@ -36,5 +36,5 @@ pub struct CreateCondition {
 #[builder(setter(into, strip_option), default)]
 pub struct UpdateCondition {
     /// The description of the condition
-    pub(in crate::db) description: Option<String>,
+    pub(in crate::infrastructure) description: Option<String>,
 }

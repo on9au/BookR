@@ -4,7 +4,7 @@
 
 use std::sync::Arc;
 
-use crate::db::models;
+use crate::infrastructure::models;
 
 use super::QueryOptions;
 
@@ -195,7 +195,7 @@ impl RoomRepository {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::db::repository::test_utils::insert_test_room;
+    use crate::infrastructure::repository::test_utils::insert_test_room;
     use sqlx::PgPool;
 
     /// Test for creating a room in the database and retrieving it by ID.

@@ -8,7 +8,7 @@
 
 use std::sync::Arc;
 
-use crate::db::models::{self, BookingDetails};
+use crate::infrastructure::models::{self, BookingDetails};
 
 /// Helper function to insert a test user into the database.
 ///
@@ -21,7 +21,7 @@ use crate::db::models::{self, BookingDetails};
 /// # Panics
 /// Panics if the database operation fails.
 pub async fn insert_test_user(pool: Arc<sqlx::PgPool>) -> String {
-    let repo = crate::db::repository::UserRepository::new(pool);
+    let repo = crate::infrastructure::repository::UserRepository::new(pool);
 
     let user_id = uuid::Uuid::new_v4().to_string();
 
@@ -49,7 +49,7 @@ pub async fn insert_test_user(pool: Arc<sqlx::PgPool>) -> String {
 /// # Panics
 /// Panics if the database operation fails.
 pub async fn insert_test_room(pool: Arc<sqlx::PgPool>) -> i64 {
-    let repo = crate::db::repository::RoomRepository::new(pool);
+    let repo = crate::infrastructure::repository::RoomRepository::new(pool);
 
     let room = models::CreateRoomBuilder::default()
         .name("Test Room".to_string())
@@ -70,7 +70,7 @@ pub async fn insert_test_room(pool: Arc<sqlx::PgPool>) -> i64 {
 /// # Panics
 /// Panics if the database operation fails.
 pub async fn insert_test_time_slot(pool: Arc<sqlx::PgPool>) -> i64 {
-    let repo = crate::db::repository::TimeSlotRepository::new(pool);
+    let repo = crate::infrastructure::repository::TimeSlotRepository::new(pool);
 
     let time_slot = models::CreateTimeSlotBuilder::default()
         .name("Test Time Slot".to_string())
@@ -96,7 +96,7 @@ pub async fn insert_test_time_slot(pool: Arc<sqlx::PgPool>) -> i64 {
 /// # Panics
 /// Panics if the database operation fails.
 pub async fn insert_test_booking(pool: Arc<sqlx::PgPool>) -> i64 {
-    let repo = crate::db::repository::BookingRepository::new(pool.clone());
+    let repo = crate::infrastructure::repository::BookingRepository::new(pool.clone());
 
     let booking = models::CreateBookingBuilder::default()
         .user_id(insert_test_user(pool.clone()).await)
@@ -126,7 +126,7 @@ pub async fn insert_test_booking(pool: Arc<sqlx::PgPool>) -> i64 {
 /// # Panics
 /// Panics if the database operation fails.
 pub async fn insert_test_condition(pool: Arc<sqlx::PgPool>) -> i64 {
-    let repo = crate::db::repository::ConditionRepository::new(pool);
+    let repo = crate::infrastructure::repository::ConditionRepository::new(pool);
 
     let condition = models::CreateConditionBuilder::default()
         .description("Test Description".to_string())

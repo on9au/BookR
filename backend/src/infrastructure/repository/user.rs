@@ -4,7 +4,7 @@
 
 use std::sync::Arc;
 
-use crate::db::models;
+use crate::infrastructure::models;
 
 use super::QueryOptions;
 
@@ -172,7 +172,7 @@ impl UserRepository {
 
 #[cfg(test)]
 mod tests {
-    use crate::db::repository::test_utils::insert_test_user;
+    use crate::infrastructure::repository::test_utils::insert_test_user;
 
     use super::*;
 

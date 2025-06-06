@@ -4,7 +4,7 @@
 
 use std::sync::Arc;
 
-use crate::db::models;
+use crate::infrastructure::models;
 
 /// Booking repository struct.
 ///

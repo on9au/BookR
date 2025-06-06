@@ -39,13 +39,13 @@ pub struct CreateUser {
     /// String format to follow the school's user ID format.
     ///
     /// e.g. `ABC0001`
-    pub(in crate::db) user_id: String,
+    pub(in crate::infrastructure) user_id: String,
     /// A student's full name
-    pub(in crate::db) name: String,
+    pub(in crate::infrastructure) name: String,
     /// The password stored as an Argon2 hash
-    pub(in crate::db) password_hash: String,
+    pub(in crate::infrastructure) password_hash: String,
     /// A student's role in the system
-    pub(in crate::db) role: enums::UserRole,
+    pub(in crate::infrastructure) role: enums::UserRole,
 }
 
 /// Update user struct for updating an existing user.
@@ -56,9 +56,9 @@ pub struct CreateUser {
 #[builder(setter(into, strip_option), default)]
 pub struct UpdateUser {
     /// A student's full name
-    pub(in crate::db) name: Option<String>,
+    pub(in crate::infrastructure) name: Option<String>,
     /// The password stored as an Argon2 hash
-    pub(in crate::db) password_hash: Option<String>,
+    pub(in crate::infrastructure) password_hash: Option<String>,
     /// A student's role in the system
-    pub(in crate::db) role: Option<enums::UserRole>,
+    pub(in crate::infrastructure) role: Option<enums::UserRole>,
 }

@@ -4,7 +4,7 @@
 
 use std::sync::Arc;
 
-use crate::db::models;
+use crate::infrastructure::models;
 
 use super::QueryOptions;
 
@@ -433,7 +433,7 @@ impl BookingRepository {
 
 #[cfg(test)]
 mod tests {
-    use crate::db::{
+    use crate::infrastructure::{
         models::BookingDetails,
         repository::test_utils::{
             insert_test_booking, insert_test_room, insert_test_time_slot, insert_test_user,

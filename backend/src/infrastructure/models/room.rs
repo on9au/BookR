@@ -25,7 +25,7 @@ pub struct Room {
 #[builder(setter(into))]
 pub struct CreateRoom {
     /// The name of the room
-    pub(in crate::db) name: String,
+    pub(in crate::infrastructure) name: String,
 }
 
 /// Update room struct for updating an existing room.
@@ -36,5 +36,5 @@ pub struct CreateRoom {
 #[builder(setter(into, strip_option), default)]
 pub struct UpdateRoom {
     /// The name of the room
-    pub(in crate::db) name: Option<String>,
+    pub(in crate::infrastructure) name: Option<String>,
 }
