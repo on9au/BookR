@@ -20,6 +20,12 @@
 #![warn(unused_import_braces)]
 #![warn(trivial_casts, trivial_numeric_casts)]
 
+pub mod auth;
 pub mod config;
 pub mod db;
+pub mod dto;
+pub mod error;
 pub mod init;
+pub mod routes;
+pub mod services;
+pub mod state;
