@@ -2,6 +2,8 @@
 //!
 //! Houses database queries and interactions related to the bookings table.
 
+use std::sync::Arc;
+
 use crate::db::models;
 
 use super::QueryOptions;
@@ -10,11 +12,11 @@ use super::QueryOptions;
 ///
 /// This struct is responsible for interacting with the bookings table in the database.
 #[derive(Debug)]
-pub struct BookingsRepository<'a> {
-    db: &'a sqlx::PgPool,
+pub struct BookingsRepository {
+    db: Arc<sqlx::PgPool>,
 }
 
-impl<'a> BookingsRepository<'a> {
+impl BookingsRepository {
     /// Creates a new instance of `BookingsRepository`.
     ///
     /// # Arguments
@@ -23,8 +25,8 @@ impl<'a> BookingsRepository<'a> {
     /// # Returns
     /// A new instance of `BookingsRepository`.
     #[must_use]
-    pub const fn new(db: &'a sqlx::PgPool) -> Self {
-        Self { db }
+    pub fn new(db: impl Into<Arc<sqlx::PgPool>>) -> Self {
+        Self { db: db.into() }
     }
 
     /// Creates a new booking in the database.
@@ -51,7 +53,7 @@ impl<'a> BookingsRepository<'a> {
             booking.status as _,
             booking.details as _,
         )
-        .fetch_one(self.db)
+        .fetch_one(self.db.as_ref())
         .await?;
 
         Ok(rec.booking_id)
@@ -88,7 +90,7 @@ impl<'a> BookingsRepository<'a> {
             booking.status as _,
             booking.details as _,
         )
-        .execute(self.db)
+        .execute(self.db.as_ref())
         .await?;
 
         Ok(())
@@ -126,7 +128,7 @@ impl<'a> BookingsRepository<'a> {
             "#,
             booking_id
         )
-        .fetch_optional(self.db)
+        .fetch_optional(self.db.as_ref())
         .await?;
 
         Ok(booking)
@@ -162,7 +164,7 @@ impl<'a> BookingsRepository<'a> {
             options.limit,
             options.offset,
         )
-        .fetch_all(self.db)
+        .fetch_all(self.db.as_ref())
         .await?;
 
         Ok(bookings)
@@ -200,7 +202,7 @@ impl<'a> BookingsRepository<'a> {
             "#,
             user_id.as_ref()
         )
-        .fetch_all(self.db)
+        .fetch_all(self.db.as_ref())
         .await?;
 
         Ok(bookings)
@@ -238,7 +240,7 @@ impl<'a> BookingsRepository<'a> {
             "#,
             date
         )
-        .fetch_all(self.db)
+        .fetch_all(self.db.as_ref())
         .await?;
         Ok(bookings)
     }
@@ -278,7 +280,7 @@ impl<'a> BookingsRepository<'a> {
             date,
             time_id
         )
-        .fetch_all(self.db)
+        .fetch_all(self.db.as_ref())
         .await?;
         Ok(bookings)
     }
@@ -320,7 +322,7 @@ impl<'a> BookingsRepository<'a> {
             booking.details as _,
             booking_id
         )
-        .execute(self.db)
+        .execute(self.db.as_ref())
         .await?;
 
         Ok(query.rows_affected() > 0)
@@ -346,7 +348,7 @@ impl<'a> BookingsRepository<'a> {
             models::BookingStatus::Cancelled as _,
             booking_id
         )
-        .execute(self.db)
+        .execute(self.db.as_ref())
         .await?;
 
         Ok(query.rows_affected() > 0)
@@ -372,7 +374,7 @@ impl<'a> BookingsRepository<'a> {
             models::BookingStatus::Approved as _,
             booking_id
         )
-        .execute(self.db)
+        .execute(self.db.as_ref())
         .await?;
 
         Ok(query.rows_affected() > 0)
@@ -398,7 +400,7 @@ impl<'a> BookingsRepository<'a> {
             models::BookingStatus::Rejected as _,
             booking_id
         )
-        .execute(self.db)
+        .execute(self.db.as_ref())
         .await?;
 
         Ok(query.rows_affected() > 0)
@@ -422,7 +424,7 @@ impl<'a> BookingsRepository<'a> {
             "#,
             booking_id
         )
-        .execute(self.db)
+        .execute(self.db.as_ref())
         .await?;
 
         Ok(query.rows_affected() > 0)
@@ -443,7 +445,9 @@ mod tests {
     /// Test for creating a booking and fetching it by all bookings.
     #[sqlx::test]
     async fn test_create_get_booking(pool: sqlx::PgPool) {
-        let repo = BookingsRepository::new(&pool);
+        let pool = Arc::new(pool);
+
+        let repo = BookingsRepository::new(pool.clone());
 
         insert_test_booking(&pool).await;
 
@@ -455,7 +459,9 @@ mod tests {
     /// Test for getting a booking by user ID.
     #[sqlx::test]
     async fn test_get_booking_by_user_id(pool: sqlx::PgPool) {
-        let repo = BookingsRepository::new(&pool);
+        let pool = Arc::new(pool);
+
+        let repo = BookingsRepository::new(pool.clone());
 
         // Arrange
         let user_id = insert_test_user(&pool).await;
@@ -486,7 +492,9 @@ mod tests {
     /// Test for getting a booking by ID.
     #[sqlx::test]
     async fn test_get_booking_by_id(pool: sqlx::PgPool) {
-        let repo = BookingsRepository::new(&pool);
+        let pool = Arc::new(pool);
+
+        let repo = BookingsRepository::new(pool.clone());
 
         // Arrange
         let user_id = insert_test_user(&pool).await;
@@ -526,7 +534,9 @@ mod tests {
     /// Test for updating a booking.
     #[sqlx::test]
     async fn test_update_booking(pool: sqlx::PgPool) {
-        let repo = BookingsRepository::new(&pool);
+        let pool = Arc::new(pool);
+
+        let repo = BookingsRepository::new(pool.clone());
 
         let booking_id = insert_test_booking(&pool).await;
 
@@ -555,7 +565,9 @@ mod tests {
     /// Test for deleting a booking.
     #[sqlx::test]
     async fn test_delete_booking(pool: sqlx::PgPool) {
-        let repo = BookingsRepository::new(&pool);
+        let pool = Arc::new(pool);
+
+        let repo = BookingsRepository::new(pool.clone());
 
         let booking_id = insert_test_booking(&pool).await;
 
@@ -570,7 +582,9 @@ mod tests {
     /// Test for cancelling a booking.
     #[sqlx::test]
     async fn test_cancel_booking(pool: sqlx::PgPool) {
-        let repo = BookingsRepository::new(&pool);
+        let pool = Arc::new(pool);
+
+        let repo = BookingsRepository::new(pool.clone());
 
         let booking_id = insert_test_booking(&pool).await;
 
@@ -585,7 +599,9 @@ mod tests {
     /// Test for approving a booking.
     #[sqlx::test]
     async fn test_approve_booking(pool: sqlx::PgPool) {
-        let repo = BookingsRepository::new(&pool);
+        let pool = Arc::new(pool);
+
+        let repo = BookingsRepository::new(pool.clone());
 
         let booking_id = insert_test_booking(&pool).await;
 
@@ -600,7 +616,9 @@ mod tests {
     /// Test for rejecting a booking.
     #[sqlx::test]
     async fn test_reject_booking(pool: sqlx::PgPool) {
-        let repo = BookingsRepository::new(&pool);
+        let pool = Arc::new(pool);
+
+        let repo = BookingsRepository::new(pool.clone());
 
         let booking_id = insert_test_booking(&pool).await;
 

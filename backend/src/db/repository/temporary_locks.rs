@@ -2,17 +2,19 @@
 //!
 //! Houses database queries and interactions related to the temporary locks table.
 
+use std::sync::Arc;
+
 use crate::db::models;
 
 /// Booking repository struct.
 ///
 /// This struct is responsible for interacting with the bookings table in the database.
 #[derive(Debug)]
-pub struct TemporaryLockRepository<'a> {
-    db: &'a sqlx::PgPool,
+pub struct TemporaryLockRepository {
+    db: Arc<sqlx::PgPool>,
 }
 
-impl<'a> TemporaryLockRepository<'a> {
+impl TemporaryLockRepository {
     /// Creates a new instance of `TemporaryLockRepository`.
     ///
     /// # Arguments
@@ -21,8 +23,8 @@ impl<'a> TemporaryLockRepository<'a> {
     /// # Returns
     /// An instance of `TemporaryLockRepository`.
     #[must_use]
-    pub const fn new(db: &'a sqlx::PgPool) -> Self {
-        TemporaryLockRepository { db }
+    pub const fn new(db: Arc<sqlx::PgPool>) -> Self {
+        Self { db }
     }
 
     /// Creates a new temporary lock in the database.
@@ -50,7 +52,7 @@ impl<'a> TemporaryLockRepository<'a> {
             lock.time_id,
             lock.date,
         )
-        .fetch_one(self.db)
+        .fetch_one(self.db.as_ref())
         .await?;
         Ok(rec.lock_id)
     }
@@ -78,7 +80,7 @@ impl<'a> TemporaryLockRepository<'a> {
             "#,
             lock_id,
         )
-        .fetch_optional(self.db)
+        .fetch_optional(self.db.as_ref())
         .await?;
         Ok(rec)
     }
@@ -106,7 +108,7 @@ impl<'a> TemporaryLockRepository<'a> {
             "#,
             date,
         )
-        .fetch_all(self.db)
+        .fetch_all(self.db.as_ref())
         .await?;
         Ok(recs)
     }
@@ -137,7 +139,7 @@ impl<'a> TemporaryLockRepository<'a> {
             date,
             time_id,
         )
-        .fetch_all(self.db)
+        .fetch_all(self.db.as_ref())
         .await?;
         Ok(recs)
     }
@@ -160,7 +162,7 @@ impl<'a> TemporaryLockRepository<'a> {
             "#,
             lock_id,
         )
-        .execute(self.db)
+        .execute(self.db.as_ref())
         .await?;
         // If no rows were affected, the lock was not found.
         Ok(rec.rows_affected() > 0)
@@ -187,7 +189,7 @@ impl<'a> TemporaryLockRepository<'a> {
             "#,
             lock_id,
         )
-        .fetch_one(self.db)
+        .fetch_one(self.db.as_ref())
         .await?;
         Ok(rec.expired.unwrap_or(false))
     }

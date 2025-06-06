@@ -2,17 +2,19 @@
 //!
 //! Houses database queries and interactions related to booking availabilities.
 
+use std::sync::Arc;
+
 use crate::db::models;
 
 /// Availability repository struct.
 ///
 /// This struct is responsible for interacting with availability data in the database.
 #[derive(Debug)]
-pub struct AvailabilityRepository<'a> {
-    db: &'a sqlx::PgPool,
+pub struct AvailabilityRepository {
+    db: Arc<sqlx::PgPool>,
 }
 
-impl<'a> AvailabilityRepository<'a> {
+impl AvailabilityRepository {
     /// Creates a new instance of `AvailabilityRepository`.
     ///
     /// # Arguments
@@ -21,8 +23,8 @@ impl<'a> AvailabilityRepository<'a> {
     /// # Returns
     /// A new instance of `AvailabilityRepository`.
     #[must_use]
-    pub const fn new(db: &'a sqlx::PgPool) -> Self {
-        Self { db }
+    pub fn new(db: impl Into<Arc<sqlx::PgPool>>) -> Self {
+        Self { db: db.into() }
     }
 
     /// Returns available time slots given a specific date.
@@ -67,7 +69,7 @@ impl<'a> AvailabilityRepository<'a> {
             "#,
             date
         )
-        .fetch_all(self.db)
+        .fetch_all(self.db.as_ref())
         .await?;
 
         Ok(times)
@@ -114,7 +116,7 @@ impl<'a> AvailabilityRepository<'a> {
             date,
             time_id
         )
-        .fetch_all(self.db)
+        .fetch_all(self.db.as_ref())
         .await?;
         Ok(rooms)
     }

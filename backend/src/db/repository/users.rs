@@ -2,6 +2,8 @@
 //!
 //! Houses database queries and interactions related to the users table.
 
+use std::sync::Arc;
+
 use crate::db::models;
 
 use super::QueryOptions;
@@ -10,11 +12,11 @@ use super::QueryOptions;
 ///
 /// This struct is responsible for interacting with the users table in the database.
 #[derive(Debug)]
-pub struct UsersRepository<'a> {
-    db: &'a sqlx::PgPool,
+pub struct UsersRepository {
+    db: Arc<sqlx::PgPool>,
 }
 
-impl<'a> UsersRepository<'a> {
+impl UsersRepository {
     /// Creates a new instance of `UsersRepository`.
     ///
     /// # Arguments
@@ -23,7 +25,7 @@ impl<'a> UsersRepository<'a> {
     /// # Returns
     /// A new instance of `UsersRepository`.
     #[must_use]
-    pub const fn new(db: &'a sqlx::PgPool) -> Self {
+    pub const fn new(db: Arc<sqlx::PgPool>) -> Self {
         Self { db }
     }
 
@@ -48,7 +50,7 @@ impl<'a> UsersRepository<'a> {
             user.password_hash,
             user.role as _,
         )
-        .execute(self.db)
+        .execute(self.db.as_ref())
         .await?;
 
         Ok(())
@@ -76,7 +78,7 @@ impl<'a> UsersRepository<'a> {
             "#,
             user_id.as_ref()
         )
-        .fetch_optional(self.db)
+        .fetch_optional(self.db.as_ref())
         .await?;
 
         Ok(user)
@@ -100,7 +102,7 @@ impl<'a> UsersRepository<'a> {
             options.limit,
             options.offset.unwrap_or(0),
         )
-        .fetch_all(self.db)
+        .fetch_all(self.db.as_ref())
         .await?;
 
         Ok(users)
@@ -137,7 +139,7 @@ impl<'a> UsersRepository<'a> {
             user.role as _,
             user_id.as_ref()
         )
-        .execute(self.db)
+        .execute(self.db.as_ref())
         .await?;
 
         Ok(query.rows_affected() > 0)
@@ -161,7 +163,7 @@ impl<'a> UsersRepository<'a> {
             "#,
             user_id.as_ref()
         )
-        .execute(self.db)
+        .execute(self.db.as_ref())
         .await?;
 
         Ok(query.rows_affected() > 0)

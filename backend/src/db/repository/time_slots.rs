@@ -2,6 +2,8 @@
 //!
 //! Houses database queries and interactions related to the time slots table.
 
+use std::sync::Arc;
+
 use crate::db::models;
 
 use super::QueryOptions;
@@ -10,11 +12,11 @@ use super::QueryOptions;
 ///
 /// This struct is responsible for interacting with the time slots table in the database.
 #[derive(Debug)]
-pub struct TimeSlotsRepository<'a> {
-    db: &'a sqlx::PgPool,
+pub struct TimeSlotsRepository {
+    db: Arc<sqlx::PgPool>,
 }
 
-impl<'a> TimeSlotsRepository<'a> {
+impl TimeSlotsRepository {
     /// Creates a new instance of `TimeSlotsRepository`.
     ///
     /// # Arguments
@@ -23,7 +25,7 @@ impl<'a> TimeSlotsRepository<'a> {
     /// # Returns
     /// A new instance of `TimeSlotsRepository`.
     #[must_use]
-    pub const fn new(db: &'a sqlx::PgPool) -> Self {
+    pub const fn new(db: Arc<sqlx::PgPool>) -> Self {
         Self { db }
     }
 
@@ -49,7 +51,7 @@ impl<'a> TimeSlotsRepository<'a> {
             time_slot.end_time,
             time_slot.student_bookable
         )
-        .fetch_one(self.db)
+        .fetch_one(self.db.as_ref())
         .await?;
 
         Ok(rec.time_id)
@@ -84,7 +86,7 @@ impl<'a> TimeSlotsRepository<'a> {
             time_slot.end_time,
             time_slot.student_bookable
         )
-        .execute(self.db)
+        .execute(self.db.as_ref())
         .await?;
 
         Ok(())
@@ -111,7 +113,7 @@ impl<'a> TimeSlotsRepository<'a> {
             "#,
             time_id
         )
-        .fetch_optional(self.db)
+        .fetch_optional(self.db.as_ref())
         .await?;
 
         Ok(time_slot)
@@ -138,7 +140,7 @@ impl<'a> TimeSlotsRepository<'a> {
             options.limit,
             options.offset.unwrap_or(0),
         )
-        .fetch_all(self.db)
+        .fetch_all(self.db.as_ref())
         .await?;
 
         Ok(time_slots)
@@ -176,7 +178,7 @@ impl<'a> TimeSlotsRepository<'a> {
             time_slot.student_bookable,
             time_id
         )
-        .execute(self.db)
+        .execute(self.db.as_ref())
         .await?;
 
         Ok(query.rows_affected() > 0)
@@ -207,7 +209,7 @@ impl<'a> TimeSlotsRepository<'a> {
             student_bookable,
             time_id
         )
-        .execute(self.db)
+        .execute(self.db.as_ref())
         .await?;
 
         Ok(query.rows_affected() > 0)
@@ -230,7 +232,7 @@ impl<'a> TimeSlotsRepository<'a> {
             "#,
             time_id
         )
-        .execute(self.db)
+        .execute(self.db.as_ref())
         .await?;
 
         Ok(query.rows_affected() > 0)
