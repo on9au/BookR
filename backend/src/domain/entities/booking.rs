@@ -7,6 +7,8 @@ use crate::{
     error::BookingError,
 };
 
+type Result<T> = std::result::Result<T, BookingError>;
+
 /// Booking Entity
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Booking {
@@ -37,7 +39,7 @@ impl Booking {
     ///
     /// # Errors
     /// If the booking is not in a pending state, an error of type `BookingError::InvalidStatusTransaction` will be returned.
-    pub fn approve(&mut self) -> Result<(), BookingError> {
+    pub fn approve(&mut self) -> Result<()> {
         // Check if the current status is pending
         if self.status != BookingStatus::Pending {
             return Err(BookingError::InvalidStatusTransaction);
@@ -51,7 +53,7 @@ impl Booking {
     ///
     /// # Errors
     /// If the booking is not in a pending state, an error of type `BookingError::InvalidStatusTransaction` will be returned.
-    pub fn reject(&mut self) -> Result<(), BookingError> {
+    pub fn reject(&mut self) -> Result<()> {
         // Check if the current status is pending
         if self.status != BookingStatus::Pending {
             return Err(BookingError::InvalidStatusTransaction);
@@ -64,7 +66,7 @@ impl Booking {
     ///
     /// # Errors
     /// If the booking is not in an approved or pending state, an error of type `BookingError::InvalidStatusTransaction` will be returned.
-    pub fn cancel(&mut self) -> Result<(), BookingError> {
+    pub fn cancel(&mut self) -> Result<()> {
         // Check if the current status is approved or pending
         if self.status != BookingStatus::Approved && self.status != BookingStatus::Pending {
             return Err(BookingError::InvalidStatusTransaction);
