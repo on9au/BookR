@@ -40,7 +40,7 @@ impl AvailabilityRepository {
     pub async fn get_available_time_slots(
         &self,
         date: chrono::NaiveDate,
-    ) -> anyhow::Result<Vec<models::TimeSlot>> {
+    ) -> super::Result<Vec<models::TimeSlot>> {
         let times = sqlx::query_as!(
             models::TimeSlot,
             r#"
@@ -90,7 +90,7 @@ impl AvailabilityRepository {
         &self,
         date: chrono::NaiveDate,
         time_id: i64,
-    ) -> anyhow::Result<Vec<models::Room>> {
+    ) -> super::Result<Vec<models::Room>> {
         let rooms = sqlx::query_as!(
             models::Room,
             r#"

@@ -39,7 +39,7 @@ impl RoomRepository {
     ///
     /// # Errors
     /// Returns an error if the database operation fails.
-    pub async fn create_room(&self, room: models::CreateRoom) -> anyhow::Result<i64> {
+    pub async fn create_room(&self, room: models::CreateRoom) -> super::Result<i64> {
         let rec = sqlx::query!(
             r#"
             INSERT INTO rooms (name)
@@ -71,7 +71,7 @@ impl RoomRepository {
         &self,
         room_id: i64,
         room: models::CreateRoom,
-    ) -> anyhow::Result<()> {
+    ) -> super::Result<()> {
         sqlx::query!(
             r#"
             INSERT INTO rooms (room_id, name)
@@ -96,7 +96,7 @@ impl RoomRepository {
     ///
     /// # Errors
     /// Returns an error if the database operation fails.
-    pub async fn get_room_by_id(&self, room_id: i64) -> anyhow::Result<Option<models::Room>> {
+    pub async fn get_room_by_id(&self, room_id: i64) -> super::Result<Option<models::Room>> {
         let room = sqlx::query_as!(
             models::Room,
             r#"
@@ -119,7 +119,7 @@ impl RoomRepository {
     ///
     /// # Errors
     /// Returns an error if the database operation fails.
-    pub async fn get_all_rooms(&self, options: QueryOptions) -> anyhow::Result<Vec<models::Room>> {
+    pub async fn get_all_rooms(&self, options: QueryOptions) -> super::Result<Vec<models::Room>> {
         let rooms = sqlx::query_as!(
             models::Room,
             r#"
@@ -142,16 +142,9 @@ impl RoomRepository {
     /// - `room_id` - The ID of the room to be updated.
     /// - `room` - A reference to the room object with updated values.
     ///
-    /// # Returns
-    /// A result with a boolean indicating if the update was successful (rows were affected).
-    ///
     /// # Errors
-    /// Returns an error if the database operation fails.
-    pub async fn update_room(
-        &self,
-        room_id: i64,
-        room: models::UpdateRoom,
-    ) -> anyhow::Result<bool> {
+    /// Returns an error if not found or the database operation fails.
+    pub async fn update_room(&self, room_id: i64, room: models::UpdateRoom) -> super::Result<()> {
         let query = sqlx::query!(
             r#"
             UPDATE rooms
@@ -164,7 +157,11 @@ impl RoomRepository {
         .execute(self.db.as_ref())
         .await?;
 
-        Ok(query.rows_affected() > 0)
+        if query.rows_affected() == 0 {
+            return Err(super::RepositoryError::NotFound);
+        }
+
+        Ok(())
     }
 
     /// Deletes a room from the database.
@@ -172,12 +169,9 @@ impl RoomRepository {
     /// # Arguments
     /// - `room_id` - The ID of the room to be deleted.
     ///
-    /// # Returns
-    /// A result with a boolean indicating if the room was deleted (rows were affected).
-    ///
     /// # Errors
-    /// Returns an error if the database operation fails.
-    pub async fn delete_room(&self, room_id: i64) -> anyhow::Result<bool> {
+    /// Returns an error if not found or the database operation fails.
+    pub async fn delete_room(&self, room_id: i64) -> super::Result<()> {
         let query = sqlx::query!(
             r#"
             DELETE FROM rooms
@@ -188,7 +182,11 @@ impl RoomRepository {
         .execute(self.db.as_ref())
         .await?;
 
-        Ok(query.rows_affected() > 0)
+        if query.rows_affected() == 0 {
+            return Err(super::RepositoryError::NotFound);
+        }
+
+        Ok(())
     }
 }
 
@@ -232,9 +230,7 @@ mod tests {
             .build()
             .unwrap();
 
-        let updated = repo.update_room(room_id, updated_room).await.unwrap();
-
-        assert!(updated);
+        repo.update_room(room_id, updated_room).await.unwrap();
 
         let fetched_room = repo.get_room_by_id(room_id).await.unwrap().unwrap();
         assert_eq!(fetched_room.name, "Updated Room");
@@ -249,9 +245,7 @@ mod tests {
 
         let room_id = insert_test_room(pool).await;
 
-        let deleted = repo.delete_room(room_id).await.unwrap();
-
-        assert!(deleted);
+        repo.delete_room(room_id).await.unwrap();
 
         let fetched_room = repo.get_room_by_id(room_id).await.unwrap();
         assert!(fetched_room.is_none());

@@ -4,7 +4,7 @@
 
 use std::sync::Arc;
 
-use crate::infrastructure::models;
+use crate::{error::RepositoryError, infrastructure::models};
 
 /// Booking repository struct.
 ///
@@ -40,7 +40,7 @@ impl TemporaryLockRepository {
     pub async fn create_temporary_lock(
         &self,
         lock: models::CreateTemporaryLock,
-    ) -> anyhow::Result<i64> {
+    ) -> super::Result<i64> {
         let rec = sqlx::query!(
             r#"
             INSERT INTO temporary_locks (user_id, room_id, time_id, date)
@@ -70,7 +70,7 @@ impl TemporaryLockRepository {
     pub async fn get_temporary_lock(
         &self,
         lock_id: i64,
-    ) -> anyhow::Result<Option<models::TemporaryLock>> {
+    ) -> super::Result<Option<models::TemporaryLock>> {
         let rec = sqlx::query_as!(
             models::TemporaryLock,
             r#"
@@ -98,7 +98,7 @@ impl TemporaryLockRepository {
     pub async fn get_temporary_locks_by_date(
         &self,
         date: chrono::NaiveDate,
-    ) -> anyhow::Result<Vec<models::TemporaryLock>> {
+    ) -> super::Result<Vec<models::TemporaryLock>> {
         let recs = sqlx::query_as!(
             models::TemporaryLock,
             r#"
@@ -128,8 +128,8 @@ impl TemporaryLockRepository {
         &self,
         date: chrono::NaiveDate,
         time_id: i64,
-    ) -> anyhow::Result<Vec<models::TemporaryLock>> {
-        let recs = sqlx::query_as!(
+    ) -> super::Result<Vec<models::TemporaryLock>> {
+        let locks = sqlx::query_as!(
             models::TemporaryLock,
             r#"
             SELECT lock_id, user_id, room_id, time_id, date, created_at, expires_at
@@ -141,7 +141,7 @@ impl TemporaryLockRepository {
         )
         .fetch_all(self.db.as_ref())
         .await?;
-        Ok(recs)
+        Ok(locks)
     }
 
     /// Deletes a temporary lock from the database.
@@ -149,13 +149,10 @@ impl TemporaryLockRepository {
     /// # Arguments
     /// - `lock_id` - The ID of the temporary lock to be deleted.
     ///
-    /// # Returns
-    /// A result indicating success or failure of the operation.
-    ///
     /// # Errors
-    /// Returns an error if the database operation fails.
-    pub async fn delete_temporary_lock(&self, lock_id: i64) -> anyhow::Result<bool> {
-        let rec = sqlx::query!(
+    /// Returns an error if not found or the database operation fails.
+    pub async fn delete_temporary_lock(&self, lock_id: i64) -> super::Result<()> {
+        let query = sqlx::query!(
             r#"
             DELETE FROM temporary_locks
             WHERE lock_id = $1
@@ -164,33 +161,11 @@ impl TemporaryLockRepository {
         )
         .execute(self.db.as_ref())
         .await?;
-        // If no rows were affected, the lock was not found.
-        Ok(rec.rows_affected() > 0)
-    }
 
-    /// Check if a temporary lock expired
-    ///
-    /// # Arguments
-    /// - `lock_id` - The ID of the temporary lock to be checked.
-    ///
-    /// # Returns
-    /// A result indicating whether the lock has expired or not.
-    ///
-    /// # Errors
-    /// Returns an error if the database operation fails.
-    pub async fn is_temporary_lock_expired(&self, lock_id: i64) -> anyhow::Result<bool> {
-        let rec = sqlx::query!(
-            r#"
-            SELECT EXISTS (
-                SELECT 1
-                FROM temporary_locks
-                WHERE lock_id = $1 AND date < NOW()
-            ) AS expired
-            "#,
-            lock_id,
-        )
-        .fetch_one(self.db.as_ref())
-        .await?;
-        Ok(rec.expired.unwrap_or(false))
+        if query.rows_affected() == 0 {
+            return Err(RepositoryError::NotFound);
+        }
+
+        Ok(())
     }
 }

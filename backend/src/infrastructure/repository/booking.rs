@@ -4,7 +4,7 @@
 
 use std::sync::Arc;
 
-use crate::infrastructure::models;
+use crate::{error::RepositoryError, infrastructure::models};
 
 use super::QueryOptions;
 
@@ -39,7 +39,7 @@ impl BookingRepository {
     ///
     /// # Errors
     /// Returns an error if the database operation fails.
-    pub async fn create_booking(&self, booking: models::CreateBooking) -> anyhow::Result<i64> {
+    pub async fn create_booking(&self, booking: models::CreateBooking) -> super::Result<i64> {
         let rec = sqlx::query!(
             r#"
             INSERT INTO bookings (user_id, room_id, date, time_id, status, details)
@@ -76,7 +76,7 @@ impl BookingRepository {
         &self,
         booking_id: i64,
         booking: models::CreateBooking,
-    ) -> anyhow::Result<()> {
+    ) -> super::Result<()> {
         sqlx::query!(
             r#"
             INSERT INTO bookings (booking_id, user_id, room_id, date, time_id, status, details)
@@ -109,7 +109,7 @@ impl BookingRepository {
     pub async fn get_booking_by_id(
         &self,
         booking_id: i64,
-    ) -> anyhow::Result<Option<models::Booking>> {
+    ) -> super::Result<Option<models::Booking>> {
         let booking = sqlx::query_as!(
             models::Booking,
             r#"
@@ -144,7 +144,7 @@ impl BookingRepository {
     pub async fn get_all_bookings(
         &self,
         options: QueryOptions,
-    ) -> anyhow::Result<Vec<models::Booking>> {
+    ) -> super::Result<Vec<models::Booking>> {
         let bookings = sqlx::query_as!(
             models::Booking,
             r#"
@@ -183,7 +183,7 @@ impl BookingRepository {
     pub async fn get_bookings_by_user_id(
         &self,
         user_id: impl AsRef<str>,
-    ) -> anyhow::Result<Vec<models::Booking>> {
+    ) -> super::Result<Vec<models::Booking>> {
         let bookings = sqlx::query_as!(
             models::Booking,
             r#"
@@ -221,7 +221,7 @@ impl BookingRepository {
     pub async fn get_bookings_by_date(
         &self,
         date: chrono::NaiveDate,
-    ) -> anyhow::Result<Vec<models::Booking>> {
+    ) -> super::Result<Vec<models::Booking>> {
         let bookings = sqlx::query_as!(
             models::Booking,
             r#"
@@ -260,7 +260,7 @@ impl BookingRepository {
         &self,
         date: chrono::NaiveDate,
         time_id: i64,
-    ) -> anyhow::Result<Vec<models::Booking>> {
+    ) -> super::Result<Vec<models::Booking>> {
         let bookings = sqlx::query_as!(
             models::Booking,
             r#"
@@ -291,16 +291,13 @@ impl BookingRepository {
     /// - `booking_id` - The ID of the booking to be updated.
     /// - `booking` - A reference to the booking object containing the updated values.
     ///
-    /// # Returns
-    /// A result with a boolean indicating if the update was successful (rows were affected).
-    ///
     /// # Errors
-    /// Returns an error if the database operation fails.
+    /// Returns an error if not found or the database operation fails.
     pub async fn update_booking(
         &self,
         booking_id: i64,
         booking: models::UpdateBooking,
-    ) -> anyhow::Result<bool> {
+    ) -> super::Result<()> {
         let query = sqlx::query!(
             r#"
             UPDATE bookings
@@ -325,85 +322,11 @@ impl BookingRepository {
         .execute(self.db.as_ref())
         .await?;
 
-        Ok(query.rows_affected() > 0)
-    }
+        if query.rows_affected() == 0 {
+            return Err(RepositoryError::NotFound);
+        }
 
-    /// Cancels a booking in the database.
-    ///
-    /// # Arguments
-    /// - `booking_id` - The ID of the booking to be cancelled.
-    ///
-    /// # Returns
-    /// A result with a boolean indicating if the cancellation was successful (rows were affected).
-    ///
-    /// # Errors
-    /// Returns an error if the database operation fails.
-    pub async fn cancel_booking(&self, booking_id: i64) -> anyhow::Result<bool> {
-        let query = sqlx::query!(
-            r#"
-            UPDATE bookings
-            SET status = $1, updated_at = NOW()
-            WHERE booking_id = $2
-            "#,
-            models::BookingStatus::Cancelled as _,
-            booking_id
-        )
-        .execute(self.db.as_ref())
-        .await?;
-
-        Ok(query.rows_affected() > 0)
-    }
-
-    /// Approves a booking in the database.
-    ///
-    /// # Arguments
-    /// - `booking_id` - The ID of the booking to be approved.
-    ///
-    /// # Returns
-    /// A result with a boolean indicating if the approval was successful (rows were affected).
-    ///
-    /// # Errors
-    /// Returns an error if the database operation fails.
-    pub async fn approve_booking(&self, booking_id: i64) -> anyhow::Result<bool> {
-        let query = sqlx::query!(
-            r#"
-            UPDATE bookings
-            SET status = $1, updated_at = NOW()
-            WHERE booking_id = $2
-            "#,
-            models::BookingStatus::Approved as _,
-            booking_id
-        )
-        .execute(self.db.as_ref())
-        .await?;
-
-        Ok(query.rows_affected() > 0)
-    }
-
-    /// Rejects a booking in the database.
-    ///
-    /// # Arguments
-    /// - `booking_id` - The ID of the booking to be rejected.
-    ///
-    /// # Returns
-    /// A result with a boolean indicating if the rejection was successful (rows were affected).
-    ///
-    /// # Errors
-    /// Returns an error if the database operation fails.
-    pub async fn reject_booking(&self, booking_id: i64) -> anyhow::Result<bool> {
-        let query = sqlx::query!(
-            r#"
-            UPDATE bookings
-            SET status = $1, updated_at = NOW()
-            WHERE booking_id = $2
-            "#,
-            models::BookingStatus::Rejected as _,
-            booking_id
-        )
-        .execute(self.db.as_ref())
-        .await?;
-
-        Ok(query.rows_affected() > 0)
+        Ok(())
     }
 
     /// Deletes a booking from the database.
@@ -411,12 +334,9 @@ impl BookingRepository {
     /// # Arguments
     /// - `booking_id` - The ID of the booking to be deleted.
     ///
-    /// # Returns
-    /// A result with a boolean indicating if the deletion was successful (rows were affected).
-    ///
     /// # Errors
-    /// Returns an error if the database operation fails.
-    pub async fn delete_booking(&self, booking_id: i64) -> anyhow::Result<bool> {
+    /// Returns an error if not found or the database operation fails.
+    pub async fn delete_booking(&self, booking_id: i64) -> super::Result<()> {
         let query = sqlx::query!(
             r#"
             DELETE FROM bookings
@@ -427,7 +347,11 @@ impl BookingRepository {
         .execute(self.db.as_ref())
         .await?;
 
-        Ok(query.rows_affected() > 0)
+        if query.rows_affected() == 0 {
+            return Err(RepositoryError::NotFound);
+        }
+
+        Ok(())
     }
 }
 
@@ -577,56 +501,5 @@ mod tests {
         // Assert
         let result = repo.get_booking_by_id(booking_id).await.unwrap();
         assert!(result.is_none());
-    }
-
-    /// Test for cancelling a booking.
-    #[sqlx::test]
-    async fn test_cancel_booking(pool: sqlx::PgPool) {
-        let pool = Arc::new(pool);
-
-        let repo = BookingRepository::new(pool.clone());
-
-        let booking_id = insert_test_booking(pool).await;
-
-        // Act
-        repo.cancel_booking(booking_id).await.unwrap();
-
-        // Assert
-        let result = repo.get_booking_by_id(booking_id).await.unwrap().unwrap();
-        assert_eq!(result.status, models::BookingStatus::Cancelled);
-    }
-
-    /// Test for approving a booking.
-    #[sqlx::test]
-    async fn test_approve_booking(pool: sqlx::PgPool) {
-        let pool = Arc::new(pool);
-
-        let repo = BookingRepository::new(pool.clone());
-
-        let booking_id = insert_test_booking(pool).await;
-
-        // Act
-        repo.approve_booking(booking_id).await.unwrap();
-
-        // Assert
-        let result = repo.get_booking_by_id(booking_id).await.unwrap().unwrap();
-        assert_eq!(result.status, models::BookingStatus::Approved);
-    }
-
-    /// Test for rejecting a booking.
-    #[sqlx::test]
-    async fn test_reject_booking(pool: sqlx::PgPool) {
-        let pool = Arc::new(pool);
-
-        let repo = BookingRepository::new(pool.clone());
-
-        let booking_id = insert_test_booking(pool).await;
-
-        // Act
-        repo.reject_booking(booking_id).await.unwrap();
-
-        // Assert
-        let result = repo.get_booking_by_id(booking_id).await.unwrap().unwrap();
-        assert_eq!(result.status, models::BookingStatus::Rejected);
     }
 }

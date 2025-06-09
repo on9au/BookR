@@ -21,6 +21,10 @@ pub use temporary_lock::*;
 pub use time_slot::*;
 pub use user::*;
 
+use crate::error::RepositoryError;
+
+pub(super) type Result<T> = std::result::Result<T, RepositoryError>;
+
 /// Struct for query options. Used to specify pagination and limits for database queries.
 #[derive(Debug, Default)]
 pub struct QueryOptions {

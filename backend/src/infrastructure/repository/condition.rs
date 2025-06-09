@@ -39,10 +39,7 @@ impl ConditionRepository {
     ///
     /// # Errors
     /// Returns an error if the database operation fails.
-    pub async fn create_condition(
-        &self,
-        condition: models::CreateCondition,
-    ) -> anyhow::Result<i64> {
+    pub async fn create_condition(&self, condition: models::CreateCondition) -> super::Result<i64> {
         let rec = sqlx::query!(
             r#"
             INSERT INTO conditions (description)
@@ -74,7 +71,7 @@ impl ConditionRepository {
         &self,
         condition_id: i64,
         condition: models::CreateCondition,
-    ) -> anyhow::Result<()> {
+    ) -> super::Result<()> {
         sqlx::query!(
             r#"
             INSERT INTO conditions (condition_id, description)
@@ -102,7 +99,7 @@ impl ConditionRepository {
     pub async fn get_condition_by_id(
         &self,
         condition_id: i64,
-    ) -> anyhow::Result<Option<models::Condition>> {
+    ) -> super::Result<Option<models::Condition>> {
         let condition = sqlx::query_as!(
             models::Condition,
             r#"
@@ -128,7 +125,7 @@ impl ConditionRepository {
     pub async fn get_all_conditions(
         &self,
         options: QueryOptions,
-    ) -> anyhow::Result<Vec<models::Condition>> {
+    ) -> super::Result<Vec<models::Condition>> {
         let conditions = sqlx::query_as!(
             models::Condition,
             r#"
@@ -151,16 +148,13 @@ impl ConditionRepository {
     /// - `condition_id` - The ID of the condition to be updated.
     /// - `condition` - A reference to the condition object containing the updated values.
     ///
-    /// # Returns
-    /// A result with a boolean indicating if the update was successful (rows were affected).
-    ///
     /// # Errors
-    /// Returns an error if the database operation fails.
+    /// Returns an error if not found or the database operation fails.
     pub async fn update_condition(
         &self,
         condition_id: i64,
         condition: models::UpdateCondition,
-    ) -> anyhow::Result<bool> {
+    ) -> super::Result<()> {
         let query = sqlx::query!(
             r#"
             UPDATE conditions
@@ -173,7 +167,11 @@ impl ConditionRepository {
         .execute(self.db.as_ref())
         .await?;
 
-        Ok(query.rows_affected() > 0)
+        if query.rows_affected() == 0 {
+            return Err(super::RepositoryError::NotFound);
+        }
+
+        Ok(())
     }
 
     /// Deletes a condition from the database.
@@ -181,12 +179,9 @@ impl ConditionRepository {
     /// # Arguments
     /// - `condition_id` - The ID of the condition to be deleted.
     ///
-    /// # Returns
-    /// A result with a boolean indicating if the deletion was successful (rows were affected).
-    ///
     /// # Errors
-    /// Returns an error if the database operation fails.
-    pub async fn delete_condition(&self, condition_id: i64) -> anyhow::Result<bool> {
+    /// Returns an error if not found or the database operation fails.
+    pub async fn delete_condition(&self, condition_id: i64) -> super::Result<()> {
         let query = sqlx::query!(
             r#"
             DELETE FROM conditions
@@ -197,7 +192,11 @@ impl ConditionRepository {
         .execute(self.db.as_ref())
         .await?;
 
-        Ok(query.rows_affected() > 0)
+        if query.rows_affected() == 0 {
+            return Err(super::RepositoryError::NotFound);
+        }
+
+        Ok(())
     }
 }
 

@@ -4,7 +4,7 @@
 
 use std::sync::Arc;
 
-use crate::infrastructure::models;
+use crate::{error::RepositoryError, infrastructure::models};
 
 use super::QueryOptions;
 
@@ -39,7 +39,7 @@ impl UserRepository {
     ///
     /// # Errors
     /// Returns an error if the database operation fails.
-    pub async fn create_user(&self, user: models::CreateUser) -> anyhow::Result<()> {
+    pub async fn create_user(&self, user: models::CreateUser) -> super::Result<()> {
         sqlx::query!(
             r#"
             INSERT INTO users (user_id, name, password_hash, role)
@@ -69,7 +69,7 @@ impl UserRepository {
     pub async fn get_user_by_id(
         &self,
         user_id: impl AsRef<str>,
-    ) -> anyhow::Result<Option<models::User>> {
+    ) -> super::Result<Option<models::User>> {
         let user: Option<models::User> = sqlx::query_as!(
             models::User,
             r#"
@@ -91,7 +91,7 @@ impl UserRepository {
     ///
     /// # Errors
     /// Returns an error if the database operation fails.
-    pub async fn get_all_users(&self, options: QueryOptions) -> anyhow::Result<Vec<models::User>> {
+    pub async fn get_all_users(&self, options: QueryOptions) -> super::Result<Vec<models::User>> {
         let users: Vec<models::User> = sqlx::query_as!(
             models::User,
             r#"
@@ -114,16 +114,13 @@ impl UserRepository {
     /// - `user_id` - The ID of the user to be updated.
     /// - `user` - A reference to the update user object.
     ///
-    /// # Returns
-    /// A result with a boolean indicating if the update was successful (rows were affected).
-    ///
     /// # Errors
-    /// Returns an error if the database operation fails.
+    /// Returns an error if not found or the database operation fails.
     pub async fn update_user(
         &self,
         user_id: impl AsRef<str>,
         user: models::UpdateUser,
-    ) -> anyhow::Result<bool> {
+    ) -> super::Result<()> {
         let query = sqlx::query!(
             r#"
             UPDATE users
@@ -142,7 +139,11 @@ impl UserRepository {
         .execute(self.db.as_ref())
         .await?;
 
-        Ok(query.rows_affected() > 0)
+        if query.rows_affected() == 0 {
+            return Err(RepositoryError::NotFound);
+        }
+
+        Ok(())
     }
 
     /// Deletes a user from the database.
@@ -150,12 +151,9 @@ impl UserRepository {
     /// # Arguments
     /// - `user_id` - The ID of the user to be deleted.
     ///
-    /// # Returns
-    /// A result with a boolean indicating if the user was deleted (rows were affected).
-    ///
     /// # Errors
-    /// Returns an error if the database operation fails.
-    pub async fn delete_user(&self, user_id: impl AsRef<str>) -> anyhow::Result<bool> {
+    /// Returns an error if not found or the database operation fails.
+    pub async fn delete_user(&self, user_id: impl AsRef<str>) -> super::Result<()> {
         let query = sqlx::query!(
             r#"
             DELETE FROM users
@@ -166,7 +164,11 @@ impl UserRepository {
         .execute(self.db.as_ref())
         .await?;
 
-        Ok(query.rows_affected() > 0)
+        if query.rows_affected() == 0 {
+            return Err(RepositoryError::NotFound);
+        }
+
+        Ok(())
     }
 }
 
@@ -202,8 +204,7 @@ mod tests {
             .build()
             .unwrap();
 
-        let result = repo.update_user(&user_id, updated_user).await.unwrap();
-        assert!(result);
+        repo.update_user(&user_id, updated_user).await.unwrap();
     }
 
     /// Test for deleting a user from the database.
@@ -215,8 +216,7 @@ mod tests {
 
         let user_id = insert_test_user(pool).await;
 
-        let result = repo.delete_user(&user_id).await.unwrap();
-        assert!(result);
+        repo.delete_user(&user_id).await.unwrap();
 
         let user = repo.get_user_by_id(&user_id).await.unwrap();
         assert!(user.is_none());

@@ -4,7 +4,7 @@
 
 use std::sync::Arc;
 
-use crate::infrastructure::models;
+use crate::{error::RepositoryError, infrastructure::models};
 
 use super::QueryOptions;
 
@@ -39,7 +39,7 @@ impl TimeSlotRepository {
     ///
     /// # Errors
     /// Returns an error if the database operation fails.
-    pub async fn create_time_slot(&self, time_slot: models::CreateTimeSlot) -> anyhow::Result<i64> {
+    pub async fn create_time_slot(&self, time_slot: models::CreateTimeSlot) -> super::Result<i64> {
         let rec = sqlx::query!(
             r#"
             INSERT INTO time_slots (name, start_time, end_time, student_bookable)
@@ -74,7 +74,7 @@ impl TimeSlotRepository {
         &self,
         time_id: i64,
         time_slot: models::CreateTimeSlot,
-    ) -> anyhow::Result<()> {
+    ) -> super::Result<()> {
         sqlx::query!(
             r#"
             INSERT INTO time_slots (time_id, name, start_time, end_time, student_bookable)
@@ -105,7 +105,7 @@ impl TimeSlotRepository {
     pub async fn get_time_slot_by_id(
         &self,
         time_id: i64,
-    ) -> anyhow::Result<Option<models::TimeSlot>> {
+    ) -> super::Result<Option<models::TimeSlot>> {
         let time_slot = sqlx::query_as!(
             models::TimeSlot,
             r#"
@@ -129,7 +129,7 @@ impl TimeSlotRepository {
     pub async fn get_all_time_slots(
         &self,
         options: QueryOptions,
-    ) -> anyhow::Result<Vec<models::TimeSlot>> {
+    ) -> super::Result<Vec<models::TimeSlot>> {
         let time_slots = sqlx::query_as!(
             models::TimeSlot,
             r#"
@@ -152,16 +152,13 @@ impl TimeSlotRepository {
     /// - `time_id` - The ID of the time slot to be updated.
     /// - `time_slot` - A reference to the time slot object containing the updated values.
     ///
-    /// # Returns
-    /// A result with a boolean indicating if the update was successful (rows were affected).
-    ///
     /// # Errors
-    /// Returns an error if the database operation fails or if the time slot is not found.
+    /// Returns an error if not found or the database operation fails.
     pub async fn update_time_slot(
         &self,
         time_id: i64,
         time_slot: models::UpdateTimeSlot,
-    ) -> anyhow::Result<bool> {
+    ) -> super::Result<()> {
         let query = sqlx::query!(
             r#"
             UPDATE time_slots
@@ -181,38 +178,11 @@ impl TimeSlotRepository {
         .execute(self.db.as_ref())
         .await?;
 
-        Ok(query.rows_affected() > 0)
-    }
+        if query.rows_affected() == 0 {
+            return Err(RepositoryError::NotFound);
+        }
 
-    /// Sets the student bookable status of a time slot.
-    ///
-    /// # Arguments
-    /// - `time_id` - The ID of the time slot to be updated.
-    /// - `student_bookable` - The new bookable status.
-    ///
-    /// # Returns
-    /// A result with a boolean indicating if the update was successful (rows were affected).
-    ///
-    /// # Errors
-    /// Returns an error if the database operation fails or if the time slot is not found.
-    pub async fn set_student_bookable(
-        &self,
-        time_id: i64,
-        student_bookable: bool,
-    ) -> anyhow::Result<bool> {
-        let query = sqlx::query!(
-            r#"
-            UPDATE time_slots
-            SET student_bookable = $1, updated_at = NOW()
-            WHERE time_id = $2
-            "#,
-            student_bookable,
-            time_id
-        )
-        .execute(self.db.as_ref())
-        .await?;
-
-        Ok(query.rows_affected() > 0)
+        Ok(())
     }
 
     /// Deletes a time slot from the database.
@@ -220,12 +190,9 @@ impl TimeSlotRepository {
     /// # Arguments
     /// - `time_id` - The ID of the time slot to be deleted.
     ///
-    /// # Returns
-    /// A result with a boolean indicating if the deletion was successful (rows were affected).
-    ///
     /// # Errors
-    /// Returns an error if the database operation fails or if the time slot is not found.
-    pub async fn delete_time_slot(&self, time_id: i64) -> anyhow::Result<bool> {
+    /// Returns an error if not found or the database operation fails.
+    pub async fn delete_time_slot(&self, time_id: i64) -> super::Result<()> {
         let query = sqlx::query!(
             r#"
             DELETE FROM time_slots WHERE time_id = $1
@@ -235,7 +202,11 @@ impl TimeSlotRepository {
         .execute(self.db.as_ref())
         .await?;
 
-        Ok(query.rows_affected() > 0)
+        if query.rows_affected() == 0 {
+            return Err(RepositoryError::NotFound);
+        }
+
+        Ok(())
     }
 }
 
@@ -291,12 +262,9 @@ mod tests {
             .build()
             .unwrap();
 
-        let updated = repo
-            .update_time_slot(time_id, updated_time_slot)
+        repo.update_time_slot(time_id, updated_time_slot)
             .await
             .unwrap();
-
-        assert!(updated);
 
         let fetched_time_slot = repo.get_time_slot_by_id(time_id).await.unwrap().unwrap();
         assert_eq!(fetched_time_slot.name, "Updated Time Slot");
@@ -312,9 +280,7 @@ mod tests {
 
         let time_id = insert_test_time_slot(pool).await;
 
-        let deleted = repo.delete_time_slot(time_id).await.unwrap();
-
-        assert!(deleted);
+        repo.delete_time_slot(time_id).await.unwrap();
 
         let fetched_time_slot = repo.get_time_slot_by_id(time_id).await.unwrap();
         assert!(fetched_time_slot.is_none());
@@ -333,22 +299,5 @@ mod tests {
 
         assert_eq!(time_slots.len(), 1);
         assert_eq!(time_slots[0].time_id, time_id);
-    }
-
-    /// Test for setting student bookable status.
-    #[sqlx::test]
-    async fn test_set_student_bookable(pool: sqlx::PgPool) {
-        let pool = Arc::new(pool);
-
-        let repo = TimeSlotRepository::new(pool.clone());
-
-        let time_id = insert_test_time_slot(pool).await;
-
-        let updated = repo.set_student_bookable(time_id, false).await.unwrap();
-
-        assert!(updated);
-
-        let fetched_time_slot = repo.get_time_slot_by_id(time_id).await.unwrap().unwrap();
-        assert!(!fetched_time_slot.student_bookable);
     }
 }
