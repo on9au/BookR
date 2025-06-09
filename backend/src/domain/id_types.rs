@@ -9,11 +9,13 @@
 ///
 /// Usage:
 /// ```
-/// define_id_type!(/// Room ID type.
-///    RoomId, i64);
+/// define_id_type!(
+///     /// Room ID type.
+///     RoomId, i64);
 ///
-/// define_id_type!(/// User ID type.
-///    UserId, String, str);
+/// define_id_type!(
+///     /// User ID type.
+///     UserId, String, str);
 /// ```
 macro_rules! define_id_type {
     // i64-backed ID
