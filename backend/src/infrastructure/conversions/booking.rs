@@ -9,7 +9,7 @@ use crate::{domain, infrastructure::models};
 impl From<models::Booking> for domain::Booking {
     fn from(model: models::Booking) -> Self {
         Self {
-            id: model.booking_id.into(),
+            id: model.id.into(),
             user_id: model.user_id.into(),
             room_id: model.room_id.into(),
             date: model.date.into(),
@@ -22,20 +22,7 @@ impl From<models::Booking> for domain::Booking {
     }
 }
 
-impl From<domain::Booking> for models::CreateBooking {
-    fn from(booking: domain::Booking) -> Self {
-        Self {
-            user_id: booking.user_id.into(),
-            room_id: booking.room_id.into(),
-            date: booking.date.value(),
-            time_id: booking.time_id.into(),
-            status: booking.status.into(),
-            details: booking.details.into(),
-        }
-    }
-}
-
-// TODO: implement From<domain::Booking> for models::UpdateBooking
+// TODO: implement From<domain::Booking> for models::CreateBooking
 
 // BookingDetails
 

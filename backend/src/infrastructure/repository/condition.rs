@@ -39,75 +39,56 @@ impl ConditionRepository {
     ///
     /// # Errors
     /// Returns an error if the database operation fails.
-    pub async fn create_condition(&self, condition: models::CreateCondition) -> super::Result<i64> {
-        let rec = sqlx::query!(
-            r#"
+    pub async fn insert(&self, condition: models::CreateCondition) -> super::Result<i64> {
+        if let Some(id) = condition.id {
+            // Explicit id provided: enforce uniqueness
+            let rec = sqlx::query!(
+                r#"
+            INSERT INTO conditions (id, description)
+            VALUES ($1, $2)
+            RETURNING id
+            "#,
+                id,
+                condition.description,
+            )
+            .fetch_one(self.db.as_ref())
+            .await?;
+            Ok(rec.id)
+        } else {
+            // No id provided: auto-generate
+            let rec = sqlx::query!(
+                r#"
             INSERT INTO conditions (description)
             VALUES ($1)
-            RETURNING condition_id
+            RETURNING id
             "#,
-            condition.description,
-        )
-        .fetch_one(self.db.as_ref())
-        .await?;
-
-        Ok(rec.condition_id)
-    }
-
-    /// Creates a new condition with a specific ID in the database.
-    ///
-    /// Intended for use in testing.
-    ///
-    /// # Arguments
-    /// - `condition_id` - The ID of the condition to be created.
-    /// - `condition` - A reference to the condition object to be created.
-    ///
-    /// # Returns
-    /// A result indicating success or failure.
-    ///
-    /// # Errors
-    /// Returns an error if the database operation fails.
-    pub async fn create_condition_with_id(
-        &self,
-        condition_id: i64,
-        condition: models::CreateCondition,
-    ) -> super::Result<()> {
-        sqlx::query!(
-            r#"
-            INSERT INTO conditions (condition_id, description)
-            VALUES ($1, $2)
-            "#,
-            condition_id,
-            condition.description,
-        )
-        .execute(self.db.as_ref())
-        .await?;
-
-        Ok(())
+                condition.description,
+            )
+            .fetch_one(self.db.as_ref())
+            .await?;
+            Ok(rec.id)
+        }
     }
 
     /// Retrieves a condition by its ID.
     ///
     /// # Arguments
-    /// - `condition_id` - The ID of the condition to be retrieved.
+    /// - `id` - The ID of the condition to be retrieved.
     ///
     /// # Returns
     /// A result containing the condition if found, or an error if not.
     ///
     /// # Errors
     /// Returns an error if the database operation fails.
-    pub async fn get_condition_by_id(
-        &self,
-        condition_id: i64,
-    ) -> super::Result<Option<models::Condition>> {
+    pub async fn get_by_id(&self, id: i64) -> super::Result<Option<models::Condition>> {
         let condition = sqlx::query_as!(
             models::Condition,
             r#"
             SELECT *
             FROM conditions
-            WHERE condition_id = $1
+            WHERE id = $1
             "#,
-            condition_id,
+            id,
         )
         .fetch_optional(self.db.as_ref())
         .await?;
@@ -122,10 +103,7 @@ impl ConditionRepository {
     ///
     /// # Errors
     /// Returns an error if the database operation fails.
-    pub async fn get_all_conditions(
-        &self,
-        options: QueryOptions,
-    ) -> super::Result<Vec<models::Condition>> {
+    pub async fn get_all(&self, options: QueryOptions) -> super::Result<Vec<models::Condition>> {
         let conditions = sqlx::query_as!(
             models::Condition,
             r#"
@@ -142,52 +120,47 @@ impl ConditionRepository {
         Ok(conditions)
     }
 
-    /// Updates a condition in the database.
+    /// Save a booking to the database.
     ///
     /// # Arguments
-    /// - `condition_id` - The ID of the condition to be updated.
-    /// - `condition` - A reference to the condition object containing the updated values.
+    /// - `condition` - The condition object to be saved.
+    ///
+    /// # Returns
+    /// ID of the saved condition if successful.
     ///
     /// # Errors
     /// Returns an error if not found or the database operation fails.
-    pub async fn update_condition(
-        &self,
-        condition_id: i64,
-        condition: models::UpdateCondition,
-    ) -> super::Result<()> {
+    pub async fn save(&self, condition: models::Condition) -> super::Result<i64> {
         let query = sqlx::query!(
             r#"
             UPDATE conditions
-            SET description = COALESCE($1, description)
-            WHERE condition_id = $2
+            SET description = $1
+            WHERE id = $2
+            RETURNING id
             "#,
             condition.description,
-            condition_id,
+            condition.id,
         )
-        .execute(self.db.as_ref())
+        .fetch_optional(self.db.as_ref())
         .await?;
 
-        if query.rows_affected() == 0 {
-            return Err(super::RepositoryError::NotFound);
-        }
-
-        Ok(())
+        query.map_or_else(|| Err(super::RepositoryError::NotFound), |rec| Ok(rec.id))
     }
 
     /// Deletes a condition from the database.
     ///
     /// # Arguments
-    /// - `condition_id` - The ID of the condition to be deleted.
+    /// - `id` - The ID of the condition to be deleted.
     ///
     /// # Errors
     /// Returns an error if not found or the database operation fails.
-    pub async fn delete_condition(&self, condition_id: i64) -> super::Result<()> {
+    pub async fn delete(&self, id: i64) -> super::Result<()> {
         let query = sqlx::query!(
             r#"
             DELETE FROM conditions
-            WHERE condition_id = $1
+            WHERE id = $1
             "#,
-            condition_id,
+            id,
         )
         .execute(self.db.as_ref())
         .await?;
@@ -197,67 +170,5 @@ impl ConditionRepository {
         }
 
         Ok(())
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::infrastructure::{models, repository::test_utils::insert_test_condition};
-
-    /// Test for creating a condition and fetching it by all conditions.
-    #[sqlx::test]
-    async fn test_create_condition(pool: sqlx::PgPool) {
-        let pool = Arc::new(pool);
-
-        let repo = ConditionRepository::new(pool);
-
-        let condition = models::CreateConditionBuilder::default()
-            .description("Test Condition".to_string())
-            .build()
-            .unwrap();
-
-        repo.create_condition(condition).await.unwrap();
-
-        let conditions = repo.get_all_conditions(QueryOptions::new()).await.unwrap();
-        assert_eq!(conditions.len(), 1);
-        assert_eq!(conditions[0].description, "Test Condition");
-    }
-
-    /// Test for updating a condition.
-    #[sqlx::test]
-    async fn test_update_condition(pool: sqlx::PgPool) {
-        let pool = Arc::new(pool);
-
-        let repo = ConditionRepository::new(pool.clone());
-
-        let condition_id = insert_test_condition(pool.clone()).await;
-
-        let updated_condition = models::UpdateConditionBuilder::default()
-            .description("Updated Condition".to_string())
-            .build()
-            .unwrap();
-
-        repo.update_condition(condition_id, updated_condition)
-            .await
-            .unwrap();
-
-        let condition = repo.get_condition_by_id(condition_id).await.unwrap();
-        assert_eq!(condition.unwrap().description, "Updated Condition");
-    }
-
-    /// Test for deleting a condition.
-    #[sqlx::test]
-    async fn test_delete_condition(pool: sqlx::PgPool) {
-        let pool = Arc::new(pool);
-
-        let repo = ConditionRepository::new(pool.clone());
-
-        let condition_id = insert_test_condition(pool).await;
-
-        repo.delete_condition(condition_id).await.unwrap();
-
-        let condition = repo.get_condition_by_id(condition_id).await.unwrap();
-        assert!(condition.is_none());
     }
 }

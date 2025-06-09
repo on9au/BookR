@@ -6,22 +6,22 @@ use std::sync::Arc;
 
 use crate::infrastructure::models;
 
-/// Availability repository struct.
+/// Availability Query Service struct.
 ///
-/// This struct is responsible for interacting with availability data in the database.
+/// Read-only DB service for querying available time slots and rooms.
 #[derive(Debug)]
-pub struct AvailabilityRepository {
+pub struct AvailabilityQueryService {
     db: Arc<sqlx::PgPool>,
 }
 
-impl AvailabilityRepository {
-    /// Creates a new instance of `AvailabilityRepository`.
+impl AvailabilityQueryService {
+    /// Creates a new instance of `AvailabilityQueryService`.
     ///
     /// # Arguments
     /// - `db` - A reference to the database connection pool.
     ///
     /// # Returns
-    /// A new instance of `AvailabilityRepository`.
+    /// A new instance of `AvailabilityQueryService`.
     #[must_use]
     pub fn new(db: impl Into<Arc<sqlx::PgPool>>) -> Self {
         Self { db: db.into() }
@@ -44,7 +44,7 @@ impl AvailabilityRepository {
         let times = sqlx::query_as!(
             models::TimeSlot,
             r#"
-            SELECT DISTINCT time_id, name, start_time, end_time, student_bookable, created_at, updated_at
+            SELECT DISTINCT id, name, start_time, end_time, student_bookable, created_at, updated_at
             FROM time_slots
             WHERE student_bookable = TRUE
               AND EXISTS (
@@ -52,15 +52,15 @@ impl AvailabilityRepository {
                 FROM rooms r
                 WHERE NOT EXISTS (
                     SELECT 1 FROM bookings b
-                    WHERE b.room_id = r.room_id
-                      AND b.time_id = time_slots.time_id
+                    WHERE b.room_id = r.id
+                      AND b.time_id = time_slots.id
                       AND b.date = $1
                       AND b.status IN ('pending', 'approved', 'admin_blockout')
                 )
                 AND NOT EXISTS (
                     SELECT 1 FROM temporary_locks l
-                    WHERE l.room_id = r.room_id
-                      AND l.time_id = time_slots.time_id
+                    WHERE l.room_id = r.id
+                      AND l.time_id = time_slots.id
                       AND l.date = $1
                       AND l.expires_at > NOW()
                 )
@@ -99,14 +99,14 @@ impl AvailabilityRepository {
             FROM rooms r
             WHERE NOT EXISTS (
                 SELECT 1 FROM bookings b
-                WHERE b.room_id = r.room_id
+                WHERE b.id = r.id
                   AND b.date = $1::DATE
                   AND b.time_id = $2
                   AND b.status IN ('pending', 'approved', 'admin_blockout')
             )
             AND NOT EXISTS (
                 SELECT 1 FROM temporary_locks l
-                WHERE l.room_id = r.room_id
+                WHERE l.id = r.id
                   AND l.date = $1::DATE
                   AND l.time_id = $2
                   AND l.expires_at > NOW()

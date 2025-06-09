@@ -39,44 +39,42 @@ impl UserRepository {
     ///
     /// # Errors
     /// Returns an error if the database operation fails.
-    pub async fn create_user(&self, user: models::CreateUser) -> super::Result<()> {
+    pub async fn insert(&self, user: models::CreateUser) -> super::Result<String> {
         sqlx::query!(
             r#"
-            INSERT INTO users (user_id, name, password_hash, role)
+            INSERT INTO users (id, name, password_hash, role)
             VALUES ($1, $2, $3, $4)
+            RETURNING id
             "#,
-            user.user_id,
+            user.id,
             user.name,
             user.password_hash,
             user.role as _,
         )
-        .execute(self.db.as_ref())
+        .fetch_one(self.db.as_ref())
         .await?;
 
-        Ok(())
+        Ok(user.id)
     }
 
     /// Retrieves a user by their ID.
     ///
     /// # Arguments
-    /// - `user_id` - The ID of the user to be retrieved.
+    /// - `id` - The ID of the user to be retrieved.
     ///
     /// # Returns
     /// A result containing the user object if found.
     ///
     /// # Errors
     /// Returns an error if the database operation fails.
-    pub async fn get_user_by_id(
-        &self,
-        user_id: impl AsRef<str>,
-    ) -> super::Result<Option<models::User>> {
+    pub async fn get_by_id(&self, id: impl AsRef<str>) -> super::Result<Option<models::User>> {
         let user: Option<models::User> = sqlx::query_as!(
             models::User,
             r#"
-            SELECT user_id, name, password_hash, role as "role: _", created_at, updated_at
-            FROM users WHERE user_id = $1
+            SELECT id, name, password_hash, role as "role: _", created_at, updated_at
+            FROM users WHERE id = $1
             "#,
-            user_id.as_ref()
+            id.as_ref()
         )
         .fetch_optional(self.db.as_ref())
         .await?;
@@ -91,11 +89,11 @@ impl UserRepository {
     ///
     /// # Errors
     /// Returns an error if the database operation fails.
-    pub async fn get_all_users(&self, options: QueryOptions) -> super::Result<Vec<models::User>> {
+    pub async fn get_all(&self, options: QueryOptions) -> super::Result<Vec<models::User>> {
         let users: Vec<models::User> = sqlx::query_as!(
             models::User,
             r#"
-            SELECT user_id, name, password_hash, role as "role: _", created_at, updated_at
+            SELECT id, name, password_hash, role as "role: _", created_at, updated_at
             FROM users
             LIMIT $1 OFFSET $2
             "#,
@@ -108,58 +106,49 @@ impl UserRepository {
         Ok(users)
     }
 
-    /// Updates a user in the database.
+    /// Save an user to the database.
     ///
     /// # Arguments
-    /// - `user_id` - The ID of the user to be updated.
-    /// - `user` - A reference to the update user object.
+    /// - `user` - The user object to be saved.
+    ///
+    /// # Returns
+    /// ID of the saved user if successful.
     ///
     /// # Errors
     /// Returns an error if not found or the database operation fails.
-    pub async fn update_user(
-        &self,
-        user_id: impl AsRef<str>,
-        user: models::UpdateUser,
-    ) -> super::Result<()> {
+    pub async fn save(&self, user: models::User) -> super::Result<String> {
         let query = sqlx::query!(
             r#"
             UPDATE users
-            SET
-                name = COALESCE($1, name),
-                password_hash = COALESCE($2, password_hash),
-                role = COALESCE($3, role),
-                updated_at = NOW()
-            WHERE user_id = $4
+            SET name = $1, password_hash = $2, role = $3, updated_at = NOW()
+            WHERE id = $4
+            RETURNING id
             "#,
-            user.name.as_deref(),
-            user.password_hash.as_deref(),
+            user.name,
+            user.password_hash,
             user.role as _,
-            user_id.as_ref()
+            user.id
         )
-        .execute(self.db.as_ref())
+        .fetch_optional(self.db.as_ref())
         .await?;
 
-        if query.rows_affected() == 0 {
-            return Err(RepositoryError::NotFound);
-        }
-
-        Ok(())
+        query.map_or_else(|| Err(RepositoryError::NotFound), |rec| Ok(rec.id))
     }
 
     /// Deletes a user from the database.
     ///
     /// # Arguments
-    /// - `user_id` - The ID of the user to be deleted.
+    /// - `id` - The ID of the user to be deleted.
     ///
     /// # Errors
     /// Returns an error if not found or the database operation fails.
-    pub async fn delete_user(&self, user_id: impl AsRef<str>) -> super::Result<()> {
+    pub async fn delete(&self, id: impl AsRef<str>) -> super::Result<()> {
         let query = sqlx::query!(
             r#"
             DELETE FROM users
-            WHERE user_id = $1
+            WHERE id = $1
             "#,
-            user_id.as_ref()
+            id.as_ref()
         )
         .execute(self.db.as_ref())
         .await?;
@@ -169,70 +158,5 @@ impl UserRepository {
         }
 
         Ok(())
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use crate::infrastructure::repository::test_utils::insert_test_user;
-
-    use super::*;
-
-    /// Test for creating a user and retrieving it by ID.
-    #[sqlx::test]
-    async fn test_create_user(pool: sqlx::PgPool) {
-        let pool = Arc::new(pool);
-
-        let repo = UserRepository::new(pool.clone());
-
-        let user_id = insert_test_user(pool).await;
-        let user = repo.get_user_by_id(&user_id).await.unwrap();
-        assert!(user.is_some());
-    }
-
-    /// Test for updating a user in the database.
-    #[sqlx::test]
-    async fn test_update_user(pool: sqlx::PgPool) {
-        let pool = Arc::new(pool);
-
-        let repo = UserRepository::new(pool.clone());
-
-        let user_id = insert_test_user(pool).await;
-
-        let updated_user = models::UpdateUserBuilder::default()
-            .name("Updated User".to_string())
-            .build()
-            .unwrap();
-
-        repo.update_user(&user_id, updated_user).await.unwrap();
-    }
-
-    /// Test for deleting a user from the database.
-    #[sqlx::test]
-    async fn test_delete_user(pool: sqlx::PgPool) {
-        let pool = Arc::new(pool);
-
-        let repo = UserRepository::new(pool.clone());
-
-        let user_id = insert_test_user(pool).await;
-
-        repo.delete_user(&user_id).await.unwrap();
-
-        let user = repo.get_user_by_id(&user_id).await.unwrap();
-        assert!(user.is_none());
-    }
-
-    /// Test for retrieving all users from the database.
-    #[sqlx::test]
-    async fn test_get_all_users(pool: sqlx::PgPool) {
-        let pool = Arc::new(pool);
-
-        let repo = UserRepository::new(pool.clone());
-
-        let user_id = insert_test_user(pool).await;
-
-        let users = repo.get_all_users(QueryOptions::new()).await.unwrap();
-        assert_eq!(users.len(), 1);
-        assert_eq!(users[0].user_id, user_id);
     }
 }

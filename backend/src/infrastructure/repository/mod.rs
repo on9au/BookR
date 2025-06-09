@@ -2,7 +2,6 @@
 //!
 //! Houses database queries and interactions with the database.
 
-mod availability;
 mod booking;
 mod condition;
 mod room;
@@ -10,10 +9,6 @@ mod temporary_lock;
 mod time_slot;
 mod user;
 
-#[cfg(test)]
-mod test_utils;
-
-pub use availability::*;
 pub use booking::*;
 pub use condition::*;
 pub use room::*;

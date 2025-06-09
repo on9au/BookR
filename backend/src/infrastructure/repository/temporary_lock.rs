@@ -37,48 +37,64 @@ impl TemporaryLockRepository {
     ///
     /// # Errors
     /// Returns an error if the database operation fails.
-    pub async fn create_temporary_lock(
-        &self,
-        lock: models::CreateTemporaryLock,
-    ) -> super::Result<i64> {
-        let rec = sqlx::query!(
-            r#"
-            INSERT INTO temporary_locks (user_id, room_id, time_id, date)
-            VALUES ($1, $2, $3, $4)
-            RETURNING lock_id
+    pub async fn insert(&self, lock: models::CreateTemporaryLock) -> super::Result<i64> {
+        if let Some(id) = lock.id {
+            // Explicit id provided: enforce uniqueness
+            let rec = sqlx::query!(
+                r#"
+            INSERT INTO temporary_locks (id, user_id, room_id, time_id, date, expires_at)
+            VALUES ($1, $2, $3, $4, $5, $6)
+            RETURNING id
             "#,
-            lock.user_id,
-            lock.room_id,
-            lock.time_id,
-            lock.date,
-        )
-        .fetch_one(self.db.as_ref())
-        .await?;
-        Ok(rec.lock_id)
+                id,
+                lock.user_id,
+                lock.room_id,
+                lock.time_id,
+                lock.date,
+                lock.expires_at
+            )
+            .fetch_one(self.db.as_ref())
+            .await?;
+            Ok(rec.id)
+        } else {
+            // No id provided: auto-generate
+            let rec = sqlx::query!(
+                r#"
+            INSERT INTO temporary_locks (user_id, room_id, time_id, date, expires_at)
+            VALUES ($1, $2, $3, $4, $5)
+            RETURNING id
+            "#,
+                lock.user_id,
+                lock.room_id,
+                lock.time_id,
+                lock.date,
+                lock.expires_at
+            )
+            .fetch_one(self.db.as_ref())
+            .await?;
+            Ok(rec.id)
+        }
     }
 
-    /// Get a specific temporary lock from the database.
+    /// Get a lock by its ID.
     ///
     /// # Arguments
-    /// - `lock_id` - The ID of the temporary lock to be retrieved.
+    /// - `id` - The ID of the temporary lock to be retrieved.
     ///
     /// # Returns
     /// A result containing the temporary lock if found.
     ///
     /// # Errors
     /// Returns an error if the database operation fails
-    pub async fn get_temporary_lock(
-        &self,
-        lock_id: i64,
-    ) -> super::Result<Option<models::TemporaryLock>> {
+    pub async fn get_by_id(&self, id: i64) -> super::Result<Option<models::TemporaryLock>> {
         let rec = sqlx::query_as!(
             models::TemporaryLock,
             r#"
-            SELECT lock_id, user_id, room_id, time_id, date, created_at, expires_at
+            SELECT id, user_id, room_id, time_id, date, created_at, expires_at
             FROM temporary_locks
-            WHERE lock_id = $1
+            WHERE id = $1
             "#,
-            lock_id,
+            id,
         )
         .fetch_optional(self.db.as_ref())
         .await?;
@@ -95,14 +111,14 @@ impl TemporaryLockRepository {
     ///
     /// # Errors
     /// Returns an error if the database operation fails.
-    pub async fn get_temporary_locks_by_date(
+    pub async fn get_all_by_date(
         &self,
         date: chrono::NaiveDate,
     ) -> super::Result<Vec<models::TemporaryLock>> {
         let recs = sqlx::query_as!(
             models::TemporaryLock,
             r#"
-            SELECT lock_id, user_id, room_id, time_id, date, created_at, expires_at
+            SELECT id, user_id, room_id, time_id, date, created_at, expires_at
             FROM temporary_locks
             WHERE date = $1
             "#,
@@ -124,7 +140,7 @@ impl TemporaryLockRepository {
     ///
     /// # Errors
     /// Returns an error if the database operation fails.
-    pub async fn get_temporary_locks_by_date_and_time(
+    pub async fn get_all_by_date_and_time(
         &self,
         date: chrono::NaiveDate,
         time_id: i64,
@@ -132,7 +148,7 @@ impl TemporaryLockRepository {
         let locks = sqlx::query_as!(
             models::TemporaryLock,
             r#"
-            SELECT lock_id, user_id, room_id, time_id, date, created_at, expires_at
+            SELECT id, user_id, room_id, time_id, date, created_at, expires_at
             FROM temporary_locks
             WHERE date = $1 AND time_id = $2
             "#,
@@ -147,17 +163,17 @@ impl TemporaryLockRepository {
     /// Deletes a temporary lock from the database.
     ///
     /// # Arguments
-    /// - `lock_id` - The ID of the temporary lock to be deleted.
+    /// - `id` - The ID of the temporary lock to be deleted.
     ///
     /// # Errors
     /// Returns an error if not found or the database operation fails.
-    pub async fn delete_temporary_lock(&self, lock_id: i64) -> super::Result<()> {
+    pub async fn delete(&self, id: i64) -> super::Result<()> {
         let query = sqlx::query!(
             r#"
             DELETE FROM temporary_locks
-            WHERE lock_id = $1
+            WHERE id = $1
             "#,
-            lock_id,
+            id,
         )
         .execute(self.db.as_ref())
         .await?;
