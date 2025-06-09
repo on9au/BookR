@@ -5,3 +5,7 @@
 //! core functionality of the system.
 //!
 //! Follows the Domain-Driven Design (DDD) principles.
+
+mod types;
+
+pub use types::*;
