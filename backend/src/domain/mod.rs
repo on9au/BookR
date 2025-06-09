@@ -6,6 +6,6 @@
 //!
 //! Follows the Domain-Driven Design (DDD) principles.
 
-mod types;
+mod id_types;
 
-pub use types::*;
+pub use id_types::*;

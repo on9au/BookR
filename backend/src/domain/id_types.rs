@@ -1,6 +1,6 @@
-//! Domain Types
+//! Domain ID Types
 //!
-//! Contains core types used in the domain layer.
+//! Contains core ID types used in the domain layer.
 
 /// Defines a newtype ID type (i64 or String-based) with conversion, display, and accessor support.
 ///
