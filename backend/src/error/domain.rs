@@ -13,6 +13,9 @@ pub enum DomainError {
 /// Booking domain error.
 #[derive(Debug, thiserror::Error)]
 pub enum BookingError {
+    /// Invalid status transaction error.
+    ///
+    /// For example, when trying to approve an already approved booking.
     #[error("Invalid Status Transaction")]
     InvalidStatusTransaction,
 }
