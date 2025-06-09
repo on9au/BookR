@@ -36,11 +36,6 @@ impl From<domain::Booking> for models::CreateBooking {
 }
 
 // TODO: implement From<domain::Booking> for models::UpdateBooking
-// CONTEXT:
-// Domain (entity) should be able to convert to UpdateBooking model for partial updates.
-// Since it's a partial update, we need to check which fields on the entity have been changed.
-// Therefore, we need to implement dirty tracking.
-// Maybe create a proc macro to derive dirty tracking for entities?
 
 // BookingDetails
 
