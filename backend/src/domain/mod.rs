@@ -6,8 +6,10 @@
 //!
 //! Follows the Domain-Driven Design (DDD) principles.
 
+mod entities;
 mod id_types;
 mod value_objects;
 
+pub use entities::*;
 pub use id_types::*;
 pub use value_objects::*;

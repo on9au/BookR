@@ -6,6 +6,40 @@
 
 use chrono::{DateTime, NaiveDate, Utc};
 
+/// Represents the status of a specific booking.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BookingStatus {
+    /// Booking is pending approval
+    Pending,
+    /// Booking is approved
+    Approved,
+    /// Booking is rejected
+    Rejected,
+    /// Booking is cancelled
+    Cancelled,
+    /// Booking is considered a blockout created by an admin
+    AdminBlockout,
+}
+
+/// Represents the details of a booking.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum BookingDetails {
+    /// Student bookings. Only applies for all status except `AdminBlockout`.
+    Student {
+        /// Purpose of the booking
+        purpose: String,
+        /// Attendees of the booking
+        attendees: String,
+        /// Requirements for the booking
+        requirements: String,
+    },
+    /// Admin blockout bookings. Only applies for `AdminBlockout` status.
+    AdminBlockout {
+        /// The reason for the admin blockout
+        reason: String,
+    },
+}
+
 /// Booking Date type.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct BookingDate(NaiveDate);
