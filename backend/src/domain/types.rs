@@ -2,169 +2,113 @@
 //!
 //! Contains core types used in the domain layer.
 
-/// `UserID` type.
+/// Defines a newtype ID type (i64 or String-based) with conversion, display, and accessor support.
 ///
-/// Strong type for user identifiers,
-/// ensuring type safety and preventing accidental misuse of strings as user IDs.
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
-pub struct UserId(String);
-
-impl From<String> for UserId {
-    fn from(value: String) -> Self {
-        Self(value)
-    }
-}
-
-impl From<&str> for UserId {
-    fn from(value: &str) -> Self {
-        Self(value.to_string())
-    }
-}
-
-impl From<UserId> for String {
-    fn from(user_id: UserId) -> Self {
-        user_id.0
-    }
-}
-
-impl UserId {
-    /// Returns the inner string representation of the user ID.
-    #[must_use]
-    pub fn as_str(&self) -> &str {
-        &self.0
-    }
-}
-
-/// `RoomID` type.
+/// Macro is used here to avoid boilerplate code for each ID type,
+/// thus, conforming to the DRY principle.
 ///
-/// Strong type for room identifiers,
-/// ensuring type safety and preventing accidental misuse of strings as room IDs.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub struct RoomId(i64);
-
-impl From<i64> for RoomId {
-    fn from(value: i64) -> Self {
-        Self(value)
-    }
-}
-
-impl From<RoomId> for i64 {
-    fn from(room_id: RoomId) -> Self {
-        room_id.0
-    }
-}
-
-impl RoomId {
-    /// Returns the inner integer representation of the room ID.
-    #[must_use]
-    pub const fn value(&self) -> i64 {
-        self.0
-    }
-}
-
-/// `ConditionID` type.
+/// Usage:
+/// ```
+/// define_id_type!(/// Room ID type.
+///    RoomId, i64);
 ///
-/// Strong type for condition identifiers,
-/// ensuring type safety and preventing accidental misuse of strings as condition IDs.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub struct ConditionId(i64);
+/// define_id_type!(/// User ID type.
+///    UserId, String, str);
+/// ```
+macro_rules! define_id_type {
+    // i64-backed ID
+    ($(#[$meta:meta])* $name:ident, i64) => {
+        $(#[$meta])*
+        #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+        pub struct $name(i64);
 
-impl From<i64> for ConditionId {
-    fn from(value: i64) -> Self {
-        Self(value)
-    }
+        impl From<i64> for $name {
+            fn from(value: i64) -> Self {
+                Self(value)
+            }
+        }
+
+        impl From<$name> for i64 {
+            fn from(value: $name) -> Self {
+                value.0
+            }
+        }
+
+        impl $name {
+            /// Returns the inner integer representation of the ID.
+            #[must_use]
+            pub const fn value(&self) -> i64 {
+                self.0
+            }
+        }
+
+        impl std::fmt::Display for $name {
+            fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                write!(f, "{}", self.0)
+            }
+        }
+    };
+
+    // String-backed ID with .as_str()
+    ($(#[$meta:meta])* $name:ident, String, str) => {
+        $(#[$meta])*
+        #[derive(Debug, Clone, PartialEq, Eq, Hash)]
+        pub struct $name(String);
+
+        impl From<String> for $name {
+            fn from(value: String) -> Self {
+                Self(value)
+            }
+        }
+
+        impl From<&str> for $name {
+            fn from(value: &str) -> Self {
+                Self(value.to_owned())
+            }
+        }
+
+        impl From<$name> for String {
+            fn from(value: $name) -> Self {
+                value.0
+            }
+        }
+
+        impl $name {
+            /// Returns the inner string representation of the ID.
+            #[must_use]
+            pub fn as_str(&self) -> &str {
+                &self.0
+            }
+        }
+
+        impl std::fmt::Display for $name {
+            fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                write!(f, "{}", self.0)
+            }
+        }
+    };
 }
 
-impl From<ConditionId> for i64 {
-    fn from(condition_id: ConditionId) -> Self {
-        condition_id.0
-    }
-}
+define_id_type!(
+    /// User ID type.
+    UserId, String, str);
 
-impl ConditionId {
-    /// Returns the inner integer representation of the condition ID.
-    #[must_use]
-    pub const fn value(&self) -> i64 {
-        self.0
-    }
-}
+define_id_type!(
+    /// Room ID type.
+    RoomId, i64);
 
-/// `TimeID` type.
-///
-/// Strong type for time identifiers,
-/// ensuring type safety and preventing accidental misuse of strings as time IDs.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub struct TimeId(i64);
+define_id_type!(
+    /// Condition ID type.
+    ConditionId, i64);
 
-impl From<i64> for TimeId {
-    fn from(value: i64) -> Self {
-        Self(value)
-    }
-}
+define_id_type!(
+    /// Time ID type.
+    TimeId, i64);
 
-impl From<TimeId> for i64 {
-    fn from(time_id: TimeId) -> Self {
-        time_id.0
-    }
-}
+define_id_type!(
+    /// Booking ID type.
+    BookingId, i64);
 
-impl TimeId {
-    /// Returns the inner integer representation of the time ID.
-    #[must_use]
-    pub const fn value(&self) -> i64 {
-        self.0
-    }
-}
-
-/// `BookingID` type.
-///
-/// Strong type for booking identifiers,
-/// ensuring type safety and preventing accidental misuse of strings as booking IDs.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub struct BookingId(i64);
-
-impl From<i64> for BookingId {
-    fn from(value: i64) -> Self {
-        Self(value)
-    }
-}
-
-impl From<BookingId> for i64 {
-    fn from(booking_id: BookingId) -> Self {
-        booking_id.0
-    }
-}
-
-impl BookingId {
-    /// Returns the inner integer representation of the booking ID.
-    #[must_use]
-    pub const fn value(&self) -> i64 {
-        self.0
-    }
-}
-
-/// `LockID` type.
-/// Strong type for lock identifiers,
-/// ensuring type safety and preventing accidental misuse of strings as lock IDs.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub struct LockId(i64);
-
-impl From<i64> for LockId {
-    fn from(value: i64) -> Self {
-        Self(value)
-    }
-}
-
-impl From<LockId> for i64 {
-    fn from(lock_id: LockId) -> Self {
-        lock_id.0
-    }
-}
-
-impl LockId {
-    /// Returns the inner integer representation of the lock ID.
-    #[must_use]
-    pub const fn value(&self) -> i64 {
-        self.0
-    }
-}
+define_id_type!(
+    /// Lock ID type.
+    LockId, i64);
