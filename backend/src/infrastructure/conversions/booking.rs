@@ -16,13 +16,41 @@ impl From<models::Booking> for domain::Booking {
             time_id: model.time_id.into(),
             status: model.status.into(),
             details: model.details.into(),
-            created_at: Some(model.created_at),
-            updated_at: Some(model.updated_at),
+            created_at: model.created_at,
+            updated_at: model.updated_at,
         }
     }
 }
 
-// TODO: implement From<domain::Booking> for models::CreateBooking
+impl From<domain::Booking> for models::Booking {
+    fn from(booking: domain::Booking) -> Self {
+        Self {
+            id: booking.id.into(),
+            user_id: booking.user_id.into(),
+            room_id: booking.room_id.into(),
+            date: booking.date.into(),
+            time_id: booking.time_id.into(),
+            status: booking.status.into(),
+            details: booking.details.into(),
+            created_at: booking.created_at,
+            updated_at: booking.updated_at,
+        }
+    }
+}
+
+impl From<domain::CreateBooking> for models::CreateBooking {
+    fn from(create: domain::CreateBooking) -> Self {
+        Self {
+            id: create.id.map(Into::into),
+            user_id: create.user_id.into(),
+            room_id: create.room_id.into(),
+            date: create.date.into(),
+            time_id: create.time_id.into(),
+            status: create.status.into(),
+            details: create.details.into(),
+        }
+    }
+}
 
 // BookingDetails
 

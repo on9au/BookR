@@ -6,6 +6,17 @@
 
 use chrono::{DateTime, NaiveDate, Utc};
 
+/// Represents user roles in the system.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum UserRole {
+    /// Represents a student user
+    /// with limited access to the system.
+    Student,
+    /// Represents an admin user
+    /// with full access to the system.
+    Admin,
+}
+
 /// Represents the status of a specific booking.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum BookingStatus {
@@ -38,6 +49,42 @@ pub enum BookingDetails {
         /// The reason for the admin blockout
         reason: String,
     },
+}
+
+/// Password Hash type.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct PasswordHash(String);
+
+impl PasswordHash {
+    /// Returns the inner string representation of the password hash.
+    #[must_use]
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+
+    /// Creates a new `PasswordHash` from a string.
+    #[must_use]
+    pub const fn new(hash: String) -> Self {
+        Self(hash)
+    }
+}
+
+impl From<String> for PasswordHash {
+    fn from(hash: String) -> Self {
+        Self(hash)
+    }
+}
+
+impl From<&str> for PasswordHash {
+    fn from(hash: &str) -> Self {
+        Self(hash.to_owned())
+    }
+}
+
+impl From<PasswordHash> for String {
+    fn from(hash: PasswordHash) -> Self {
+        hash.0
+    }
 }
 
 /// Booking Date type.

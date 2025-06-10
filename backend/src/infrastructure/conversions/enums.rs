@@ -2,6 +2,8 @@
 
 use crate::{domain, infrastructure::models};
 
+// BookingStatus
+
 impl From<models::BookingStatus> for domain::BookingStatus {
     fn from(status: models::BookingStatus) -> Self {
         match status {
@@ -22,6 +24,26 @@ impl From<domain::BookingStatus> for models::BookingStatus {
             domain::BookingStatus::Rejected => Self::Rejected,
             domain::BookingStatus::Cancelled => Self::Cancelled,
             domain::BookingStatus::AdminBlockout => Self::AdminBlockout,
+        }
+    }
+}
+
+// UserRole
+
+impl From<models::UserRole> for domain::UserRole {
+    fn from(role: models::UserRole) -> Self {
+        match role {
+            models::UserRole::Student => Self::Student,
+            models::UserRole::Admin => Self::Admin,
+        }
+    }
+}
+
+impl From<domain::UserRole> for models::UserRole {
+    fn from(role: domain::UserRole) -> Self {
+        match role {
+            domain::UserRole::Student => Self::Student,
+            domain::UserRole::Admin => Self::Admin,
         }
     }
 }

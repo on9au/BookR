@@ -27,11 +27,30 @@ pub struct Booking {
     /// The details of the booking
     pub details: BookingDetails,
     /// Created at timestamp
-    /// You do not need to set this field when creating or updating a booking.
-    pub created_at: Option<DateTime<Utc>>,
+    /// You do not need to set this field when updating a booking.
+    pub created_at: DateTime<Utc>,
     /// Updated at timestamp
-    /// You do not need to set this field when creating or updating a booking.
-    pub updated_at: Option<DateTime<Utc>>,
+    /// You do not need to set this field when updating a booking.
+    pub updated_at: DateTime<Utc>,
+}
+
+/// Create Booking Entity
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CreateBooking {
+    /// Unique identifier for the booking as an integer
+    pub id: Option<BookingId>,
+    /// The ID of the user who made the booking
+    pub user_id: UserId,
+    /// The ID of the room being booked
+    pub room_id: RoomId,
+    /// The date of the booking
+    pub date: BookingDate,
+    /// The ID of the time slot being booked
+    pub time_id: TimeId,
+    /// The status of the booking
+    pub status: BookingStatus,
+    /// The details of the booking
+    pub details: BookingDetails,
 }
 
 impl Booking {
