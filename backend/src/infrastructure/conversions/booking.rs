@@ -61,12 +61,14 @@ impl From<Json<models::BookingDetails>> for domain::BookingDetails {
                 purpose,
                 attendees,
                 requirements,
-            } => Self::Student {
+            } => Self::Student(domain::BookingDetailsStudent {
                 purpose,
                 attendees,
                 requirements,
-            },
-            models::BookingDetails::AdminBlockout { reason } => Self::AdminBlockout { reason },
+            }),
+            models::BookingDetails::AdminBlockout { reason } => {
+                Self::AdminBlockout(domain::BookingDetailsAdminBlockout { reason })
+            }
         }
     }
 }
@@ -74,18 +76,26 @@ impl From<Json<models::BookingDetails>> for domain::BookingDetails {
 impl From<domain::BookingDetails> for Json<models::BookingDetails> {
     fn from(details: domain::BookingDetails) -> Self {
         match details {
-            domain::BookingDetails::Student {
-                purpose,
-                attendees,
-                requirements,
-            } => Self::from(models::BookingDetails::Student {
-                purpose,
-                attendees,
-                requirements,
-            }),
-            domain::BookingDetails::AdminBlockout { reason } => {
-                Self::from(models::BookingDetails::AdminBlockout { reason })
-            }
+            domain::BookingDetails::Student(inner) => inner.into(),
+            domain::BookingDetails::AdminBlockout(inner) => inner.into(),
         }
+    }
+}
+
+impl From<domain::BookingDetailsStudent> for Json<models::BookingDetails> {
+    fn from(details: domain::BookingDetailsStudent) -> Self {
+        Self(models::BookingDetails::Student {
+            purpose: details.purpose,
+            attendees: details.attendees,
+            requirements: details.requirements,
+        })
+    }
+}
+
+impl From<domain::BookingDetailsAdminBlockout> for Json<models::BookingDetails> {
+    fn from(details: domain::BookingDetailsAdminBlockout) -> Self {
+        Self(models::BookingDetails::AdminBlockout {
+            reason: details.reason,
+        })
     }
 }

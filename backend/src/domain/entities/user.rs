@@ -3,8 +3,8 @@
 use chrono::{DateTime, Utc};
 
 use crate::{
-    domain::{PasswordHash, UserId, UserRole},
-    error::PasswordHashError,
+    domain::{PasswordHash, PasswordPolicy, UserId, UserRole},
+    error::SetPasswordError,
 };
 
 /// Represents a user in the system.
@@ -59,9 +59,41 @@ impl User {
     /// - `plain` - The plain text password to set.
     ///
     /// # Errors
-    /// Returns an error if the password cannot be hashed.
-    pub fn set_password(&mut self, plain: impl AsRef<str>) -> Result<(), PasswordHashError> {
+    /// Returns an error if the password does not meet the policy requirements or if hashing fails.
+    pub fn set_password(&mut self, plain: impl AsRef<str>) -> Result<(), SetPasswordError> {
+        PasswordPolicy::validate(plain.as_ref(), [self.id.as_str(), self.name.as_str()])?;
         self.password_hash = PasswordHash::hash(plain)?;
         Ok(())
+    }
+}
+
+impl CreateUser {
+    /// Create a new user with the provided details.
+    ///
+    /// # Arguments
+    /// - `id` - Unique identifier for the user.
+    /// - `name` - A student's full name.
+    /// - `password` - The password in plain text to be validated and hashed.
+    /// - `role` - A student's role in the system.
+    ///
+    /// # Errors
+    /// Returns an error if the password does not meet the policy requirements or if hashing fails.
+    pub fn new(
+        id: UserId,
+        name: String,
+        password: impl AsRef<str>,
+        role: UserRole,
+    ) -> Result<Self, SetPasswordError> {
+        // validate and hash the password
+        PasswordPolicy::validate(password.as_ref(), [id.as_str(), name.as_str()])?;
+        let password_hash = PasswordHash::hash(password)?;
+
+        // return the new user
+        Ok(Self {
+            id,
+            name,
+            password_hash,
+            role,
+        })
     }
 }

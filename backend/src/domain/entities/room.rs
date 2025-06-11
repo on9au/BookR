@@ -23,3 +23,13 @@ pub struct CreateRoom {
     /// The name of the room
     pub name: String,
 }
+
+impl Room {
+    /// Rename the room.
+    ///
+    /// # Arguments
+    /// - `new_name` - The new name for the room.
+    pub fn rename(&mut self, new_name: impl Into<String>) {
+        self.name = new_name.into();
+    }
+}

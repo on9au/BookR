@@ -41,20 +41,40 @@ pub enum BookingStatus {
 /// Represents the details of a booking.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum BookingDetails {
-    /// Student bookings. Only applies for all status except `AdminBlockout`.
-    Student {
-        /// Purpose of the booking
-        purpose: String,
-        /// Attendees of the booking
-        attendees: String,
-        /// Requirements for the booking
-        requirements: String,
-    },
-    /// Admin blockout bookings. Only applies for `AdminBlockout` status.
-    AdminBlockout {
-        /// The reason for the admin blockout
-        reason: String,
-    },
+    /// Details for student bookings
+    Student(BookingDetailsStudent),
+    /// Details for admin blockout bookings
+    AdminBlockout(BookingDetailsAdminBlockout),
+}
+
+/// Student bookings. Only applies for all status except `AdminBlockout`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct BookingDetailsStudent {
+    /// Purpose of the booking
+    pub purpose: String,
+    /// Attendees of the booking
+    pub attendees: String,
+    /// Requirements for the booking
+    pub requirements: String,
+}
+
+impl From<BookingDetailsStudent> for BookingDetails {
+    fn from(value: BookingDetailsStudent) -> Self {
+        Self::Student(value)
+    }
+}
+
+/// Admin blockout bookings. Only applies for `AdminBlockout` status.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct BookingDetailsAdminBlockout {
+    /// The reason for the admin blockout
+    pub reason: String,
+}
+
+impl From<BookingDetailsAdminBlockout> for BookingDetails {
+    fn from(value: BookingDetailsAdminBlockout) -> Self {
+        Self::AdminBlockout(value)
+    }
 }
 
 /// Password Hash type.
@@ -79,7 +99,7 @@ impl PasswordHash {
     /// Recommended to run this in spawn blocking context.
     ///
     /// # Arguments
-    /// - `plain`: The plaintext password to hash.
+    /// - `plain` - The plaintext password to hash.
     ///
     /// # Returns
     /// A `PasswordHash` containing the hashed password.
@@ -102,7 +122,7 @@ impl PasswordHash {
     /// Recommended to run this in spawn blocking context.
     ///
     /// # Arguments
-    /// - `plain`: The plaintext password to verify.
+    /// - `plain` - The plaintext password to verify.
     ///
     /// # Returns
     /// `true` if the password matches the hash, `false` otherwise.

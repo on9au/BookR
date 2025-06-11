@@ -6,8 +6,24 @@
 #[derive(Debug, thiserror::Error)]
 pub enum DomainError {
     /// Booking error.
-    #[error("Booking error: {0}")]
+    #[error(transparent)]
     Booking(#[from] BookingError),
+
+    /// Set password error.
+    #[error(transparent)]
+    Password(#[from] SetPasswordError),
+}
+
+/// Set Password Error.
+#[derive(Debug, thiserror::Error)]
+pub enum SetPasswordError {
+    /// Password policy error. Transparent from `PasswordPolicyError`.
+    #[error(transparent)]
+    Policy(#[from] PasswordPolicyError),
+
+    /// Password hash error. Transparent from `PasswordHashError`.
+    #[error(transparent)]
+    Hash(#[from] PasswordHashError),
 }
 
 /// Password Hash Value Object Error.
@@ -16,6 +32,25 @@ pub enum PasswordHashError {
     /// Password hashing error.
     #[error("Password hashing error: {0}")]
     Hashing(String),
+}
+
+/// Password Policy Error.
+#[derive(Debug, thiserror::Error)]
+pub enum PasswordPolicyError {
+    /// Weak password error.
+    #[error("Password is too weak (score: {score}/4): {warning:?}, suggestions: {suggestions:?}")]
+    TooWeak {
+        /// zxcvbn score.
+        score: u8,
+        /// Warning message.
+        warning: Option<zxcvbn::feedback::Warning>,
+        /// Suggestions to improve the password.
+        suggestions: Vec<zxcvbn::feedback::Suggestion>,
+    },
+
+    /// Internal error, unexpected condition.
+    #[error("Internal error: {0}")]
+    InternalError(String),
 }
 
 /// Booking domain error.
