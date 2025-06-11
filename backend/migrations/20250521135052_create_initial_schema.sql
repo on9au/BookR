@@ -66,5 +66,5 @@ CREATE TABLE
       time_id BIGINT NOT NULL REFERENCES time_slots (id),
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW (),
       expires_at TIMESTAMPTZ NOT NULL DEFAULT NOW () + INTERVAL '5 minutes',
-      UNIQUE (user_id, room_id, date, time_id)
+      UNIQUE (room_id, date, time_id)
 );
