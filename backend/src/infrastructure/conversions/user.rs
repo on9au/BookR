@@ -7,7 +7,7 @@ impl From<models::User> for domain::User {
         Self {
             id: model.id.into(),
             name: model.name,
-            password_hash: model.password_hash,
+            password_hash: model.password_hash.into(),
             role: model.role.into(),
             created_at: model.created_at,
             updated_at: model.updated_at,
@@ -20,7 +20,7 @@ impl From<domain::User> for models::User {
         Self {
             id: user.id.into(),
             name: user.name,
-            password_hash: user.password_hash,
+            password_hash: user.password_hash.into(),
             role: user.role.into(),
             created_at: user.created_at,
             updated_at: user.updated_at,
@@ -33,7 +33,7 @@ impl From<domain::CreateUser> for models::CreateUser {
         Self {
             id: create.id.into(),
             name: create.name,
-            password_hash: create.password_hash,
+            password_hash: create.password_hash.into(),
             role: create.role.into(),
         }
     }

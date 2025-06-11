@@ -10,6 +10,14 @@ pub enum DomainError {
     Booking(#[from] BookingError),
 }
 
+/// Password Hash Value Object Error.
+#[derive(Debug, thiserror::Error)]
+pub enum PasswordHashError {
+    /// Password hashing error.
+    #[error("Password hashing error: {0}")]
+    Hashing(String),
+}
+
 /// Booking domain error.
 #[derive(Debug, thiserror::Error)]
 pub enum BookingError {

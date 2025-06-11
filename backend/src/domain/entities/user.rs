@@ -2,7 +2,10 @@
 
 use chrono::{DateTime, Utc};
 
-use crate::domain::{UserId, UserRole};
+use crate::{
+    domain::{PasswordHash, UserId, UserRole},
+    error::PasswordHashError,
+};
 
 /// Represents a user in the system.
 #[derive(Debug)]
@@ -15,7 +18,7 @@ pub struct User {
     /// A student's full name
     pub name: String,
     /// The password stored as an Argon2 hash
-    pub password_hash: String,
+    pub password_hash: PasswordHash,
     /// A student's role in the system
     pub role: UserRole,
     /// Created at timestamp
@@ -35,7 +38,7 @@ pub struct CreateUser {
     /// A student's full name
     pub name: String,
     /// The password stored as an Argon2 hash
-    pub password_hash: String,
+    pub password_hash: PasswordHash,
     /// A student's role in the system
     pub role: UserRole,
 }
@@ -48,5 +51,17 @@ impl User {
     #[must_use]
     pub fn is_admin(&self) -> bool {
         self.role == UserRole::Admin
+    }
+
+    /// Set the password of a user.
+    ///
+    /// # Arguments
+    /// - `plain` - The plain text password to set.
+    ///
+    /// # Errors
+    /// Returns an error if the password cannot be hashed.
+    pub fn set_password(&mut self, plain: impl AsRef<str>) -> Result<(), PasswordHashError> {
+        self.password_hash = PasswordHash::hash(plain)?;
+        Ok(())
     }
 }

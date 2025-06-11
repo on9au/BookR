@@ -8,8 +8,10 @@
 
 mod entities;
 mod id_types;
+mod services;
 mod value_objects;
 
 pub use entities::*;
 pub use id_types::*;
+pub use services::*;
 pub use value_objects::*;

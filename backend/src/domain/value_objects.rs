@@ -4,7 +4,13 @@
 //! These types encapsulate business rules and logic,
 //! ensuring that the domain model remains consistent and valid.
 
+use argon2::{
+    Argon2, PasswordHash as Argon2PasswordHash, PasswordHasher, PasswordVerifier,
+    password_hash::{SaltString, rand_core::OsRng},
+};
 use chrono::{DateTime, NaiveDate, Utc};
+
+use crate::error::PasswordHashError;
 
 /// Represents user roles in the system.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -66,6 +72,50 @@ impl PasswordHash {
     #[must_use]
     pub const fn new(hash: String) -> Self {
         Self(hash)
+    }
+
+    /// Hashes a plaintext password into a `PasswordHash` using `argon2`.
+    ///
+    /// Recommended to run this in spawn blocking context.
+    ///
+    /// # Arguments
+    /// - `plain`: The plaintext password to hash.
+    ///
+    /// # Returns
+    /// A `PasswordHash` containing the hashed password.
+    ///
+    /// # Errors
+    /// An error is returned if `argon2` fails to hash the password.
+    pub fn hash(plain: impl AsRef<str>) -> Result<Self, PasswordHashError> {
+        let salt = SaltString::generate(&mut OsRng);
+        let argon2 = Argon2::default();
+        let hash = argon2
+            .hash_password(plain.as_ref().as_bytes(), &salt)
+            .map_err(|e| PasswordHashError::Hashing(e.to_string()))?
+            .to_string();
+
+        Ok(Self(hash))
+    }
+
+    /// Verifies a plaintext password against the stored `PasswordHash`.
+    ///
+    /// Recommended to run this in spawn blocking context.
+    ///
+    /// # Arguments
+    /// - `plain`: The plaintext password to verify.
+    ///
+    /// # Returns
+    /// `true` if the password matches the hash, `false` otherwise.
+    ///
+    /// # Errors
+    /// An error is returned if the hash cannot be parsed or if verification fails.
+    pub fn verify(&self, plain: impl AsRef<str>) -> Result<bool, PasswordHashError> {
+        let parsed_hash = Argon2PasswordHash::new(&self.0)
+            .map_err(|e| PasswordHashError::Hashing(e.to_string()))?;
+        let argon2 = Argon2::default();
+        Ok(argon2
+            .verify_password(plain.as_ref().as_bytes(), &parsed_hash)
+            .is_ok())
     }
 }
 

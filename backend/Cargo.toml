@@ -52,7 +52,10 @@ utoipa = { version = "5", features = ["axum_extras", "chrono", "uuid"] }
 utoipa-swagger-ui = "9"
 
 # Argon2 (for password hashing)
-argon2 = { version = "0.5", features = ["default"] }
+argon2 = { version = "0.5", features = ["default", "password-hash", "simple"] }
+
+# zxcvbn (for password strength checking)
+zxcvbn = "3"
 
 [dev-dependencies]
 # Test dependencies
