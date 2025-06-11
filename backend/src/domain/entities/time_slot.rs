@@ -2,7 +2,7 @@
 
 use chrono::{DateTime, NaiveTime, Utc};
 
-use crate::domain::TimeId;
+use crate::{domain::TimeId, error::TimeSlotError};
 
 /// Represents a time slot in the system.
 #[derive(Debug)]
@@ -39,53 +39,86 @@ pub struct CreateTimeSlot {
 }
 
 impl TimeSlot {
-    /// Check if the time slot is bookable by students.
+    /// Update the time range of the time slot.
+    ///
+    /// # Arguments
+    /// - `new_start` - The new start time for the time slot.
+    /// - `new_end` - The new end time for the time slot.
+    ///
+    /// # Errors
+    /// Returns an error if the new start time is not before the new end time, indicating an invalid time slot.
+    pub fn update_time_range(
+        &mut self,
+        new_start: NaiveTime,
+        new_end: NaiveTime,
+    ) -> Result<(), TimeSlotError> {
+        if new_start >= new_end {
+            return Err(TimeSlotError::InvalidTimeSlot);
+        }
+
+        self.start_time = new_start;
+        self.end_time = new_end;
+        Ok(())
+    }
+
+    /// Get the time range of the time slot.
     ///
     /// # Returns
-    /// `true` if the time slot is bookable by students, `false` otherwise.
+    /// A tuple containing the start and end times of the time slot.
     #[must_use]
-    pub const fn is_student_bookable(&self) -> bool {
-        self.student_bookable
+    pub const fn time_range(&self) -> (NaiveTime, NaiveTime) {
+        (self.start_time, self.end_time)
     }
 
-    /// Check if the time slot is valid.
+    /// Get the start time of the time slot.
     ///
     /// # Returns
-    /// `true` if the time slot is valid, `false` otherwise.
+    /// The start time of the time slot.
     #[must_use]
-    pub fn is_valid(&self) -> bool {
-        self.start_time < self.end_time
+    pub const fn start_time(&self) -> NaiveTime {
+        self.start_time
     }
 
-    /// Rename the time slot.
+    /// Get the end time of the time slot.
     ///
-    /// # Arguments
-    /// - `new_name` - The new name for the time slot.
-    pub fn rename(&mut self, new_name: impl Into<String>) {
-        self.name = new_name.into();
+    /// # Returns
+    /// The end time of the time slot.
+    #[must_use]
+    pub const fn end_time(&self) -> NaiveTime {
+        self.end_time
     }
+}
 
-    /// Change the start time of the time slot.
+impl CreateTimeSlot {
+    /// Create a new time slot with the provided details.
     ///
     /// # Arguments
-    /// - `new_start_time` - The new start time for the time slot.
-    pub const fn change_start_time(&mut self, new_start_time: NaiveTime) {
-        self.start_time = new_start_time;
-    }
-
-    /// Change the end time of the time slot.
+    /// - `id` - Unique identifier for the time slot.
+    /// - `name` - The name of the time slot.
+    /// - `start_time` - The start time of the time slot.
+    /// - `end_time` - The end time of the time slot.
+    /// - `student_bookable` - Whether students can book this time slot.
     ///
-    /// # Arguments
-    /// - `new_end_time` - The new end time for the time slot.
-    pub const fn change_end_time(&mut self, new_end_time: NaiveTime) {
-        self.end_time = new_end_time;
-    }
+    /// # Errors
+    /// Returns an error if the start time is not before the end time, indicating an invalid time slot.
+    pub fn new(
+        id: Option<TimeId>,
+        name: String,
+        start_time: NaiveTime,
+        end_time: NaiveTime,
+        student_bookable: bool,
+    ) -> Result<Self, TimeSlotError> {
+        // Validate the time slot
+        if start_time >= end_time {
+            return Err(TimeSlotError::InvalidTimeSlot);
+        }
 
-    /// Set whether the time slot is bookable by students.
-    ///
-    /// # Arguments
-    /// - `bookable` - Whether the time slot should be bookable by students.
-    pub const fn set_student_bookable(&mut self, bookable: bool) {
-        self.student_bookable = bookable;
+        Ok(Self {
+            id,
+            name,
+            start_time,
+            end_time,
+            student_bookable,
+        })
     }
 }

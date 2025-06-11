@@ -9,6 +9,10 @@ pub enum DomainError {
     #[error(transparent)]
     Booking(#[from] BookingError),
 
+    /// Time Slot error.
+    #[error(transparent)]
+    TimeSlot(#[from] TimeSlotError),
+
     /// Set password error.
     #[error(transparent)]
     Password(#[from] SetPasswordError),
@@ -61,4 +65,12 @@ pub enum BookingError {
     /// For example, when trying to approve an already approved booking.
     #[error("Invalid Status Transaction")]
     InvalidStatusTransaction,
+}
+
+/// Time Slot domain error.
+#[derive(Debug, thiserror::Error)]
+pub enum TimeSlotError {
+    /// Invalid time slot, start time must be before end time.
+    #[error("Invalid Time Slot: Start time must be before end time")]
+    InvalidTimeSlot,
 }
