@@ -3,7 +3,7 @@
 //! Contains the time slot struct, and related structs to interact with the database.
 
 /// Represents a temporary lock in the system.
-#[derive(Debug, Clone, sqlx::FromRow)]
+#[derive(Debug, sqlx::FromRow)]
 pub struct TemporaryLock {
     /// Unique identifier for the temporary lock
     pub(in crate::infrastructure) id: i64,
