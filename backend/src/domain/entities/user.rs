@@ -1,5 +1,6 @@
 //! User entity definition.
 
+use axum_login::AuthUser;
 use chrono::{DateTime, Utc};
 
 use crate::{
@@ -8,7 +9,7 @@ use crate::{
 };
 
 /// Represents a user in the system.
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct User {
     /// Unique identifier for the user.
     /// String format to follow the school's user ID format.
@@ -64,6 +65,19 @@ impl User {
         PasswordPolicy::validate(plain.as_ref(), [self.id.as_str(), self.name.as_str()])?;
         self.password_hash = PasswordHash::hash(plain)?;
         Ok(())
+    }
+}
+
+impl AuthUser for User {
+    type Id = String;
+
+    fn id(&self) -> Self::Id {
+        self.id.as_str().to_string()
+    }
+
+    fn session_auth_hash(&self) -> &[u8] {
+        // TODO:Implement a more secure session auth hash
+        self.password_hash.as_str().as_bytes()
     }
 }
 

@@ -2,7 +2,7 @@
 
 use crate::domain;
 
-use super::{BookingError, DomainError, RepositoryError};
+use super::{BookingError, DomainError, PasswordHashError, RepositoryError};
 
 /// Application error. Top level error type for the service and presentation layers.
 #[derive(Debug, thiserror::Error)]
@@ -38,4 +38,24 @@ pub enum BookingServiceError {
     /// Booking Domain error.
     #[error(transparent)]
     Domain(#[from] BookingError),
+}
+
+/// Auth service error.
+#[derive(Debug, thiserror::Error)]
+pub enum AuthServiceError {
+    /// Invalid credentials error.
+    #[error("Invalid username or password")]
+    InvalidCredentials,
+
+    /// Database error.
+    #[error(transparent)]
+    Database(#[from] RepositoryError),
+
+    /// Password hashing error.
+    #[error(transparent)]
+    PasswordHashing(#[from] PasswordHashError),
+
+    /// User not found error.
+    #[error("User not found: {0}")]
+    UserNotFound(domain::UserId),
 }

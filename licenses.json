@@ -81,6 +81,15 @@
     "description": "Pure Rust implementation of the Argon2 password hashing function with support for the Argon2d, Argon2i, and Argon2id algorithmic variants"
   },
   {
+    "name": "async-trait",
+    "version": "0.1.88",
+    "authors": "David Tolnay <151502370+on9au@users.noreply.github.com>",
+    "repository": "https://github.com/dtolnay/async-trait",
+    "license": "Apache-2.0 OR MIT",
+    "license_file": null,
+    "description": "Type erasure for async trait methods"
+  },
+  {
     "name": "atoi",
     "version": "2.0.0",
     "authors": "Markus Klein",
@@ -115,6 +124,15 @@
     "license": "MIT",
     "license_file": null,
     "description": "Core types and traits for axum"
+  },
+  {
+    "name": "axum-login",
+    "version": "0.17.0",
+    "authors": null,
+    "repository": "https://github.com/maxcountryman/axum-login",
+    "license": "MIT",
+    "license_file": null,
+    "description": "🪪 User identification, authentication, and authorization for Axum."
   },
   {
     "name": "backtrace",
@@ -259,6 +277,15 @@
     "license": "Apache-2.0 OR MIT",
     "license_file": null,
     "description": "Const-friendly implementation of the ISO/IEC Object Identifier (OID) standard as defined in ITU X.660, with support for BER/DER encoding/decoding as well as heapless no_std (i.e. embedded) support"
+  },
+  {
+    "name": "cookie",
+    "version": "0.18.1",
+    "authors": "Sergio Benitez <151502370+on9au@users.noreply.github.com>|Alex Crichton <151502370+on9au@users.noreply.github.com>",
+    "repository": "https://github.com/SergioBenitez/cookie-rs",
+    "license": "Apache-2.0 OR MIT",
+    "license_file": null,
+    "description": "HTTP cookie parsing and cookie jar management. Supports signed and private (encrypted, authenticated) jars."
   },
   {
     "name": "core-foundation-sys",
@@ -540,6 +567,15 @@
     "description": "Parser and serializer for the application/x-www-form-urlencoded syntax, as used by HTML forms."
   },
   {
+    "name": "futures",
+    "version": "0.3.31",
+    "authors": null,
+    "repository": "https://github.com/rust-lang/futures-rs",
+    "license": "Apache-2.0 OR MIT",
+    "license_file": null,
+    "description": "An implementation of futures and streams featuring zero allocations, composability, and iterator-like interfaces."
+  },
+  {
     "name": "futures-channel",
     "version": "0.3.31",
     "authors": null,
@@ -583,6 +619,15 @@
     "license": "Apache-2.0 OR MIT",
     "license_file": null,
     "description": "The `AsyncRead`, `AsyncWrite`, `AsyncSeek`, and `AsyncBufRead` traits for the futures-rs library."
+  },
+  {
+    "name": "futures-macro",
+    "version": "0.3.31",
+    "authors": null,
+    "repository": "https://github.com/rust-lang/futures-rs",
+    "license": "Apache-2.0 OR MIT",
+    "license_file": null,
+    "description": "The futures-rs procedural macro implementations."
   },
   {
     "name": "futures-sink",
@@ -1800,6 +1845,15 @@
     "description": "This crate is an implementation detail and should not be relied upon directly."
   },
   {
+    "name": "time-macros",
+    "version": "0.2.22",
+    "authors": "Jacob Pratt <151502370+on9au@users.noreply.github.com>|Time contributors",
+    "repository": "https://github.com/time-rs/time",
+    "license": "Apache-2.0 OR MIT",
+    "license_file": null,
+    "description": "Procedural macros for the time crate.     This crate is an implementation detail and should not be relied upon directly."
+  },
+  {
     "name": "tinystr",
     "version": "0.8.1",
     "authors": "The ICU4X Project Developers",
@@ -1863,6 +1917,15 @@
     "description": "Tower is a library of modular and reusable components for building robust clients and servers."
   },
   {
+    "name": "tower-cookies",
+    "version": "0.11.0",
+    "authors": "imbolc",
+    "repository": "https://github.com/imbolc/tower-cookies",
+    "license": "MIT",
+    "license_file": null,
+    "description": "Cookie manager middleware for tower."
+  },
+  {
     "name": "tower-layer",
     "version": "0.3.3",
     "authors": "Tower Maintainers <151502370+on9au@users.noreply.github.com>",
@@ -1879,6 +1942,33 @@
     "license": "MIT",
     "license_file": null,
     "description": "Trait representing an asynchronous, request / response based, client or server."
+  },
+  {
+    "name": "tower-sessions",
+    "version": "0.14.0",
+    "authors": "Max Countryman <151502370+on9au@users.noreply.github.com>",
+    "repository": "https://github.com/maxcountryman/tower-sessions",
+    "license": "MIT",
+    "license_file": null,
+    "description": "🥠 Sessions as a `tower` and `axum` middleware."
+  },
+  {
+    "name": "tower-sessions-core",
+    "version": "0.14.0",
+    "authors": "Max Countryman <151502370+on9au@users.noreply.github.com>",
+    "repository": "https://github.com/maxcountryman/tower-sessions",
+    "license": "MIT",
+    "license_file": null,
+    "description": "Core types and traits for tower-sessions."
+  },
+  {
+    "name": "tower-sessions-memory-store",
+    "version": "0.14.0",
+    "authors": "Max Countryman <151502370+on9au@users.noreply.github.com>",
+    "repository": "https://github.com/maxcountryman/tower-sessions",
+    "license": "MIT",
+    "license_file": null,
+    "description": "Memory session store. Not for direct use; see the `tower-sessions` crate for details."
   },
   {
     "name": "tracing",
@@ -1996,6 +2086,15 @@
     "license": "Apache-2.0 OR MIT",
     "license_file": null,
     "description": "URL library for Rust, based on the WHATWG URL Standard"
+  },
+  {
+    "name": "urlencoding",
+    "version": "2.1.3",
+    "authors": "Kornel <151502370+on9au@users.noreply.github.com>|Bertram Truong <151502370+on9au@users.noreply.github.com>",
+    "repository": "https://github.com/kornelski/rust_urlencoding",
+    "license": "MIT",
+    "license_file": null,
+    "description": "A Rust library for doing URL percentage encoding."
   },
   {
     "name": "utf8_iter",

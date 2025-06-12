@@ -1,0 +1,55 @@
+//! Auth service module.
+
+use std::sync::Arc;
+
+use axum_login::AuthnBackend;
+
+use crate::{domain, error::AuthServiceError, infrastructure::repository::UserRepository};
+
+/// Auth service struct.
+#[derive(Debug, Clone)]
+pub struct AuthService {
+    user_repo: Arc<UserRepository>,
+    // password_policy_service: PasswordPolicy,
+}
+
+#[async_trait::async_trait]
+impl AuthnBackend for AuthService {
+    type User = domain::User;
+
+    type Credentials = domain::AuthCredentials;
+
+    type Error = AuthServiceError;
+
+    async fn authenticate(
+        &self,
+        creds: Self::Credentials,
+    ) -> Result<Option<Self::User>, Self::Error> {
+        let user: domain::User = self
+            .user_repo
+            .get_by_id(&creds.username)
+            .await?
+            .ok_or_else(|| AuthServiceError::InvalidCredentials)?
+            .into();
+
+        if user.password_hash.verify(&creds.password)? {
+            Ok(Some(user))
+        } else {
+            Err(AuthServiceError::InvalidCredentials)
+        }
+    }
+
+    async fn get_user(
+        &self,
+        user_id: &axum_login::UserId<Self>,
+    ) -> Result<Option<Self::User>, Self::Error> {
+        let user_id: domain::UserId = user_id.as_str().into();
+
+        let user = self.user_repo.get_by_id(&user_id.as_str()).await?;
+
+        user.map_or_else(
+            || Err(AuthServiceError::UserNotFound(user_id)),
+            |user| Ok(Some(user.into())),
+        )
+    }
+}

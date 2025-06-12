@@ -234,3 +234,12 @@ impl From<ExpiresAt> for DateTime<Utc> {
         e.0
     }
 }
+
+/// Auth credentials type.
+#[derive(Debug, Clone)]
+pub struct AuthCredentials {
+    /// Username for authentication.
+    pub username: String,
+    /// Password for authentication.
+    pub password: String,
+}

@@ -20,6 +20,9 @@ tokio = { version = "1", features = ["full"] }
 # Axum
 axum = { version = "0.8.4", features = ["json"] }
 
+# Axum Login (auth)
+axum-login = "0.17.0"
+
 # Chrono
 chrono = { version = "0.4", features = ["serde"] }
 
@@ -56,6 +59,9 @@ argon2 = { version = "0.5", features = ["default", "password-hash", "simple"] }
 
 # zxcvbn (for password strength checking)
 zxcvbn = "3"
+
+# Async trait
+async-trait = "0.1.88"
 
 [dev-dependencies]
 # Test dependencies

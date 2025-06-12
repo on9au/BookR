@@ -5,6 +5,8 @@
 //! Services interact with the database and form the core business logic of the application.
 //! Handlers interact with these services to perform operations.
 
+mod auth;
 mod booking;
 
+pub use auth::*;
 pub use booking::*;
