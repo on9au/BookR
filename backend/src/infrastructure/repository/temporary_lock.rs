@@ -160,6 +160,40 @@ impl TemporaryLockRepository {
         Ok(locks)
     }
 
+    /// Get a specific temporary lock by date, time, and room.
+    ///
+    /// # Arguments
+    /// - `date` - The date for which to retrieve the temporary lock.
+    /// - `time_id` - The time ID for which to retrieve the temporary lock.
+    /// - `room_id` - The ID of the room for which to retrieve the temporary lock.
+    ///
+    /// # Returns
+    /// A result containing the temporary lock if found.
+    ///
+    /// # Errors
+    /// Returns an error if the database operation fails.
+    pub async fn get_by_date_time_and_room(
+        &self,
+        date: chrono::NaiveDate,
+        time_id: i64,
+        room_id: i64,
+    ) -> super::Result<Option<models::TemporaryLock>> {
+        let rec = sqlx::query_as!(
+            models::TemporaryLock,
+            r#"
+            SELECT id, user_id, room_id, time_id, date, created_at, expires_at
+            FROM temporary_locks
+            WHERE date = $1 AND time_id = $2 AND room_id = $3
+            "#,
+            date,
+            time_id,
+            room_id,
+        )
+        .fetch_optional(self.db.as_ref())
+        .await?;
+        Ok(rec)
+    }
+
     /// Deletes a temporary lock from the database.
     ///
     /// # Arguments

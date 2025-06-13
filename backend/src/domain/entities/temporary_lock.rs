@@ -35,7 +35,7 @@ pub struct CreateTemporaryLock {
     /// The time slot ID associated with the temporary lock
     pub time_id: TimeId,
     /// The date of the temporary lock
-    pub date: NaiveDate,
+    pub date: BookingDate,
     /// Expiration timestamp for the temporary lock
     pub expires_at: ExpiresAt,
 }

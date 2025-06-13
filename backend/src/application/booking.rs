@@ -70,12 +70,11 @@ impl BookingService {
         &self,
         booking_id: domain::BookingId,
     ) -> Result<Option<domain::Booking>, BookingServiceError> {
-        let booking: Option<domain::Booking> = self
+        Ok(self
             .booking_repo
             .get_by_id(booking_id.into())
             .await?
-            .map(Into::into);
-        Ok(booking)
+            .map(Into::into))
     }
 
     /// Create a new booking from a temporary lock.

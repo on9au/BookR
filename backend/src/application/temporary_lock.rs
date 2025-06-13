@@ -1,0 +1,135 @@
+//! Temporary lock service module.
+
+use std::sync::Arc;
+
+use chrono::{Duration, Utc};
+
+use crate::{
+    domain,
+    error::TemporaryLockServiceError,
+    infrastructure::repository::{BookingRepository, TemporaryLockRepository},
+};
+
+/// Temporary lock serice struct.
+#[derive(Debug)]
+pub struct TemporaryLockService {
+    temporary_lock_repo: Arc<TemporaryLockRepository>,
+    booking_repo: Arc<BookingRepository>,
+}
+
+impl TemporaryLockService {
+    /// Creates a new instance of `TemporaryLockService`.
+    ///
+    /// # Arguments
+    /// - `temporary_lock_repo` - An instance of `TemporaryLockRepository` wrapped in an `Arc`.
+    /// - `booking_repo` - An instance of `BookingRepository` wrapped in an `Arc`.
+    ///
+    /// # Returns
+    /// An instance of `TemporaryLockService`.
+    pub fn new(
+        temporary_lock_repo: impl Into<Arc<TemporaryLockRepository>>,
+        booking_repo: impl Into<Arc<BookingRepository>>,
+    ) -> Self {
+        Self {
+            temporary_lock_repo: temporary_lock_repo.into(),
+            booking_repo: booking_repo.into(),
+        }
+    }
+
+    /// Create a temporary lock for a date, time slot, and room.
+    ///
+    /// # Arguments
+    /// - `user_id` - The ID of the user creating the temporary lock.
+    /// - `date` - The date for which to create the temporary lock.
+    /// - `time_id` - The time slot for which to create the temporary lock.
+    /// - `room_id` - The ID of the room for which to create the temporary lock.
+    ///
+    /// # Returns
+    /// The Temporary Lock object if successful.
+    ///
+    /// # Errors
+    /// Returns an error if the lock conflicts with an existing booking or lock, or if the database operation fails.
+    pub async fn create_temporary_lock(
+        &self,
+        user_id: domain::UserId,
+        date: domain::BookingDate,
+        time_id: domain::TimeId,
+        room_id: domain::RoomId,
+    ) -> Result<domain::TemporaryLock, TemporaryLockServiceError> {
+        // Check the lock repository for existing, non expired locks.
+        // One return here since there can only be one lock per date, time, and room.
+        let existing_lock: Option<domain::TemporaryLock> = self
+            .temporary_lock_repo
+            .get_by_date_time_and_room(date.into(), time_id.into(), room_id.into())
+            .await?
+            .map(Into::into);
+
+        if let Some(lock) = existing_lock {
+            // If a lock exists, check if it has expired.
+            if lock.has_expired() {
+                return Err(TemporaryLockServiceError::Conflict);
+            }
+        }
+
+        // Check the booking repository for existing bookings.
+        // Vec here because we don't know if we have inactive bookings on the same date, time, and room.
+        let existing_bookings: Vec<domain::Booking> = self
+            .booking_repo
+            .get_all_by_date_time_and_room(date.into(), time_id.into(), room_id.into())
+            .await?
+            .into_iter()
+            .map(Into::into)
+            .collect();
+
+        for booking in existing_bookings {
+            // If a booking exists, check if it is active.
+            if booking.is_active() {
+                return Err(TemporaryLockServiceError::Conflict);
+            }
+        }
+
+        // Create a temporary lock in the repository.
+        // TODO: add config to change lock duration when config is implemented.
+        let expires_at = Utc::now() + Duration::minutes(5);
+
+        let lock: domain::CreateTemporaryLock = domain::CreateTemporaryLock {
+            id: None,
+            user_id,
+            room_id,
+            time_id,
+            date,
+            expires_at: expires_at.into(),
+        };
+
+        let lock_id: domain::LockId = self.temporary_lock_repo.insert(lock.into()).await?.into();
+        let lock: domain::TemporaryLock = self
+            .temporary_lock_repo
+            .get_by_id(lock_id.into())
+            .await?
+            .ok_or_else(|| TemporaryLockServiceError::NotFound(lock_id))?
+            .into();
+
+        Ok(lock)
+    }
+
+    /// Get a temporary lock by its ID.
+    ///
+    /// # Arguments
+    /// - `lock_id` - The ID of the temporary lock to retrieve.
+    ///
+    /// # Returns
+    /// The Temporary Lock object if found.
+    ///
+    /// # Errors
+    /// Returns an error if the database operation fails.
+    pub async fn get_temporary_lock(
+        &self,
+        lock_id: domain::LockId,
+    ) -> Result<Option<domain::TemporaryLock>, TemporaryLockServiceError> {
+        Ok(self
+            .temporary_lock_repo
+            .get_by_id(lock_id.into())
+            .await?
+            .map(Into::into))
+    }
+}

@@ -265,6 +265,49 @@ impl BookingRepository {
         Ok(bookings)
     }
 
+    /// Get all bookings on a specific date, time, and room.
+    ///
+    /// # Arguments
+    /// - `date` - The date to get all the bookings.
+    /// - `time_id` - The ID of the time slot to get all the bookings.
+    /// - `room_id` - The ID of the room to get all the bookings.
+    ///
+    /// # Returns
+    /// A result containing a vector of bookings on the specific date, time slot, and room.
+    ///
+    /// # Errors
+    /// Returns an error if the database operation fails.
+    pub async fn get_all_by_date_time_and_room(
+        &self,
+        date: chrono::NaiveDate,
+        time_id: i64,
+        room_id: i64,
+    ) -> super::Result<Vec<models::Booking>> {
+        let bookings = sqlx::query_as!(
+            models::Booking,
+            r#"
+            SELECT 
+                id,
+                user_id,
+                room_id,
+                date,
+                time_id,
+                status as "status: _",
+                details as "details: _",
+                created_at,
+                updated_at
+            FROM bookings
+            WHERE date = $1 AND time_id = $2 AND room_id = $3
+            "#,
+            date,
+            time_id,
+            room_id
+        )
+        .fetch_all(self.db.as_ref())
+        .await?;
+        Ok(bookings)
+    }
+
     /// Save a booking to the database.
     ///
     /// # Arguments

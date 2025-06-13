@@ -99,6 +99,18 @@ impl Booking {
         Ok(())
     }
 
+    /// Is the booking active (pending, approved, or an admin blockout)?
+    ///
+    /// # Returns
+    /// `true` if the booking is in a pending, approved, or admin blockout state, `false` otherwise.
+    #[must_use]
+    pub const fn is_active(&self) -> bool {
+        matches!(
+            self.status,
+            BookingStatus::Pending | BookingStatus::Approved | BookingStatus::AdminBlockout
+        )
+    }
+
     /// Is the booking in the past?
     ///
     /// # Returns

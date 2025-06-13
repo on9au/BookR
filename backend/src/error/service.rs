@@ -83,3 +83,31 @@ pub enum BookingServiceError {
     #[error(transparent)]
     Domain(#[from] BookingError),
 }
+
+/// Temporary lock service error.
+#[derive(Debug, thiserror::Error)]
+pub enum TemporaryLockServiceError {
+    /// Temporary lock not found error.
+    #[error("Temporary lock not found: {0}")]
+    TemporaryLockNotFound(domain::LockId),
+
+    /// Time slot not found error.
+    #[error("Time slot not found: {0}")]
+    TimeSlotNotFound(domain::TimeId),
+
+    /// Room not found error.
+    #[error("Room not found: {0}")]
+    RoomNotFound(domain::RoomId),
+
+    /// Conflict error. The lock conflicts with an existing booking or lock.
+    #[error("Conflict: The lock conflicts with an existing booking or lock")]
+    Conflict,
+
+    /// Not found error. This shouldn't happen, but just in case.
+    #[error("Lock {0} not found: The lock does not exist after creation. This should not happen")]
+    NotFound(domain::LockId),
+
+    /// Database error.
+    #[error(transparent)]
+    Database(#[from] RepositoryError),
+}

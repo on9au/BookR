@@ -37,7 +37,7 @@ impl From<domain::CreateTemporaryLock> for models::CreateTemporaryLock {
             user_id: entity.user_id.into(),
             room_id: entity.room_id.into(),
             time_id: entity.time_id.into(),
-            date: entity.date,
+            date: entity.date.into(),
             expires_at: entity.expires_at.into(),
         }
     }

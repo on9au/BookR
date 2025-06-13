@@ -1,4 +1,4 @@
-//! Availability serice module.
+//! Availability service module.
 
 use std::sync::Arc;
 

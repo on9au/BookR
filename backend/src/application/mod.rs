@@ -8,7 +8,9 @@
 mod auth;
 mod availability;
 mod booking;
+mod temporary_lock;
 
 pub use auth::*;
 pub use availability::*;
 pub use booking::*;
+pub use temporary_lock::*;
