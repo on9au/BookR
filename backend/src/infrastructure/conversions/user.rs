@@ -1,5 +1,7 @@
 //! User conversions.
 
+use std::sync::OnceLock;
+
 use crate::{domain, infrastructure::models};
 
 impl From<models::User> for domain::User {
@@ -8,6 +10,7 @@ impl From<models::User> for domain::User {
             id: model.id.into(),
             name: model.name,
             password_hash: model.password_hash.into(),
+            session_hash: OnceLock::new(),
             role: model.role.into(),
             created_at: model.created_at,
             updated_at: model.updated_at,

@@ -1,7 +1,10 @@
 //! User entity definition.
 
+use std::sync::OnceLock;
+
 use axum_login::AuthUser;
 use chrono::{DateTime, Utc};
+use sha2::Digest;
 
 use crate::{
     domain::{PasswordHash, PasswordPolicy, UserId, UserRole},
@@ -20,6 +23,8 @@ pub struct User {
     pub name: String,
     /// The password stored as an Argon2 hash
     pub password_hash: PasswordHash,
+    /// Session hash for the user, used for session management.
+    pub session_hash: OnceLock<[u8; 32]>,
     /// A student's role in the system
     pub role: UserRole,
     /// Created at timestamp
@@ -76,8 +81,9 @@ impl AuthUser for User {
     }
 
     fn session_auth_hash(&self) -> &[u8] {
-        // TODO:Implement a more secure session auth hash
-        self.password_hash.as_str().as_bytes()
+        self.session_hash
+            .get_or_init(|| sha2::Sha256::digest(self.password_hash.as_str().as_bytes()).into())
+            .as_ref()
     }
 }
 
