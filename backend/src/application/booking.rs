@@ -108,11 +108,16 @@ impl BookingService {
 
         let create_booking = lock.into_booking(details);
 
-        Ok(self
+        let booking_id: domain::BookingId = self
             .booking_repo
             .insert(create_booking.into())
             .await?
-            .into())
+            .into();
+
+        // After we know the booking was created successfully, we can delete the temporary lock.
+        self.temporary_lock_repo.delete(lock_id.into()).await?;
+
+        Ok(booking_id)
     }
 
     /// Cancel a booking by its ID.
