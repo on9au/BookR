@@ -251,3 +251,11 @@ pub struct AuthCredentials {
     /// Password for authentication.
     pub password: String,
 }
+
+/// Availability status for a time slot or room.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[allow(missing_docs)] // variants are self-explanatory
+pub enum AvailabilityStatus {
+    Available,
+    Unavailable,
+}

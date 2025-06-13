@@ -54,7 +54,7 @@ impl AvailabilityService {
     pub async fn get_available_time_slots(
         &self,
         date: chrono::NaiveDate,
-    ) -> Result<Vec<(domain::TimeSlot, bool)>, AvailabilityServiceError> {
+    ) -> Result<Vec<(domain::TimeSlot, domain::AvailabilityStatus)>, AvailabilityServiceError> {
         // Get available time slots from the query service.
         let available_time_slots: Vec<domain::TimeSlot> = self
             .availability_query_service
@@ -65,7 +65,7 @@ impl AvailabilityService {
             .collect();
 
         // Get all available time slots mapped to their availability status.
-        let available_time_slots_map: Vec<(domain::TimeSlot, bool)> = self
+        let available_time_slots_map: Vec<(domain::TimeSlot, domain::AvailabilityStatus)> = self
             .time_slot_repository
             .get_all(QueryOptions::new()) // Get all time slots
             .await?
@@ -76,7 +76,11 @@ impl AvailabilityService {
 
                 // Check if the time slot is available
                 let is_available =
-                    available_time_slots.contains(&time_slot) && time_slot.student_bookable;
+                    if available_time_slots.contains(&time_slot) && time_slot.student_bookable {
+                        domain::AvailabilityStatus::Available
+                    } else {
+                        domain::AvailabilityStatus::Unavailable
+                    };
 
                 (time_slot, is_available)
             })
@@ -100,7 +104,7 @@ impl AvailabilityService {
         &self,
         date: chrono::NaiveDate,
         time_slot: domain::TimeId,
-    ) -> Result<Vec<(domain::Room, bool)>, AvailabilityServiceError> {
+    ) -> Result<Vec<(domain::Room, domain::AvailabilityStatus)>, AvailabilityServiceError> {
         // Get available rooms from the query service.
         let available_rooms: Vec<domain::Room> = self
             .availability_query_service
@@ -111,7 +115,7 @@ impl AvailabilityService {
             .collect();
 
         // Get all rooms mapped to their availability status.
-        let available_rooms_map: Vec<(domain::Room, bool)> = self
+        let available_rooms_map: Vec<(domain::Room, domain::AvailabilityStatus)> = self
             .room_repository
             .get_all(QueryOptions::new()) // Get all rooms
             .await?
@@ -119,8 +123,14 @@ impl AvailabilityService {
             .map(|room| {
                 // Convert to domain type
                 let room: domain::Room = room.into();
+
                 // Check if the room is available
-                let is_available = available_rooms.contains(&room);
+                let is_available = if available_rooms.contains(&room) {
+                    domain::AvailabilityStatus::Available
+                } else {
+                    domain::AvailabilityStatus::Unavailable
+                };
+
                 (room, is_available)
             })
             .collect();
