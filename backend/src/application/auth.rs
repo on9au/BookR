@@ -1,8 +1,8 @@
 //! Auth service module.
 
-use std::sync::Arc;
+use std::{collections::HashSet, sync::Arc};
 
-use axum_login::AuthnBackend;
+use axum_login::{AuthnBackend, AuthzBackend};
 
 use crate::{domain, error::AuthServiceError, infrastructure::repository::UserRepository};
 
@@ -51,5 +51,18 @@ impl AuthnBackend for AuthService {
             || Err(AuthServiceError::UserNotFound(user_id)),
             |user| Ok(Some(user.into())),
         )
+    }
+}
+
+#[async_trait::async_trait]
+impl AuthzBackend for AuthService {
+    type Permission = domain::UserRole;
+
+    async fn get_user_permissions(
+        &self,
+        user: &Self::User,
+    ) -> Result<HashSet<Self::Permission>, Self::Error> {
+        let hashset = HashSet::from_iter([user.role]);
+        Ok(hashset)
     }
 }
