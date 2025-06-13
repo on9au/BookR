@@ -5,7 +5,7 @@ use chrono::{DateTime, Utc};
 use crate::domain::RoomId;
 
 /// Represents a room in the system.
-#[derive(Debug)]
+#[derive(Debug, PartialEq, Eq)]
 pub struct Room {
     /// Unique identifier for the room as an integer
     pub id: RoomId,

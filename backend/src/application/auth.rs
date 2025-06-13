@@ -13,6 +13,24 @@ pub struct AuthService {
     // password_policy_service: PasswordPolicy,
 }
 
+impl AuthService {
+    /// Creates a new instance of `AuthService`.
+    ///
+    /// # Arguments
+    /// - `user_repo` - An instance of `UserRepository` wrapped in an `Arc`.
+    ///
+    /// # Returns
+    /// An instance of `AuthService`.
+    pub fn new(user_repo: impl Into<Arc<UserRepository>>) -> Self {
+        Self {
+            user_repo: user_repo.into(),
+            // password_policy_service: PasswordPolicy::default(),
+        }
+    }
+}
+
+// Implementaiton of `axum-login`'s Authnbackend
+// for authentication methods.
 #[async_trait::async_trait]
 impl AuthnBackend for AuthService {
     type User = domain::User;
@@ -54,6 +72,8 @@ impl AuthnBackend for AuthService {
     }
 }
 
+// Implementaiton of `axum-login`'s Authzbackend
+// for permission methods.
 #[async_trait::async_trait]
 impl AuthzBackend for AuthService {
     type Permission = domain::UserRole;

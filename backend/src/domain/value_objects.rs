@@ -4,6 +4,8 @@
 //! These types encapsulate business rules and logic,
 //! ensuring that the domain model remains consistent and valid.
 
+use std::fmt::Display;
+
 use argon2::{
     Argon2, PasswordHash as Argon2PasswordHash, PasswordHasher, PasswordVerifier,
     password_hash::{SaltString, rand_core::OsRng},
@@ -196,6 +198,12 @@ impl From<NaiveDate> for BookingDate {
 impl From<BookingDate> for NaiveDate {
     fn from(d: BookingDate) -> Self {
         d.0
+    }
+}
+
+impl Display for BookingDate {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}", self.0)
     }
 }
 

@@ -1,4 +1,5 @@
 //! Booking service module.
+
 use std::sync::Arc;
 
 use crate::{
@@ -18,7 +19,7 @@ impl BookingService {
     /// Creates a new instance of `BookingService`.
     ///
     /// # Arguments
-    /// - `booking_repo`: An instance of `BookingRepository` wrapped in an `Arc`.
+    /// - `booking_repo` - An instance of `BookingRepository` wrapped in an `Arc`.
     ///
     /// # Returns
     /// An instance of `BookingService`.
@@ -55,6 +56,28 @@ impl BookingService {
             .collect::<Vec<_>>())
     }
 
+    /// Get a booking by its ID.
+    ///
+    /// # Arguments
+    /// - `booking_id` - The ID of the booking to be retrieved.
+    ///
+    /// # Returns
+    /// The booking with the specified ID, if it exists.
+    ///
+    /// # Errors
+    /// Returns an error if the database method fails.
+    pub async fn get_booking_by_id(
+        &self,
+        booking_id: domain::BookingId,
+    ) -> Result<Option<domain::Booking>, BookingServiceError> {
+        let booking: Option<domain::Booking> = self
+            .booking_repo
+            .get_by_id(booking_id.into())
+            .await?
+            .map(Into::into);
+        Ok(booking)
+    }
+
     /// Create a new booking from a temporary lock.
     ///
     /// # Arguments
@@ -78,6 +101,11 @@ impl BookingService {
             .ok_or_else(|| BookingServiceError::TemporaryLockNotFound(lock_id))?
             .into();
 
+        // Check if the temporary lock has expired.
+        if lock.has_expired() {
+            return Err(BookingServiceError::TemporaryLockExpired(lock_id));
+        }
+
         let create_booking = lock.into_booking(details);
 
         Ok(self
@@ -87,9 +115,35 @@ impl BookingService {
             .into())
     }
 
-    // /// Cancel a booking by its ID.
-    // ///
-    // /// # Arguments
-    // /// - `booking_id` - The ID of the booking to be canceled.
-    // ///
+    /// Cancel a booking by its ID.
+    ///
+    /// # Arguments
+    /// - `booking_id` - The ID of the booking to be canceled.
+    /// - `user_id` - The ID of the user who is canceling the booking.
+    ///
+    /// # Errors
+    /// Returns an error if the booking cannot be found, if the user is not authorized to cancel it, or if the database operation fails.
+    pub async fn cancel_booking(
+        &self,
+        booking_id: domain::BookingId,
+        user_id: domain::UserId,
+    ) -> Result<(), BookingServiceError> {
+        let mut booking: domain::Booking = self
+            .booking_repo
+            .get_by_id(booking_id.into())
+            .await?
+            .ok_or_else(|| BookingServiceError::BookingNotFound(booking_id))?
+            .into();
+
+        // Check if the user is authorized to cancel the booking.
+        if booking.user_id != user_id {
+            return Err(BookingServiceError::Unauthorized(user_id, booking_id));
+        }
+
+        // Cancel the booking.
+        // Errors will be propagated if any.
+        booking.cancel()?;
+
+        Ok(())
+    }
 }

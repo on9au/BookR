@@ -15,31 +15,6 @@ pub enum AppError {
     #[error("Domain: {0}")]
     Domain(#[from] DomainError),
 }
-
-/// Booking service error.
-#[derive(Debug, thiserror::Error)]
-pub enum BookingServiceError {
-    /// Booking not found error.
-    #[error("Booking not found: {0}")]
-    BookingNotFound(domain::BookingId),
-
-    /// Temporary lock not found error.
-    #[error("Temporary lock not found: {0}")]
-    TemporaryLockNotFound(domain::LockId),
-
-    /// The temporary lock has expired.
-    #[error("Temporary lock with ID {0} has expired")]
-    TemporaryLockExpired(domain::LockId),
-
-    /// Database error.
-    #[error(transparent)]
-    Database(#[from] RepositoryError),
-
-    /// Booking Domain error.
-    #[error(transparent)]
-    Domain(#[from] BookingError),
-}
-
 /// Auth service error.
 #[derive(Debug, thiserror::Error)]
 pub enum AuthServiceError {
@@ -58,4 +33,53 @@ pub enum AuthServiceError {
     /// User not found error.
     #[error("User not found: {0}")]
     UserNotFound(domain::UserId),
+}
+
+/// Availability service error.
+#[derive(Debug, thiserror::Error)]
+pub enum AvailabilityServiceError {
+    /// Room not found error.
+    #[error("Room not found: {0}")]
+    RoomNotFound(domain::RoomId),
+
+    /// Date not found error.
+    #[error("Date not found: {0}")]
+    DateNotFound(domain::BookingDate),
+
+    /// Time slot not found error.
+    #[error("Time slot not found: {0}")]
+    TimeSlotNotFound(domain::TimeId),
+
+    /// Database error.
+    #[error(transparent)]
+    Database(#[from] RepositoryError),
+}
+
+/// Booking service error.
+#[derive(Debug, thiserror::Error)]
+pub enum BookingServiceError {
+    /// Booking not found error.
+    #[error("Booking not found: {0}")]
+    BookingNotFound(domain::BookingId),
+
+    /// Temporary lock not found error.
+    #[error("Temporary lock not found: {0}")]
+    TemporaryLockNotFound(domain::LockId),
+
+    /// The temporary lock has expired.
+    #[error("Temporary lock with ID {0} has expired")]
+    TemporaryLockExpired(domain::LockId),
+
+    /// Unauthorized. User does not own the booking.
+    // Side note, admins should use AdminService instead.
+    #[error("User {0} is not authorized to cancel booking {1}")]
+    Unauthorized(domain::UserId, domain::BookingId),
+
+    /// Database error.
+    #[error(transparent)]
+    Database(#[from] RepositoryError),
+
+    /// Booking Domain error.
+    #[error(transparent)]
+    Domain(#[from] BookingError),
 }

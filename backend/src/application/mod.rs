@@ -6,7 +6,9 @@
 //! Handlers interact with these services to perform operations.
 
 mod auth;
+mod availability;
 mod booking;
 
 pub use auth::*;
+pub use availability::*;
 pub use booking::*;

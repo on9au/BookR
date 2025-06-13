@@ -5,7 +5,7 @@ use chrono::{DateTime, NaiveTime, Utc};
 use crate::{domain::TimeId, error::TimeSlotError};
 
 /// Represents a time slot in the system.
-#[derive(Debug)]
+#[derive(Debug, PartialEq, Eq)]
 pub struct TimeSlot {
     /// Unique identifier for the time slot as an integer
     pub id: TimeId,
