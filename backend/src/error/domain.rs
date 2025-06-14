@@ -1,23 +1,5 @@
 //! Domain level errors.
 
-/// Domain error.
-///
-/// Top level error type for the domain layer.
-#[derive(Debug, thiserror::Error)]
-pub enum DomainError {
-    /// Booking error.
-    #[error(transparent)]
-    Booking(#[from] BookingError),
-
-    /// Time Slot error.
-    #[error(transparent)]
-    TimeSlot(#[from] TimeSlotError),
-
-    /// Set password error.
-    #[error(transparent)]
-    Password(#[from] SetPasswordError),
-}
-
 /// Set Password Error.
 #[derive(Debug, thiserror::Error)]
 pub enum SetPasswordError {

@@ -2,18 +2,42 @@
 
 use crate::domain;
 
-use super::{BookingError, DomainError, PasswordHashError, RepositoryError};
+use super::{BookingError, PasswordHashError, RepositoryError};
 
 /// Application error. Top level error type for the service and presentation layers.
 #[derive(Debug, thiserror::Error)]
 pub enum AppError {
-    /// Infrastructure error.
-    #[error("Repository: {0}")]
-    Infra(#[from] RepositoryError),
+    /// Admin service error.
+    #[error("Admin error: {0}")]
+    Admin(#[from] AdminServiceError),
 
-    /// Domain error.
-    #[error("Domain: {0}")]
-    Domain(#[from] DomainError),
+    /// Authentication service error.
+    #[error("Authentication error: {0}")]
+    Auth(#[from] AuthServiceError),
+
+    /// Availability service error.
+    #[error("Availability error: {0}")]
+    Availability(#[from] AvailabilityServiceError),
+
+    /// Booking service error.
+    #[error("Booking error: {0}")]
+    Booking(#[from] BookingServiceError),
+
+    /// Room service error.
+    #[error("Room error: {0}")]
+    Room(#[from] RoomServiceError),
+
+    /// Lock service error.
+    #[error("Lock error: {0}")]
+    Lock(#[from] TemporaryLockServiceError),
+
+    /// Time slot service error.
+    #[error("Time slot error: {0}")]
+    TimeSlot(#[from] TimeSlotServiceError),
+
+    /// Internal error ([`anyhow::Error`]).
+    #[error("Internal server error")]
+    Internal(#[from] anyhow::Error),
 }
 
 /// Admin service error.
