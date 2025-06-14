@@ -15,6 +15,31 @@ pub enum AppError {
     #[error("Domain: {0}")]
     Domain(#[from] DomainError),
 }
+
+/// Admin service error.
+#[derive(Debug, thiserror::Error)]
+pub enum AdminServiceError {
+    /// Booking not found error.
+    #[error("Booking not found: {0}")]
+    BookingNotFound(domain::BookingId),
+
+    /// Room not found error.
+    #[error("Room not found: {0}")]
+    RoomNotFound(domain::RoomId),
+
+    /// Time slot not found error.
+    #[error("Time slot not found: {0}")]
+    TimeSlotNotFound(domain::TimeId),
+
+    /// Database error.
+    #[error(transparent)]
+    Database(#[from] RepositoryError),
+
+    /// Booking Domain error.
+    #[error(transparent)]
+    Domain(#[from] BookingError),
+}
+
 /// Auth service error.
 #[derive(Debug, thiserror::Error)]
 pub enum AuthServiceError {
@@ -84,6 +109,14 @@ pub enum BookingServiceError {
     Domain(#[from] BookingError),
 }
 
+/// Room service error.
+#[derive(Debug, thiserror::Error)]
+pub enum RoomServiceError {
+    /// Database error.
+    #[error(transparent)]
+    Database(#[from] RepositoryError),
+}
+
 /// Temporary lock service error.
 #[derive(Debug, thiserror::Error)]
 pub enum TemporaryLockServiceError {
@@ -107,6 +140,14 @@ pub enum TemporaryLockServiceError {
     #[error("Lock {0} not found: The lock does not exist after creation. This should not happen")]
     NotFound(domain::LockId),
 
+    /// Database error.
+    #[error(transparent)]
+    Database(#[from] RepositoryError),
+}
+
+/// Time slot service error.
+#[derive(Debug, thiserror::Error)]
+pub enum TimeSlotServiceError {
     /// Database error.
     #[error(transparent)]
     Database(#[from] RepositoryError),
