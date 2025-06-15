@@ -9,6 +9,7 @@
 ///
 /// Usage:
 /// ```
+/// # use bookr_backend::define_id_type;
 /// define_id_type!(
 ///     /// Room ID type.
 ///     RoomId, i64);
@@ -17,6 +18,7 @@
 ///     /// User ID type.
 ///     UserId, String, str);
 /// ```
+#[macro_export]
 macro_rules! define_id_type {
     // i64-backed ID
     ($(#[$meta:meta])* $name:ident, i64) => {

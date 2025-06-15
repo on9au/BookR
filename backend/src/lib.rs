@@ -28,5 +28,4 @@ pub mod error;
 pub mod infrastructure;
 pub mod init;
 pub mod presentation;
-pub mod response;
 pub mod state;

@@ -1,5 +1,21 @@
 # BookR Music Room Booking System
 
+<!--toc:start-->
+- [BookR Music Room Booking System](#bookr-music-room-booking-system)
+  - [Requirements](#requirements)
+  - [Supported Build Platforms](#supported-build-platforms)
+  - [Development Setup](#development-setup)
+  - [Running the Application](#running-the-application)
+    - [For Development](#for-development)
+    - [For Preview Build](#for-preview-build)
+    - [For Production](#for-production)
+  - [Running Migrations](#running-migrations)
+  - [License and Notice Generation](#license-and-notice-generation)
+  - [Deployment Notes](#deployment-notes)
+  - [Troubleshooting](#troubleshooting)
+  - [Developer Notes](#developer-notes)
+<!--toc:end-->
+
 Music room booking system for the school.
 
 ## Requirements
@@ -47,7 +63,9 @@ This will:
 - Start the frontend in development mode (hot reloading)
 - Run the backend in dev profile with `RUST_LOG=debug` for dev logging
 
-### For Preview Build (Release backend + Prod frontend)
+### For Preview Build
+
+(Release backend + Prod frontend)
 
 ```bash
 make preview
@@ -108,9 +126,13 @@ Note that running the application will automatically generate the `NOTICE`.
 
 ## Troubleshooting
 
-- **`make` command not found**: Ensure you have `make` installed. On Windows, use WSL.
-- **Database connection issues**: Check your database configuration in the `.env` file and ensure the database is running.
-- **Missing `jq`, `license-checker`, or `cargo-license`**: Ensure they are installed and available in your PATH. You may need to install them manually if not using `make setup`.
+- **`make` command not found**: Ensure you have `make` installed. On Windows,
+use WSL.
+- **Database connection issues**: Check your database configuration in the
+`.env` file and ensure the database is running.
+- **Missing `jq`, `license-checker`, or `cargo-license`**: Ensure they are
+installed and available in your PATH. You may need to install them manually if
+not using `make setup`.
 
 ## Developer Notes
 

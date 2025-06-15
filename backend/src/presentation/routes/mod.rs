@@ -1,0 +1,26 @@
+//! Routes for the backend application.
+//!
+//! This module defines the HTTP routes and their associated handlers.
+//!
+//! # Convention
+//!
+//! Each module should have a public function `routes` that returns a `Router` instance.
+//!
+//! ## Example
+//!
+//! ```
+//! # async fn example_handler() -> &'static str { "Hello, World!" }
+//! use axum::Router;
+//!
+//! pub async fn routes() -> Router {
+//!     Router::new()
+//!         .route("/example", axum::routing::get(example_handler))
+//! }
+//! ```
+
+// Allow warnings for missing documentation
+// Convention is followed instead.
+#![allow(missing_docs)]
+
+pub mod health;
+pub mod root;

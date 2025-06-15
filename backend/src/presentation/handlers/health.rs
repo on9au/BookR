@@ -1,0 +1,17 @@
+//! Health check handlers.
+
+use axum::Json;
+
+use crate::dto;
+
+#[utoipa::path(
+    get,
+    path = "/healthz",
+    responses(
+        (status = 200, description = "Health check response", body = dto::HealthCheckResponse)
+    ),
+    tag = "Health"
+)]
+pub async fn healthz() -> Json<dto::HealthCheckResponse> {
+    Json(dto::HealthCheckResponse { status: "ok" })
+}

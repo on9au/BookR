@@ -16,25 +16,10 @@ pub static GLOBAL_CONFIG: LazyLock<Config> = LazyLock::new(Config::from_env);
 /// Backend configuration loaded from environment variables.
 #[derive(Debug, Deserialize)]
 pub struct Config {
-    /// Host server as HTTP or HTTPS
-    pub http_option: HttpOptions,
-    /// IP address of the server
+    /// Address of the server
     ///
-    /// e.g. `127.0.0.1` or `0.0.0.0`
-    pub ip_addr: String,
-    /// Port the server will listen on
-    ///
-    /// e.g. `8080`, `443`, etc.
-    pub http_port: u16,
-
-    /// HTTPS certificate path
-    ///
-    /// e.g. `path/to/certificate.pem`
-    pub https_cert_path: String,
-    /// HTTPS key path
-    ///
-    /// e.g. `path/to/key.pem`
-    pub https_key_path: String,
+    /// e.g. `127.0.0.1:3000` or `0.0.0.0:80`
+    pub addr: String,
 
     /// Database URL/Path/Connection String
     ///
