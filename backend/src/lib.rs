@@ -27,6 +27,6 @@ pub mod dto;
 pub mod error;
 pub mod infrastructure;
 pub mod init;
-pub mod middleware;
 pub mod presentation;
+pub mod response;
 pub mod state;
