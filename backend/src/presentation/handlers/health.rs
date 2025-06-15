@@ -7,6 +7,7 @@ use crate::dto;
 #[utoipa::path(
     get,
     path = "/healthz",
+    description = "Health check endpoint",
     responses(
         (status = 200, description = "Health check response", body = dto::HealthCheckResponse)
     ),

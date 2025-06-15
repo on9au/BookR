@@ -2,8 +2,6 @@
 //!
 //! Houses database queries and interactions related to the time slots table.
 
-use std::sync::Arc;
-
 use crate::{error::RepositoryError, infrastructure::models};
 
 use super::QueryOptions;
@@ -11,9 +9,9 @@ use super::QueryOptions;
 /// Time slot repository struct.
 ///
 /// This struct is responsible for interacting with the time slots table in the database.
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct TimeSlotRepository {
-    db: Arc<sqlx::PgPool>,
+    db: sqlx::PgPool,
 }
 
 impl TimeSlotRepository {
@@ -25,7 +23,7 @@ impl TimeSlotRepository {
     /// # Returns
     /// A new instance of `TimeSlotsRepository`.
     #[must_use]
-    pub const fn new(db: Arc<sqlx::PgPool>) -> Self {
+    pub const fn new(db: sqlx::PgPool) -> Self {
         Self { db }
     }
 
@@ -54,7 +52,7 @@ impl TimeSlotRepository {
                 time_slot.end_time,
                 time_slot.student_bookable
             )
-            .fetch_one(self.db.as_ref())
+            .fetch_one(&self.db)
             .await?;
             Ok(rec.id)
         } else {
@@ -70,7 +68,7 @@ impl TimeSlotRepository {
                 time_slot.end_time,
                 time_slot.student_bookable
             )
-            .fetch_one(self.db.as_ref())
+            .fetch_one(&self.db)
             .await?;
             Ok(rec.id)
         }
@@ -94,7 +92,7 @@ impl TimeSlotRepository {
             "#,
             id
         )
-        .fetch_optional(self.db.as_ref())
+        .fetch_optional(&self.db)
         .await?;
 
         Ok(time_slot)
@@ -118,7 +116,7 @@ impl TimeSlotRepository {
             options.limit,
             options.offset.unwrap_or(0),
         )
-        .fetch_all(self.db.as_ref())
+        .fetch_all(&self.db)
         .await?;
 
         Ok(time_slots)
@@ -148,7 +146,7 @@ impl TimeSlotRepository {
             time_slot.student_bookable,
             time_slot.id
         )
-        .fetch_optional(self.db.as_ref())
+        .fetch_optional(&self.db)
         .await?;
 
         query.map_or_else(|| Err(RepositoryError::NotFound), |rec| Ok(rec.id))
@@ -168,7 +166,7 @@ impl TimeSlotRepository {
             "#,
             id
         )
-        .execute(self.db.as_ref())
+        .execute(&self.db)
         .await?;
 
         if query.rows_affected() == 0 {

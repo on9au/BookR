@@ -3,7 +3,7 @@
 use axum::Router;
 use utoipa::OpenApi;
 
-use crate::{dto, presentation::handlers::health};
+use crate::{dto, presentation::handlers::health, state::AppState};
 
 #[derive(Debug, OpenApi)]
 #[openapi(
@@ -17,6 +17,6 @@ use crate::{dto, presentation::handlers::health};
 )]
 pub struct HealthApiDoc;
 
-pub fn routes() -> Router {
+pub fn routes() -> Router<AppState> {
     Router::new().route("/", axum::routing::get(health::healthz))
 }

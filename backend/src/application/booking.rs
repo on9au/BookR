@@ -9,7 +9,7 @@ use crate::{
 };
 
 /// Booking service struct.
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct BookingService {
     booking_repo: Arc<BookingRepository>,
     temporary_lock_repo: Arc<TemporaryLockRepository>,

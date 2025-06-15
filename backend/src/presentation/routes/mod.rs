@@ -7,7 +7,7 @@
 //!
 //! ## Example
 //! ```
-//! # async fn example_handler() -> &'static str { "Hello, World!" }
+//! # async fn example_handler() -> &'static str { "Hello, World!" } // in a handler module.
 //! use axum::Router;
 //!
 //! pub fn routes() -> Router {
@@ -25,6 +25,7 @@
 // Convention is followed instead.
 #![allow(missing_docs)]
 
+pub mod auth;
 pub mod docs;
 pub mod health;
 pub mod root;

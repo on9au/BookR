@@ -2,8 +2,6 @@
 //!
 //! Houses database queries and interactions related to the users table.
 
-use std::sync::Arc;
-
 use crate::{error::RepositoryError, infrastructure::models};
 
 use super::QueryOptions;
@@ -11,9 +9,9 @@ use super::QueryOptions;
 /// Users repository struct.
 ///
 /// This struct is responsible for interacting with the users table in the database.
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct UserRepository {
-    db: Arc<sqlx::PgPool>,
+    db: sqlx::PgPool,
 }
 
 impl UserRepository {
@@ -25,7 +23,7 @@ impl UserRepository {
     /// # Returns
     /// A new instance of `UsersRepository`.
     #[must_use]
-    pub fn new(db: impl Into<Arc<sqlx::PgPool>>) -> Self {
+    pub fn new(db: impl Into<sqlx::PgPool>) -> Self {
         Self { db: db.into() }
     }
 
@@ -51,7 +49,7 @@ impl UserRepository {
             user.password_hash,
             user.role as _,
         )
-        .fetch_one(self.db.as_ref())
+        .fetch_one(&self.db)
         .await?;
 
         Ok(user.id)
@@ -76,7 +74,7 @@ impl UserRepository {
             "#,
             id.as_ref()
         )
-        .fetch_optional(self.db.as_ref())
+        .fetch_optional(&self.db)
         .await?;
 
         Ok(user)
@@ -100,7 +98,7 @@ impl UserRepository {
             options.limit,
             options.offset.unwrap_or(0),
         )
-        .fetch_all(self.db.as_ref())
+        .fetch_all(&self.db)
         .await?;
 
         Ok(users)
@@ -129,7 +127,7 @@ impl UserRepository {
             user.role as _,
             user.id
         )
-        .fetch_optional(self.db.as_ref())
+        .fetch_optional(&self.db)
         .await?;
 
         query.map_or_else(|| Err(RepositoryError::NotFound), |rec| Ok(rec.id))
@@ -150,7 +148,7 @@ impl UserRepository {
             "#,
             id.as_ref()
         )
-        .execute(self.db.as_ref())
+        .execute(&self.db)
         .await?;
 
         if query.rows_affected() == 0 {

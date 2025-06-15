@@ -2,16 +2,14 @@
 //!
 //! Houses database queries and interactions related to booking availabilities.
 
-use std::sync::Arc;
-
 use crate::infrastructure::models;
 
 /// Availability Query Service struct.
 ///
 /// Read-only DB service for querying available time slots and rooms.
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct AvailabilityQueryService {
-    db: Arc<sqlx::PgPool>,
+    db: sqlx::PgPool,
 }
 
 impl AvailabilityQueryService {
@@ -23,7 +21,7 @@ impl AvailabilityQueryService {
     /// # Returns
     /// A new instance of `AvailabilityQueryService`.
     #[must_use]
-    pub fn new(db: impl Into<Arc<sqlx::PgPool>>) -> Self {
+    pub fn new(db: impl Into<sqlx::PgPool>) -> Self {
         Self { db: db.into() }
     }
 
@@ -69,7 +67,7 @@ impl AvailabilityQueryService {
             "#,
             date
         )
-        .fetch_all(self.db.as_ref())
+        .fetch_all(&self.db)
         .await?;
 
         Ok(times)
@@ -116,7 +114,7 @@ impl AvailabilityQueryService {
             date,
             time_id
         )
-        .fetch_all(self.db.as_ref())
+        .fetch_all(&self.db)
         .await?;
         Ok(rooms)
     }

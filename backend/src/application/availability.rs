@@ -12,7 +12,7 @@ use crate::{
 };
 
 /// Availability service struct.
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct AvailabilityService {
     availability_query_service: Arc<AvailabilityQueryService>,
     time_slot_repository: Arc<TimeSlotRepository>,

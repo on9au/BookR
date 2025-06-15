@@ -2,8 +2,6 @@
 //!
 //! Houses database queries and interactions related to the bookings table.
 
-use std::sync::Arc;
-
 use crate::{error::RepositoryError, infrastructure::models};
 
 use super::QueryOptions;
@@ -11,9 +9,9 @@ use super::QueryOptions;
 /// Booking repository struct.
 ///
 /// This struct is responsible for interacting with the bookings table in the database.
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct BookingRepository {
-    db: Arc<sqlx::PgPool>,
+    db: sqlx::PgPool,
 }
 
 impl BookingRepository {
@@ -25,7 +23,7 @@ impl BookingRepository {
     /// # Returns
     /// A new instance of `BookingsRepository`.
     #[must_use]
-    pub fn new(db: impl Into<Arc<sqlx::PgPool>>) -> Self {
+    pub fn new(db: impl Into<sqlx::PgPool>) -> Self {
         Self { db: db.into() }
     }
 
@@ -56,7 +54,7 @@ impl BookingRepository {
                 booking.status as _,
                 booking.details as _,
             )
-            .fetch_one(self.db.as_ref())
+            .fetch_one(&self.db)
             .await?;
 
             Ok(rec.id)
@@ -75,7 +73,7 @@ impl BookingRepository {
                 booking.status as _,
                 booking.details as _,
             )
-            .fetch_one(self.db.as_ref())
+            .fetch_one(&self.db)
             .await?;
 
             Ok(rec.id)
@@ -111,7 +109,7 @@ impl BookingRepository {
             "#,
             id
         )
-        .fetch_optional(self.db.as_ref())
+        .fetch_optional(&self.db)
         .await?;
 
         Ok(booking)
@@ -144,7 +142,7 @@ impl BookingRepository {
             options.limit,
             options.offset,
         )
-        .fetch_all(self.db.as_ref())
+        .fetch_all(&self.db)
         .await?;
 
         Ok(bookings)
@@ -182,7 +180,7 @@ impl BookingRepository {
             "#,
             user_id.as_ref()
         )
-        .fetch_all(self.db.as_ref())
+        .fetch_all(&self.db)
         .await?;
 
         Ok(bookings)
@@ -220,7 +218,7 @@ impl BookingRepository {
             "#,
             date
         )
-        .fetch_all(self.db.as_ref())
+        .fetch_all(&self.db)
         .await?;
         Ok(bookings)
     }
@@ -260,7 +258,7 @@ impl BookingRepository {
             date,
             time_id
         )
-        .fetch_all(self.db.as_ref())
+        .fetch_all(&self.db)
         .await?;
         Ok(bookings)
     }
@@ -303,7 +301,7 @@ impl BookingRepository {
             time_id,
             room_id
         )
-        .fetch_all(self.db.as_ref())
+        .fetch_all(&self.db)
         .await?;
         Ok(bookings)
     }
@@ -340,7 +338,7 @@ impl BookingRepository {
             booking.details as _,
             booking.id,
         )
-        .fetch_optional(self.db.as_ref())
+        .fetch_optional(&self.db)
         .await?;
 
         query.map_or_else(|| Err(RepositoryError::NotFound), |rec| Ok(rec.id))
@@ -361,7 +359,7 @@ impl BookingRepository {
             "#,
             id
         )
-        .execute(self.db.as_ref())
+        .execute(&self.db)
         .await?;
 
         if query.rows_affected() == 0 {

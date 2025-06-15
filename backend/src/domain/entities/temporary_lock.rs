@@ -1,6 +1,6 @@
 //! Temporary lock entity definition.
 
-use chrono::{DateTime, NaiveDate, Utc};
+use chrono::{DateTime, Utc};
 
 use crate::domain::{self, BookingDate, ExpiresAt, LockId, RoomId, TimeId, UserId};
 

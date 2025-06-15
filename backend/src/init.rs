@@ -5,9 +5,9 @@
 use std::net::SocketAddr;
 
 use anyhow::Context;
-use tracing::{debug, info};
+use tracing::info;
 
-use crate::{config::GLOBAL_CONFIG, presentation::routes};
+use crate::{config::GLOBAL_CONFIG, presentation::routes, state::AppState};
 
 /// Initializes the backend and starts the server.
 ///
@@ -16,11 +16,13 @@ use crate::{config::GLOBAL_CONFIG, presentation::routes};
 /// - Any of the initialization steps fail.
 /// - The Axum server fails to start, or returns an error during runtime.
 pub async fn init() -> anyhow::Result<()> {
-    let _db_pool = init_db().await?;
+    // Initialize the DB
+    let db_pool = init_db().await?;
+
+    // Initialize the application state
+    let app_state = AppState::new(db_pool);
 
     // Start the server
-    debug!("We are listening on HTTP only");
-
     let addr = GLOBAL_CONFIG
         .addr
         .parse::<SocketAddr>()
@@ -31,7 +33,7 @@ pub async fn init() -> anyhow::Result<()> {
     info!("listening on http://{}", addr);
 
     // Begin the server.
-    axum::serve(listener, routes::root::routes()).await?;
+    axum::serve(listener, routes::root::routes(app_state)).await?;
 
     Ok(())
 }

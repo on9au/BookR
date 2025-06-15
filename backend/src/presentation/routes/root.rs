@@ -2,19 +2,28 @@
 
 use axum::Router;
 
-use tracing::warn;
+use crate::state::AppState;
 
-use crate::config::GLOBAL_CONFIG;
+use super::{auth, docs::create_swagger_ui, health};
 
-use super::{docs::create_swagger_ui, health};
+pub fn routes(app_state: AppState) -> Router {
+    // Public routes
+    let public_routes = Router::new()
+        .nest("/auth", auth::routes())
+        .nest("/healthz", health::routes());
 
-pub fn routes() -> Router {
-    let router = axum::Router::new().nest("/healthz", health::routes());
+    // Admin routes
+    // TODO: Implement admin routes
+    let admin_routes = Router::new();
 
-    if GLOBAL_CONFIG.swagger_ui_docs {
-        warn!("Swagger UI is enabled. This should not be used in production!");
-        router.merge(create_swagger_ui())
-    } else {
-        router
-    }
+    // User and Admin routes
+    // TODO: Implement user and admin routes
+    let user_admin_routes = Router::new();
+
+    Router::new()
+        .merge(public_routes)
+        .merge(admin_routes)
+        .merge(user_admin_routes)
+        .merge(create_swagger_ui())
+        .with_state(app_state)
 }

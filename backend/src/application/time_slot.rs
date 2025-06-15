@@ -9,7 +9,7 @@ use crate::{
 };
 
 /// Time slot service struct.
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct TimeSlotService {
     time_slot_repository: Arc<TimeSlotRepository>,
 }

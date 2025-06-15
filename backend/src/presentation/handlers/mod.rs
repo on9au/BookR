@@ -8,4 +8,5 @@
 // Handlers will use `utoipa` for OpenAPI generation
 #![allow(missing_docs)]
 
+pub mod auth;
 pub mod health;

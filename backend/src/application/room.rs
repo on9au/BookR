@@ -9,7 +9,7 @@ use crate::{
 };
 
 /// Room service struct.
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct RoomService {
     room_repository: Arc<RoomRepository>,
 }

@@ -2,8 +2,6 @@
 //!
 //! Houses database queries and interactions related to the rooms table.
 
-use std::sync::Arc;
-
 use crate::infrastructure::models;
 
 use super::QueryOptions;
@@ -11,9 +9,9 @@ use super::QueryOptions;
 /// Room repository struct.
 ///
 /// This struct is responsible for interacting with the rooms table in the database.
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct RoomRepository {
-    db: Arc<sqlx::PgPool>,
+    db: sqlx::PgPool,
 }
 
 impl RoomRepository {
@@ -25,7 +23,7 @@ impl RoomRepository {
     /// # Returns
     /// A new instance of `RoomsRepository`.
     #[must_use]
-    pub const fn new(db: Arc<sqlx::PgPool>) -> Self {
+    pub const fn new(db: sqlx::PgPool) -> Self {
         Self { db }
     }
 
@@ -51,7 +49,7 @@ impl RoomRepository {
                 id,
                 room.name,
             )
-            .fetch_one(self.db.as_ref())
+            .fetch_one(&self.db)
             .await?;
             Ok(rec.id)
         } else {
@@ -64,7 +62,7 @@ impl RoomRepository {
             "#,
                 room.name,
             )
-            .fetch_one(self.db.as_ref())
+            .fetch_one(&self.db)
             .await?;
             Ok(rec.id)
         }
@@ -90,7 +88,7 @@ impl RoomRepository {
             "#,
             id,
         )
-        .fetch_optional(self.db.as_ref())
+        .fetch_optional(&self.db)
         .await?;
 
         Ok(room)
@@ -114,7 +112,7 @@ impl RoomRepository {
             options.limit,
             options.offset.unwrap_or(0),
         )
-        .fetch_all(self.db.as_ref())
+        .fetch_all(&self.db)
         .await?;
 
         Ok(rooms)
@@ -141,7 +139,7 @@ impl RoomRepository {
             room.name,
             room.id,
         )
-        .fetch_optional(self.db.as_ref())
+        .fetch_optional(&self.db)
         .await?;
 
         query.map_or_else(|| Err(super::RepositoryError::NotFound), |rec| Ok(rec.id))
@@ -162,7 +160,7 @@ impl RoomRepository {
             "#,
             id,
         )
-        .execute(self.db.as_ref())
+        .execute(&self.db)
         .await?;
 
         if query.rows_affected() == 0 {

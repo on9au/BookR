@@ -11,7 +11,7 @@ use crate::{
 };
 
 /// Temporary lock serice struct.
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct TemporaryLockService {
     temporary_lock_repo: Arc<TemporaryLockRepository>,
     booking_repo: Arc<BookingRepository>,

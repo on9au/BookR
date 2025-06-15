@@ -1,3 +1,88 @@
 //! Global shared state for the application.
 //!
 //! Contains the application state that is shared across all requests.
+
+use crate::{
+    application::{
+        AdminService, AuthService, AvailabilityService, BookingService, RoomService,
+        TemporaryLockService, TimeSlotService,
+    },
+    infrastructure::{
+        query_service::availability::AvailabilityQueryService,
+        repository::{
+            BookingRepository, ConditionRepository, RoomRepository, TemporaryLockRepository,
+            TimeSlotRepository, UserRepository,
+        },
+    },
+};
+
+/// Struct that holds the application-wide state.
+/// Passed to handlers via Axum's `Extension`.
+#[derive(Debug, Clone)]
+pub struct AppState {
+    /// Admin service
+    pub admin_service: AdminService,
+    /// Authentication service
+    pub auth_service: AuthService,
+    /// Availability service
+    pub availability_service: AvailabilityService,
+    /// Booking service
+    pub booking_service: BookingService,
+    /// Room service
+    pub room_service: RoomService,
+    /// Temporary Lock service
+    pub temporary_lock_service: TemporaryLockService,
+    /// Time Slot service
+    pub time_slot_service: TimeSlotService,
+}
+
+impl AppState {
+    /// Create a new instance of `AppState`.
+    ///
+    /// # Arguments
+    /// - `db` - Database connection pool.
+    ///
+    /// # Returns
+    /// An instance of `AppState` with all services initialized.
+    pub fn new(db: impl Into<sqlx::PgPool>) -> Self {
+        let db: sqlx::PgPool = db.into();
+
+        // Initialize all the repositories
+        let availability_query_service = AvailabilityQueryService::new(db.clone());
+        let booking_repo = BookingRepository::new(db.clone());
+        let condition_repo = ConditionRepository::new(db.clone());
+        let room_repo = RoomRepository::new(db.clone());
+        let temporary_lock_repo = TemporaryLockRepository::new(db.clone());
+        let time_slot_repo = TimeSlotRepository::new(db.clone());
+        let user_repo = UserRepository::new(db);
+
+        // Initialize all the services
+        let admin_service = AdminService::new(
+            booking_repo.clone(),
+            room_repo.clone(),
+            time_slot_repo.clone(),
+            condition_repo,
+        );
+        let auth_service = AuthService::new(user_repo);
+        let availability_service = AvailabilityService::new(
+            availability_query_service,
+            time_slot_repo.clone(),
+            room_repo.clone(),
+        );
+        let booking_service =
+            BookingService::new(booking_repo.clone(), temporary_lock_repo.clone());
+        let room_service = RoomService::new(room_repo);
+        let temporary_lock_service = TemporaryLockService::new(temporary_lock_repo, booking_repo);
+        let time_slot_service = TimeSlotService::new(time_slot_repo);
+
+        Self {
+            admin_service,
+            auth_service,
+            availability_service,
+            booking_service,
+            room_service,
+            temporary_lock_service,
+            time_slot_service,
+        }
+    }
+}

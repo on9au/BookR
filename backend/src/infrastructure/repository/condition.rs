@@ -2,8 +2,6 @@
 //!
 //! Houses database queries and interactions related to the conditions table.
 
-use std::sync::Arc;
-
 use crate::infrastructure::models;
 
 use super::QueryOptions;
@@ -11,9 +9,9 @@ use super::QueryOptions;
 /// Condition repository struct.
 ///
 /// This struct is responsible for interacting with the conditions table in the database.
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct ConditionRepository {
-    db: Arc<sqlx::PgPool>,
+    db: sqlx::PgPool,
 }
 
 impl ConditionRepository {
@@ -25,7 +23,7 @@ impl ConditionRepository {
     /// # Returns
     /// A new instance of `ConditionsRepository`.
     #[must_use]
-    pub const fn new(db: Arc<sqlx::PgPool>) -> Self {
+    pub const fn new(db: sqlx::PgPool) -> Self {
         Self { db }
     }
 
@@ -51,7 +49,7 @@ impl ConditionRepository {
                 id,
                 condition.description,
             )
-            .fetch_one(self.db.as_ref())
+            .fetch_one(&self.db)
             .await?;
             Ok(rec.id)
         } else {
@@ -64,7 +62,7 @@ impl ConditionRepository {
             "#,
                 condition.description,
             )
-            .fetch_one(self.db.as_ref())
+            .fetch_one(&self.db)
             .await?;
             Ok(rec.id)
         }
@@ -90,7 +88,7 @@ impl ConditionRepository {
             "#,
             id,
         )
-        .fetch_optional(self.db.as_ref())
+        .fetch_optional(&self.db)
         .await?;
 
         Ok(condition)
@@ -114,7 +112,7 @@ impl ConditionRepository {
             options.limit,
             options.offset.unwrap_or(0),
         )
-        .fetch_all(self.db.as_ref())
+        .fetch_all(&self.db)
         .await?;
 
         Ok(conditions)
@@ -141,7 +139,7 @@ impl ConditionRepository {
             condition.description,
             condition.id,
         )
-        .fetch_optional(self.db.as_ref())
+        .fetch_optional(&self.db)
         .await?;
 
         query.map_or_else(|| Err(super::RepositoryError::NotFound), |rec| Ok(rec.id))
@@ -162,7 +160,7 @@ impl ConditionRepository {
             "#,
             id,
         )
-        .execute(self.db.as_ref())
+        .execute(&self.db)
         .await?;
 
         if query.rows_affected() == 0 {

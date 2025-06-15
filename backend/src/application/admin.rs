@@ -11,7 +11,7 @@ use crate::{
 };
 
 /// Admin service struct.
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 #[allow(clippy::struct_field_names)]
 pub struct AdminService {
     booking_repo: Arc<BookingRepository>,
