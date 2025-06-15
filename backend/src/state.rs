@@ -2,6 +2,8 @@
 //!
 //! Contains the application state that is shared across all requests.
 
+use std::{ops::Deref, sync::Arc};
+
 use crate::{
     application::{
         AdminService, AuthService, AvailabilityService, BookingService, RoomService,
@@ -18,8 +20,41 @@ use crate::{
 
 /// Struct that holds the application-wide state.
 /// Passed to handlers via Axum's `Extension`.
+///
+/// This struct is a wrapper around `Arc<AppContext>` to allow for shared ownership.
+///
+/// ## Note:
+/// You do not need to wrap this in an `Arc` yourself.
 #[derive(Debug, Clone)]
-pub struct AppState {
+pub struct AppState(Arc<AppContext>);
+
+impl AppState {
+    /// Create a new instance of `AppState`.
+    ///
+    /// # Arguments
+    /// - `db` - Database connection pool. This can be any type that can be converted into a `sqlx::PgPool`.
+    ///
+    /// # Returns
+    /// An instance of `AppState` containing the provided context.
+    pub fn new(db: impl Into<sqlx::PgPool>) -> Self {
+        Self(Arc::new(AppContext::new(db)))
+    }
+}
+
+impl Deref for AppState {
+    type Target = AppContext;
+    /// Dereference to get the inner `AppContext`.
+    ///
+    /// This allows you to access the application state directly.
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
+}
+
+/// Inner struct which actually holds the application state.
+/// This is wrapped in an `Arc` by [`AppState`] to prevent cloning the entire state.
+#[derive(Debug)]
+pub struct AppContext {
     /// Admin service
     pub admin_service: AdminService,
     /// Authentication service
@@ -36,14 +71,14 @@ pub struct AppState {
     pub time_slot_service: TimeSlotService,
 }
 
-impl AppState {
-    /// Create a new instance of `AppState`.
+impl AppContext {
+    /// Create a new instance of `AppContext`.
     ///
     /// # Arguments
     /// - `db` - Database connection pool.
     ///
     /// # Returns
-    /// An instance of `AppState` with all services initialized.
+    /// An instance of `AppContext` with all services initialized.
     pub fn new(db: impl Into<sqlx::PgPool>) -> Self {
         let db: sqlx::PgPool = db.into();
 
