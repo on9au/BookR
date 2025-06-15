@@ -12,7 +12,7 @@
 //! # async fn example_handler() -> &'static str { "Hello, World!" }
 //! use axum::Router;
 //!
-//! pub async fn routes() -> Router {
+//! pub fn routes() -> Router {
 //!     Router::new()
 //!         .route("/example", axum::routing::get(example_handler))
 //! }
@@ -22,5 +22,6 @@
 // Convention is followed instead.
 #![allow(missing_docs)]
 
+pub mod docs;
 pub mod health;
 pub mod root;
