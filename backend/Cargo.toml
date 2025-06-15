@@ -52,7 +52,7 @@ thiserror = "2.0.12"
 
 # Utoipa (for API documentation)
 utoipa = { version = "5", features = ["axum_extras", "chrono", "uuid"] }
-utoipa-swagger-ui = "9"
+utoipa-swagger-ui = { version = "9", features = ["axum"] }
 
 # Argon2 (for password hashing)
 argon2 = { version = "0.5", features = ["default", "password-hash", "simple"] }

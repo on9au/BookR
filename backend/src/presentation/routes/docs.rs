@@ -1,9 +1,12 @@
 //! API Docs routes.
 
-use axum::{Router, routing::get};
+use utoipa::OpenApi;
+use utoipa_swagger_ui::SwaggerUi;
 
-use crate::presentation::handlers::docs;
+use super::health::HealthApiDoc;
 
-pub fn routes() -> Router {
-    axum::Router::new().route("/openapi.json", get(docs::openapi_json))
+/// Create the Swagger UI for the API documentation.
+#[must_use]
+pub fn create_swagger_ui() -> SwaggerUi {
+    SwaggerUi::new("/docs").url("/api-docs/health/openapi.json", HealthApiDoc::openapi())
 }

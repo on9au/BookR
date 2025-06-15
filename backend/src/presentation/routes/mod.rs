@@ -3,11 +3,9 @@
 //! This module defines the HTTP routes and their associated handlers.
 //!
 //! # Convention
-//!
 //! Each module should have a public function `routes` that returns a `Router` instance.
 //!
 //! ## Example
-//!
 //! ```
 //! # async fn example_handler() -> &'static str { "Hello, World!" }
 //! use axum::Router;
@@ -17,6 +15,11 @@
 //!         .route("/example", axum::routing::get(example_handler))
 //! }
 //! ```
+//!
+//! # Registration
+//! New routes should be registered in [`docs::create_swagger_ui`] for API documentation.
+//! Handlers should be documented using [`utoipa`] for `OpenAPI` generation.
+//! Please take a look at other modules for examples.
 
 // Allow warnings for missing documentation
 // Convention is followed instead.

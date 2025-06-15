@@ -26,25 +26,11 @@ pub struct Config {
     /// e.g. `sqlite://path/to/database.db`
     /// or `postgres://user:password@localhost:5432/database`
     pub database_url: String,
-}
 
-/// Defines the HTTP mode for the server (http, https, etc.).
-///
-/// Note: Use lowercase values in the `.env` file. Example:
-/// ```env
-/// HTTP_OPTION=http
-/// ```
-#[derive(Debug, Deserialize)]
-#[serde(rename_all = "lowercase")]
-pub enum HttpOptions {
-    /// Host the server using only HTTP.
-    Http,
-    /// Host the server using only HTTPS.
-    Https,
-    /// Host the server using both HTTP and HTTPS.
-    HttpAndHttps,
-    /// Host the server using only HTTPS, redirecting HTTP to HTTPS.
-    HttpsRedirect,
+    /// Swagger UI enabled?
+    ///
+    /// Should be disabled in production. Will warn if enabled in release mode.
+    pub swagger_ui_docs: bool,
 }
 
 impl Config {
