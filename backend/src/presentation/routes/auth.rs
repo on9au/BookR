@@ -3,7 +3,10 @@
 use axum::{Router, routing::post};
 use utoipa::OpenApi;
 
-use crate::{dto, presentation::handlers::auth, state::AppState};
+use crate::{
+    presentation::{dto, handlers::auth},
+    state::AppState,
+};
 
 #[derive(Debug, OpenApi)]
 #[openapi(
@@ -12,7 +15,7 @@ use crate::{dto, presentation::handlers::auth, state::AppState};
     ),
     components(
         schemas(
-            dto::AuthLoginCredentials,
+            dto::AuthCredentials,
         )
     ),
     tags(

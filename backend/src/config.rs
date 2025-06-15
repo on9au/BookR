@@ -26,11 +26,6 @@ pub struct Config {
     /// e.g. `sqlite://path/to/database.db`
     /// or `postgres://user:password@localhost:5432/database`
     pub database_url: String,
-
-    /// Swagger UI enabled?
-    ///
-    /// Should be disabled in production. Will warn if enabled in release mode.
-    pub swagger_ui_docs: bool,
 }
 
 impl Config {

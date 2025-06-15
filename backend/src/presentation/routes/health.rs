@@ -3,7 +3,10 @@
 use axum::Router;
 use utoipa::OpenApi;
 
-use crate::{dto, presentation::handlers::health, state::AppState};
+use crate::{
+    presentation::{dto, handlers::health},
+    state::AppState,
+};
 
 #[derive(Debug, OpenApi)]
 #[openapi(

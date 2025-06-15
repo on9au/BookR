@@ -1,8 +1,10 @@
 //! Service level errors.
 
+use axum::{Json, body::Body, http::StatusCode, response::IntoResponse};
+
 use crate::domain;
 
-use super::{BookingError, PasswordHashError, RepositoryError};
+use super::{ApiError, BookingError, PasswordHashError, RepositoryError};
 
 /// Application error. Top level error type for the service and presentation layers.
 #[derive(Debug, thiserror::Error)]
@@ -40,6 +42,34 @@ pub enum AppError {
     Internal(#[from] anyhow::Error),
 }
 
+/// Error response for the API.
+///
+/// This is returned when an error occurs in the application.
+#[derive(Debug, serde::Serialize, utoipa::ToSchema)]
+pub struct ErrorResponse {
+    error: String,
+}
+
+impl IntoResponse for AppError {
+    fn into_response(self) -> axum::http::Response<Body> {
+        let (status, message) = match &self {
+            Self::Auth(err) => (err.status_code(), err.to_string()),
+            Self::Booking(err) => (err.status_code(), err.to_string()),
+            Self::Admin(err) => (err.status_code(), err.to_string()),
+            Self::Availability(err) => (err.status_code(), err.to_string()),
+            Self::Room(err) => (err.status_code(), err.to_string()),
+            Self::Lock(err) => (err.status_code(), err.to_string()),
+            Self::TimeSlot(err) => (err.status_code(), err.to_string()),
+            Self::Internal(_) => (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "Internal server error".into(),
+            ),
+        };
+
+        (status, Json(ErrorResponse { error: message })).into_response()
+    }
+}
+
 /// Admin service error.
 #[derive(Debug, thiserror::Error)]
 pub enum AdminServiceError {
@@ -64,6 +94,18 @@ pub enum AdminServiceError {
     Domain(#[from] BookingError),
 }
 
+impl ApiError for AdminServiceError {
+    fn status_code(&self) -> StatusCode {
+        match self {
+            Self::RoomNotFound(_) | Self::BookingNotFound(_) | Self::TimeSlotNotFound(_) => {
+                StatusCode::NOT_FOUND
+            }
+            Self::Database(e) => e.status_code(),
+            Self::Domain(e) => e.status_code(),
+        }
+    }
+}
+
 /// Auth service error.
 #[derive(Debug, thiserror::Error)]
 pub enum AuthServiceError {
@@ -84,6 +126,17 @@ pub enum AuthServiceError {
     UserNotFound(domain::UserId),
 }
 
+impl ApiError for AuthServiceError {
+    fn status_code(&self) -> StatusCode {
+        match self {
+            Self::InvalidCredentials => StatusCode::UNAUTHORIZED,
+            Self::Database(e) => e.status_code(),
+            Self::PasswordHashing(e) => e.status_code(),
+            Self::UserNotFound(_) => StatusCode::NOT_FOUND,
+        }
+    }
+}
+
 /// Availability service error.
 #[derive(Debug, thiserror::Error)]
 pub enum AvailabilityServiceError {
@@ -102,6 +155,17 @@ pub enum AvailabilityServiceError {
     /// Database error.
     #[error(transparent)]
     Database(#[from] RepositoryError),
+}
+
+impl ApiError for AvailabilityServiceError {
+    fn status_code(&self) -> StatusCode {
+        match self {
+            Self::RoomNotFound(_) | Self::DateNotFound(_) | Self::TimeSlotNotFound(_) => {
+                StatusCode::NOT_FOUND
+            }
+            Self::Database(e) => e.status_code(),
+        }
+    }
 }
 
 /// Booking service error.
@@ -133,12 +197,32 @@ pub enum BookingServiceError {
     Domain(#[from] BookingError),
 }
 
+impl ApiError for BookingServiceError {
+    fn status_code(&self) -> StatusCode {
+        match self {
+            Self::BookingNotFound(_) | Self::TemporaryLockNotFound(_) => StatusCode::NOT_FOUND,
+            Self::TemporaryLockExpired(_) => StatusCode::GONE,
+            Self::Unauthorized(_, _) => StatusCode::FORBIDDEN,
+            Self::Database(e) => e.status_code(),
+            Self::Domain(e) => e.status_code(),
+        }
+    }
+}
+
 /// Room service error.
 #[derive(Debug, thiserror::Error)]
 pub enum RoomServiceError {
     /// Database error.
     #[error(transparent)]
     Database(#[from] RepositoryError),
+}
+
+impl ApiError for RoomServiceError {
+    fn status_code(&self) -> StatusCode {
+        match self {
+            Self::Database(e) => e.status_code(),
+        }
+    }
 }
 
 /// Temporary lock service error.
@@ -169,10 +253,31 @@ pub enum TemporaryLockServiceError {
     Database(#[from] RepositoryError),
 }
 
+impl ApiError for TemporaryLockServiceError {
+    fn status_code(&self) -> StatusCode {
+        match self {
+            Self::TemporaryLockNotFound(_) | Self::TimeSlotNotFound(_) | Self::RoomNotFound(_) => {
+                StatusCode::NOT_FOUND
+            }
+            Self::Conflict => StatusCode::CONFLICT,
+            Self::NotFound(_) => StatusCode::NOT_FOUND,
+            Self::Database(e) => e.status_code(),
+        }
+    }
+}
+
 /// Time slot service error.
 #[derive(Debug, thiserror::Error)]
 pub enum TimeSlotServiceError {
     /// Database error.
     #[error(transparent)]
     Database(#[from] RepositoryError),
+}
+
+impl ApiError for TimeSlotServiceError {
+    fn status_code(&self) -> StatusCode {
+        match self {
+            Self::Database(e) => e.status_code(),
+        }
+    }
 }

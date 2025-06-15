@@ -5,9 +5,15 @@
 use std::net::SocketAddr;
 
 use anyhow::Context;
+use axum_login::{
+    AuthManagerLayer, AuthManagerLayerBuilder,
+    tower_sessions::{Expiry, MemoryStore, SessionManagerLayer},
+};
 use tracing::info;
 
-use crate::{config::GLOBAL_CONFIG, presentation::routes, state::AppState};
+use crate::{
+    application::AuthService, config::GLOBAL_CONFIG, presentation::routes, state::AppState,
+};
 
 /// Initializes the backend and starts the server.
 ///
@@ -17,10 +23,13 @@ use crate::{config::GLOBAL_CONFIG, presentation::routes, state::AppState};
 /// - The Axum server fails to start, or returns an error during runtime.
 pub async fn init() -> anyhow::Result<()> {
     // Initialize the DB
-    let db_pool = init_db().await?;
+    let db_pool = init_db().await.context("Failed to setup DB")?;
 
     // Initialize the application state
     let app_state = AppState::new(db_pool);
+
+    // Create the authentication service (managed via `axum-login`)
+    let auth_layer = setup_auth_layer(&app_state);
 
     // Start the server
     let addr = GLOBAL_CONFIG
@@ -33,7 +42,7 @@ pub async fn init() -> anyhow::Result<()> {
     info!("listening on http://{}", addr);
 
     // Begin the server.
-    axum::serve(listener, routes::root::routes(app_state)).await?;
+    axum::serve(listener, routes::root::routes(auth_layer, app_state)).await?;
 
     Ok(())
 }
@@ -55,4 +64,26 @@ async fn init_db() -> anyhow::Result<sqlx::PgPool> {
         .context("Failed to connect to database.")?;
 
     Ok(pool)
+}
+
+/// Sets up the authentication layer using `axum-login` and a session store.
+///
+/// # Arguments
+/// - `app_state`: A reference to the application state containing the authentication service.
+///
+/// # Returns
+/// An `AuthManagerLayer` instance configured with the provided database pool and session store.
+fn setup_auth_layer(app_state: &AppState) -> AuthManagerLayer<AuthService, MemoryStore> {
+    let session_store = MemoryStore::default();
+    let session_layer = SessionManagerLayer::new(session_store)
+        .with_http_only(true)
+        .with_expiry(Expiry::OnInactivity(
+            axum_login::tower_sessions::cookie::time::Duration::days(7),
+        ));
+
+    let auth_service = app_state.auth_service.clone();
+    let auth_layer: AuthManagerLayer<AuthService, MemoryStore> =
+        AuthManagerLayerBuilder::new(auth_service, session_layer).build();
+
+    auth_layer
 }

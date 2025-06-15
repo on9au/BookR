@@ -2,7 +2,7 @@
 
 /// Credentials which a user provides for login.
 #[derive(Debug, serde::Deserialize, utoipa::ToSchema)]
-pub struct AuthLoginCredentials {
+pub struct AuthCredentials {
     /// Username for login.
     pub username: String,
     /// Password for login.

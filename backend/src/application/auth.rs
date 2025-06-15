@@ -6,6 +6,9 @@ use axum_login::{AuthnBackend, AuthzBackend};
 
 use crate::{domain, error::AuthServiceError, infrastructure::repository::UserRepository};
 
+/// Type alias for the authentication session. For convenience.
+pub type AuthSession = axum_login::AuthSession<AuthService>;
+
 /// Auth service struct.
 #[derive(Debug, Clone)]
 pub struct AuthService {

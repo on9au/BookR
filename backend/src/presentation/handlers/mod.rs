@@ -7,6 +7,7 @@
 // Disable warnings for missing documentation
 // Handlers will use `utoipa` for OpenAPI generation
 #![allow(missing_docs)]
+#![allow(clippy::missing_errors_doc)]
 
 pub mod auth;
 pub mod health;
