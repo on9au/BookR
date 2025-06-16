@@ -252,6 +252,17 @@ pub struct AuthCredentials {
     pub password: String,
 }
 
+/// Auth Register type.
+#[derive(Debug, Clone)]
+pub struct AuthRegister {
+    /// Username for registration.
+    pub username: String,
+    /// Name for registration.
+    pub name: String,
+    /// Password for registration.
+    pub password: String,
+}
+
 /// Availability status for a time slot or room.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(missing_docs)] // variants are self-explanatory

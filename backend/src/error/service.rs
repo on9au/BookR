@@ -4,7 +4,7 @@ use axum::{Json, body::Body, http::StatusCode, response::IntoResponse};
 
 use crate::domain;
 
-use super::{ApiError, BookingError, PasswordHashError, RepositoryError};
+use super::{ApiError, BookingError, PasswordHashError, RepositoryError, SetPasswordError};
 
 /// Application error. Top level error type for the service and presentation layers.
 #[derive(Debug, thiserror::Error)]
@@ -124,6 +124,14 @@ pub enum AuthServiceError {
     /// User not found error.
     #[error("User not found: {0}")]
     UserNotFound(domain::UserId),
+
+    /// User already exists error.
+    #[error("User already exists: {0}")]
+    UserAlreadyExists(domain::UserId),
+
+    /// Password Set error.
+    #[error(transparent)]
+    PasswordSetError(#[from] SetPasswordError),
 }
 
 impl ApiError for AuthServiceError {
@@ -133,6 +141,8 @@ impl ApiError for AuthServiceError {
             Self::Database(e) => e.status_code(),
             Self::PasswordHashing(e) => e.status_code(),
             Self::UserNotFound(_) => StatusCode::NOT_FOUND,
+            Self::UserAlreadyExists(_) => StatusCode::CONFLICT,
+            Self::PasswordSetError(e) => e.status_code(),
         }
     }
 }

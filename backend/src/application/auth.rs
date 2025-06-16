@@ -30,6 +30,54 @@ impl AuthService {
             // password_policy_service: PasswordPolicy::default(),
         }
     }
+
+    /// Registers a new user.
+    ///
+    /// (Note that this can be disabled in production)
+    ///
+    /// # Arguments
+    /// - `register_user` - An instance of `domain::RegisterUser`.
+    ///
+    /// # Returns
+    /// The regstered user
+    ///
+    /// # Errors
+    /// Returns an `AuthServiceError` if the registration fails.
+    pub async fn register_user(
+        &self,
+        register_user: domain::AuthRegister,
+    ) -> Result<domain::User, AuthServiceError> {
+        // Check if the user already exists
+        if self
+            .user_repo
+            .get_by_id(&register_user.username)
+            .await?
+            .is_some()
+        {
+            return Err(AuthServiceError::UserAlreadyExists(
+                register_user.username.into(),
+            ));
+        }
+
+        // Create a new user
+        let create_user = domain::CreateUser::new(
+            register_user.username.into(),
+            register_user.name,
+            register_user.password,
+            domain::UserRole::Student, // Default role for registration
+        )?;
+
+        // Save the user to the repository
+        let id = self.user_repo.insert(create_user.into()).await?;
+        let user: domain::User = self
+            .user_repo
+            .get_by_id(&id)
+            .await?
+            .ok_or_else(|| AuthServiceError::UserNotFound(id.into()))?
+            .into();
+
+        Ok(user)
+    }
 }
 
 // Implementaiton of `axum-login`'s Authnbackend

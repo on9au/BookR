@@ -12,10 +12,12 @@ use crate::{
 #[openapi(
     paths(
         auth::login,
+        auth::register,
     ),
     components(
         schemas(
             dto::AuthCredentials,
+            dto::AuthRegister,
         )
     ),
     tags(
@@ -25,5 +27,7 @@ use crate::{
 pub struct AuthApiDoc;
 
 pub fn routes() -> Router<AppState> {
-    Router::new().route("/login", post(auth::login))
+    Router::new()
+        .route("/login", post(auth::login))
+        .route("/register", post(auth::register))
 }

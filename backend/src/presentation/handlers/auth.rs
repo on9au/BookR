@@ -1,11 +1,12 @@
 //! Auth handlers.
 
-use axum::{Json, http::StatusCode};
+use axum::{Json, extract::State, http::StatusCode};
 
 use crate::{
     application::AuthSession,
     error::{AppError, AuthServiceError, ErrorResponse},
     presentation::dto,
+    state::AppState,
 };
 
 #[utoipa::path(
@@ -37,6 +38,36 @@ pub async fn login(
     // Log the user in
     match auth_session.login(&user).await {
         Ok(()) => Ok(StatusCode::OK),
+        Err(axum_login::Error::Backend(e)) => Err(AppError::Auth(e)),
+        Err(axum_login::Error::Session(e)) => Err(AppError::Internal(e.into())),
+    }
+}
+
+#[utoipa::path(
+    post,
+    path = "/auth/register",
+    description = "User registration endpoint",
+    request_body = dto::AuthRegister,
+    responses(
+        (status = 201, description = "Registration successful. Caller will be logged in."),
+        (status = 409, description = "User already exists", body = ErrorResponse),
+        (status = 404, description = "User not found after creation. Try login again.", body = ErrorResponse),
+        (status = 400, description = "Password Policy Violation", body = ErrorResponse),
+        (status = 500, description = "Internal server error", body = ErrorResponse)
+    ),
+    tag = "Auth"
+)]
+pub async fn register(
+    State(app_state): State<AppState>,
+    mut auth_session: AuthSession,
+    Json(payload): Json<dto::AuthRegister>,
+) -> Result<StatusCode, AppError> {
+    // Register the user
+    let user = app_state.auth_service.register_user(payload.into()).await?;
+
+    // Log the user in
+    match auth_session.login(&user).await {
+        Ok(()) => Ok(StatusCode::CREATED),
         Err(axum_login::Error::Backend(e)) => Err(AppError::Auth(e)),
         Err(axum_login::Error::Session(e)) => Err(AppError::Internal(e.into())),
     }
