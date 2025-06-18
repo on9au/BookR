@@ -1,0 +1,84 @@
+//! Booking conversions.
+
+use crate::{domain, presentation::dto};
+
+impl From<domain::Booking> for dto::BookingStudent {
+    fn from(booking: domain::Booking) -> Self {
+        Self {
+            id: booking.id.into(),
+            room_id: booking.room_id.into(),
+            date: booking.date.into(),
+            time_id: booking.time_id.into(),
+            status: booking.status.into(),
+            details: booking.details.into(),
+        }
+    }
+}
+
+impl
+    From<(
+        domain::Booking,
+        Option<domain::Room>,
+        Option<domain::TimeSlot>,
+    )> for dto::BookingDetailedStudent
+{
+    fn from(
+        (booking, room, time): (
+            domain::Booking,
+            Option<domain::Room>,
+            Option<domain::TimeSlot>,
+        ),
+    ) -> Self {
+        Self {
+            id: booking.id.into(),
+            room: room.map(Into::into),
+            date: booking.date.into(),
+            time: time.map(Into::into),
+            status: booking.status.into(),
+            details: booking.details.into(),
+        }
+    }
+}
+
+impl From<domain::BookingStatus> for dto::BookingStatus {
+    fn from(status: domain::BookingStatus) -> Self {
+        match status {
+            domain::BookingStatus::Pending => Self::Pending,
+            domain::BookingStatus::Approved => Self::Approved,
+            domain::BookingStatus::Rejected => Self::Rejected,
+            domain::BookingStatus::Cancelled => Self::Cancelled,
+            domain::BookingStatus::AdminBlockout => Self::AdminBlockout,
+        }
+    }
+}
+
+impl From<domain::BookingDetailsStudent> for dto::BookingDetailsStudent {
+    fn from(details: domain::BookingDetailsStudent) -> Self {
+        Self {
+            purpose: details.purpose,
+            attendees: details.attendees,
+            requirements: details.requirements,
+        }
+    }
+}
+
+impl From<domain::BookingDetailsAdminBlockout> for dto::BookingDetailsAdminBlockout {
+    fn from(details: domain::BookingDetailsAdminBlockout) -> Self {
+        Self {
+            reason: details.reason,
+        }
+    }
+}
+
+impl From<domain::BookingDetails> for dto::BookingDetails {
+    fn from(details: domain::BookingDetails) -> Self {
+        match details {
+            domain::BookingDetails::Student(student_details) => {
+                Self::Student(student_details.into())
+            }
+            domain::BookingDetails::AdminBlockout(admin_blockout_details) => {
+                Self::AdminBlockout(admin_blockout_details.into())
+            }
+        }
+    }
+}

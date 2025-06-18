@@ -84,7 +84,7 @@ pub async fn register(
         (status = 500, description = "Internal server error", body = ErrorResponse)
     ),
     security(
-        ("cookie_auth" = [])
+        ("session_cookie" = [])
     ),
     tag = "Auth"
 )]

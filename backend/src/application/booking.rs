@@ -59,22 +59,33 @@ impl BookingService {
     /// Get a booking by its ID.
     ///
     /// # Arguments
+    /// - `user_id` - The ID of the user who is retrieving the booking.
     /// - `booking_id` - The ID of the booking to be retrieved.
     ///
     /// # Returns
     /// The booking with the specified ID, if it exists.
     ///
     /// # Errors
-    /// Returns an error if the database method fails.
+    /// Returns an error if the user is not authorized to cancel it, or if the database operation fails.
     pub async fn get_booking_by_id(
         &self,
+        user_id: domain::UserId,
         booking_id: domain::BookingId,
     ) -> Result<Option<domain::Booking>, BookingServiceError> {
-        Ok(self
+        let booking: Option<domain::Booking> = self
             .booking_repo
             .get_by_id(booking_id.into())
             .await?
-            .map(Into::into))
+            .map(Into::into);
+
+        // Check if the booking belongs to the user if it exists.
+        if let Some(ref booking) = booking {
+            if booking.user_id != user_id {
+                return Err(BookingServiceError::Unauthorized(user_id, booking_id));
+            }
+        }
+
+        Ok(booking)
     }
 
     /// Create a new booking from a temporary lock.

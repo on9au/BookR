@@ -37,6 +37,11 @@ pub enum AppError {
     #[error("Time slot error: {0}")]
     TimeSlot(#[from] TimeSlotServiceError),
 
+    /// Unauthorized error. Typically should not happen, as this is handled by the auth layer.
+    /// If this happens, it indicates a bug in `axum_login` or the application logic.
+    #[error("Unauthorized. Try logging in again.")]
+    Unauthorized,
+
     /// Internal error ([`anyhow::Error`]).
     #[error("Internal server error")]
     Internal(#[from] anyhow::Error),
@@ -60,9 +65,10 @@ impl IntoResponse for AppError {
             Self::Room(err) => (err.status_code(), err.to_string()),
             Self::Lock(err) => (err.status_code(), err.to_string()),
             Self::TimeSlot(err) => (err.status_code(), err.to_string()),
+            Self::Unauthorized => (StatusCode::UNAUTHORIZED, Self::Unauthorized.to_string()),
             Self::Internal(_) => (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                "Internal server error".into(),
+                Self::Unauthorized.to_string(),
             ),
         };
 
@@ -194,6 +200,9 @@ pub enum BookingServiceError {
     TemporaryLockExpired(domain::LockId),
 
     /// Unauthorized. User does not own the booking.
+    ///
+    /// - `user_id`: The ID of the user trying to access the booking.
+    /// - `booking_id`: The ID of the booking being canceled.
     // Side note, admins should use AdminService instead.
     #[error("User {0} is not authorized to cancel booking {1}")]
     Unauthorized(domain::UserId, domain::BookingId),

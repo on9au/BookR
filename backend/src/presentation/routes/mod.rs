@@ -24,8 +24,12 @@
 // Allow warnings for missing documentation
 // Convention is followed instead.
 #![allow(missing_docs)]
+// Allow warnings for literal strings with formatting args
+// Axum uses this pattern for paths.
+#![allow(clippy::literal_string_with_formatting_args)]
 
 pub mod auth;
+pub mod booking;
 pub mod docs;
 pub mod health;
 pub mod root;

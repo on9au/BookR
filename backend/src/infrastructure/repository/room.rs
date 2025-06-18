@@ -2,6 +2,8 @@
 //!
 //! Houses database queries and interactions related to the rooms table.
 
+use std::collections::HashMap;
+
 use crate::infrastructure::models;
 
 use super::QueryOptions;
@@ -92,6 +94,56 @@ impl RoomRepository {
         .await?;
 
         Ok(room)
+    }
+
+    /// Retrieves multiple rooms from a list of IDs as a vec.
+    ///
+    /// # Note
+    /// If IDs are not found, they will not be included in the returned vec.
+    ///
+    /// # Arguments
+    /// - `ids` - A vector of room IDs to be retrieved.
+    ///
+    /// # Returns
+    /// A result containing a vector of room objects.
+    ///
+    /// # Errors
+    /// Returns an error if the database operation fails.
+    pub async fn get_by_ids(&self, ids: &[i64]) -> super::Result<Vec<models::Room>> {
+        if ids.is_empty() {
+            return Ok(Vec::new());
+        }
+        let rooms = sqlx::query_as!(
+            models::Room,
+            r#"
+            SELECT id, name, created_at
+            FROM rooms
+            WHERE id = ANY($1)
+            "#,
+            &ids[..],
+        )
+        .fetch_all(&self.db)
+        .await?;
+        Ok(rooms)
+    }
+
+    /// Retrieves multiple rooms from a list of IDs as a hashmap.
+    ///
+    /// # Note
+    /// If IDs are not found, they will not be included in the returned map.
+    ///
+    /// # Arguments
+    /// - `ids` - A vector of room IDs to be retrieved.
+    ///
+    /// # Returns
+    /// A result containing a hashmap of room IDs to their corresponding room objects.
+    ///
+    /// # Errors
+    /// Returns an error if the database operation fails.
+    pub async fn get_map_by_ids(&self, ids: &[i64]) -> super::Result<HashMap<i64, models::Room>> {
+        let rooms = self.get_by_ids(ids).await?;
+
+        Ok(rooms.into_iter().map(|room| (room.id, room)).collect())
     }
 
     /// Retrieves all rooms from the database.

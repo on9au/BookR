@@ -1,6 +1,6 @@
 //! Room service module.
 
-use std::sync::Arc;
+use std::{collections::HashMap, sync::Arc};
 
 use crate::{
     domain,
@@ -64,5 +64,35 @@ impl RoomService {
             .get_by_id(room_id.into())
             .await?
             .map(Into::into))
+    }
+
+    /// Get a map of room IDs to room for a list of room IDs.
+    ///
+    /// # Note
+    /// If IDs are not found, they will not be included in the returned map.
+    ///
+    /// # Arguments
+    /// - `room_ids` - A slice of room IDs to retrieve.
+    ///
+    /// # Returns
+    /// A map of room IDs to rooms.
+    ///
+    /// # Errors
+    /// Returns an error if the database operation fails.
+    pub async fn get_rooms_by_ids(
+        &self,
+        room_ids: &[domain::RoomId],
+    ) -> Result<HashMap<domain::RoomId, domain::Room>, RoomServiceError> {
+        let room_ids: Vec<i64> = room_ids.iter().map(Into::into).collect();
+
+        let rooms = self
+            .room_repository
+            .get_map_by_ids(&room_ids)
+            .await?
+            .into_iter()
+            .map(|(id, room)| (id.into(), room.into()))
+            .collect();
+
+        Ok(rooms)
     }
 }

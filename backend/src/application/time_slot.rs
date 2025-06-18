@@ -1,6 +1,6 @@
 //! Time slot service module.
 
-use std::sync::Arc;
+use std::{collections::HashMap, sync::Arc};
 
 use crate::{
     domain,
@@ -64,5 +64,35 @@ impl TimeSlotService {
             .get_by_id(time_id.into())
             .await?
             .map(Into::into))
+    }
+
+    /// Get a map of tome slot IDs to time slots for a list of time slot IDs.
+    ///
+    /// # Note
+    /// If IDs are not found, they will not be included in the returned map.
+    ///
+    /// # Arguments
+    /// - `time_ids` - A slice of time slot IDs to retrieve.
+    ///
+    /// # Returns
+    /// A map of time slot IDs to time slots.
+    ///
+    /// # Errors
+    /// Returns an error if the database operation fails.
+    pub async fn get_time_slots_by_ids(
+        &self,
+        room_ids: &[domain::TimeId],
+    ) -> Result<HashMap<domain::TimeId, domain::TimeSlot>, TimeSlotServiceError> {
+        let time_ids: Vec<i64> = room_ids.iter().map(Into::into).collect();
+
+        let time_slots = self
+            .time_slot_repository
+            .get_map_by_ids(&time_ids)
+            .await?
+            .into_iter()
+            .map(|(id, time_slot)| (id.into(), time_slot.into()))
+            .collect();
+
+        Ok(time_slots)
     }
 }

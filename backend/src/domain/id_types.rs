@@ -32,9 +32,21 @@ macro_rules! define_id_type {
             }
         }
 
+        impl From<&i64> for $name {
+            fn from(value: &i64) -> Self {
+            Self(*value)
+            }
+        }
+
         impl From<$name> for i64 {
             fn from(value: $name) -> Self {
                 value.0
+            }
+        }
+
+        impl From<&$name> for i64 {
+            fn from(value: &$name) -> Self {
+            value.0
             }
         }
 

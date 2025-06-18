@@ -6,7 +6,7 @@ use utoipa::{
 };
 use utoipa_swagger_ui::SwaggerUi;
 
-use super::{auth::AuthApiDoc, health::HealthApiDoc};
+use super::{auth::AuthApiDoc, booking::BookingApiDoc, health::HealthApiDoc};
 
 /// All-encompassing API documentation structure.
 #[derive(Debug, OpenApi)]
@@ -21,7 +21,8 @@ pub fn create_swagger_ui() -> SwaggerUi {
     // NOTE: This is where you put your API documentation together.
     let api_docs = ApiDocs::openapi()
         .merge_from(AuthApiDoc::openapi())
-        .merge_from(HealthApiDoc::openapi());
+        .merge_from(HealthApiDoc::openapi())
+        .merge_from(BookingApiDoc::openapi());
 
     SwaggerUi::new("/docs").url("/api-docs/openapi.json", api_docs)
 }

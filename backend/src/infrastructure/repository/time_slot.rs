@@ -2,6 +2,8 @@
 //!
 //! Houses database queries and interactions related to the time slots table.
 
+use std::collections::HashMap;
+
 use crate::{error::RepositoryError, infrastructure::models};
 
 use super::QueryOptions;
@@ -96,6 +98,59 @@ impl TimeSlotRepository {
         .await?;
 
         Ok(time_slot)
+    }
+
+    /// Retrieves multiple time slots from a list of IDs as a vec.
+    ///
+    /// # Note
+    /// If IDs are not found, they will not be included in the returned vec.
+    ///
+    /// # Arguments
+    /// - `ids` - A vector of time slot IDs to be retrieved.
+    ///
+    /// # Returns
+    /// A result containing a vector of time slot objects.
+    ///
+    /// # Errors
+    /// Returns an error if the database operation fails.
+    pub async fn get_by_ids(&self, ids: &[i64]) -> super::Result<Vec<models::TimeSlot>> {
+        if ids.is_empty() {
+            return Ok(Vec::new());
+        }
+        let rooms = sqlx::query_as!(
+            models::TimeSlot,
+            r#"
+            SELECT *
+            FROM time_slots
+            WHERE id = ANY($1)
+            "#,
+            &ids[..],
+        )
+        .fetch_all(&self.db)
+        .await?;
+        Ok(rooms)
+    }
+
+    /// Retrieves multiple time slot from a list of IDs as a hashmap.
+    ///
+    /// # Note
+    /// If IDs are not found, they will not be included in the returned map.
+    ///
+    /// # Arguments
+    /// - `ids` - A vector of time slot IDs to be retrieved.
+    ///
+    /// # Returns
+    /// A result containing a hashmap of time slot IDs to their corresponding time slot objects.
+    ///
+    /// # Errors
+    /// Returns an error if the database operation fails.
+    pub async fn get_map_by_ids(
+        &self,
+        ids: &[i64],
+    ) -> super::Result<HashMap<i64, models::TimeSlot>> {
+        let rooms = self.get_by_ids(ids).await?;
+
+        Ok(rooms.into_iter().map(|room| (room.id, room)).collect())
     }
 
     /// Gets all time slots from the database.
