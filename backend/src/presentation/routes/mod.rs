@@ -29,6 +29,7 @@
 #![allow(clippy::literal_string_with_formatting_args)]
 
 pub mod auth;
+pub mod availability;
 pub mod booking;
 pub mod docs;
 pub mod health;

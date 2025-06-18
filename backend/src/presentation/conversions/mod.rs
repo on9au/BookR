@@ -3,6 +3,7 @@
 //! Contains conversion implementations `From<T>` for types between DTOs and domain types.
 
 pub mod auth;
+pub mod availability;
 pub mod booking;
 pub mod room;
 pub mod time_slot;

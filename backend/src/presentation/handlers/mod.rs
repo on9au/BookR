@@ -10,5 +10,6 @@
 #![allow(clippy::missing_errors_doc)]
 
 pub mod auth;
+pub mod availability;
 pub mod booking;
 pub mod health;
