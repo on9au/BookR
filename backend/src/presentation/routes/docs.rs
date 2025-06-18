@@ -1,12 +1,18 @@
 //! API Docs routes.
 
-use utoipa::OpenApi;
+use utoipa::{
+    Modify, OpenApi,
+    openapi::security::{ApiKey, ApiKeyValue, SecurityScheme},
+};
 use utoipa_swagger_ui::SwaggerUi;
 
 use super::{auth::AuthApiDoc, health::HealthApiDoc};
 
 /// All-encompassing API documentation structure.
 #[derive(Debug, OpenApi)]
+#[openapi(
+    modifiers(&SecurityAddon),
+)]
 pub struct ApiDocs;
 
 /// Create the Swagger UI for the API documentation.
@@ -18,4 +24,18 @@ pub fn create_swagger_ui() -> SwaggerUi {
         .merge_from(HealthApiDoc::openapi());
 
     SwaggerUi::new("/docs").url("/api-docs/openapi.json", api_docs)
+}
+
+/// Addon to add session cookie security scheme to the `OpenAPI` documentation.
+#[derive(Debug)]
+pub struct SecurityAddon;
+
+impl Modify for SecurityAddon {
+    fn modify(&self, openapi: &mut utoipa::openapi::OpenApi) {
+        let components = openapi.components.as_mut().unwrap();
+        components.add_security_scheme(
+            "session_cookie",
+            SecurityScheme::ApiKey(ApiKey::Cookie(ApiKeyValue::new("id"))),
+        );
+    }
 }

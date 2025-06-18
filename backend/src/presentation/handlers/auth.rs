@@ -15,7 +15,9 @@ use crate::{
     description = "User login endpoint",
     request_body = dto::AuthCredentials,
     responses(
-        (status = 200, description = "Login successful"),
+        (status = 200, description = "Login successful", headers(
+            ("Set-Cookie" = String, description = "Session cookie named 'id' set on successful login")
+        )),
         (status = 401, description = "Invalid credentials", body = ErrorResponse),
         (status = 500, description = "Internal server error", body = ErrorResponse)
     ),
@@ -68,6 +70,28 @@ pub async fn register(
     // Log the user in
     match auth_session.login(&user).await {
         Ok(()) => Ok(StatusCode::CREATED),
+        Err(axum_login::Error::Backend(e)) => Err(AppError::Auth(e)),
+        Err(axum_login::Error::Session(e)) => Err(AppError::Internal(e.into())),
+    }
+}
+
+#[utoipa::path(
+    post,
+    path = "/auth/logout",
+    description = "User logout endpoint",
+    responses(
+        (status = 200, description = "Logout successful"),
+        (status = 500, description = "Internal server error", body = ErrorResponse)
+    ),
+    security(
+        ("cookie_auth" = [])
+    ),
+    tag = "Auth"
+)]
+pub async fn logout(mut auth_session: AuthSession) -> Result<StatusCode, AppError> {
+    // Log the user out
+    match auth_session.logout().await {
+        Ok(_) => Ok(StatusCode::OK),
         Err(axum_login::Error::Backend(e)) => Err(AppError::Auth(e)),
         Err(axum_login::Error::Session(e)) => Err(AppError::Internal(e.into())),
     }

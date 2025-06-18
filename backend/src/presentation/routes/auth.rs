@@ -13,6 +13,7 @@ use crate::{
     paths(
         auth::login,
         auth::register,
+        auth::logout,
     ),
     components(
         schemas(
@@ -30,4 +31,5 @@ pub fn routes() -> Router<AppState> {
     Router::new()
         .route("/login", post(auth::login))
         .route("/register", post(auth::register))
+        .route("/logout", post(auth::logout))
 }
