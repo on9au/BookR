@@ -21,3 +21,6 @@ static
 
 # development sqlite db
 dev.db
+
+# licenses
+licenses.json
