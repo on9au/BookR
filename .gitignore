@@ -24,3 +24,6 @@ dev.db
 
 # licenses
 licenses.json
+
+# system specific stuff
+.DS_Store
