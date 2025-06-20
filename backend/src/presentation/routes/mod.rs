@@ -33,4 +33,6 @@ pub mod availability;
 pub mod booking;
 pub mod docs;
 pub mod health;
+pub mod room;
 pub mod root;
+pub mod time_slot;

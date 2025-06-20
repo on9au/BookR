@@ -5,8 +5,16 @@ use axum_login::{AuthManagerLayer, login_required, tower_sessions::MemoryStore};
 
 use crate::{application::AuthService, state::AppState};
 
-use super::{auth, availability, booking, docs::create_swagger_ui, health};
+use super::{auth, availability, booking, docs::create_swagger_ui, health, room, time_slot};
 
+/// Root routes for the application.
+///
+/// # Arguments
+/// - `auth_layer` - The authentication layer for the application.
+/// - `app_state` - The application state containing shared resources.
+///
+/// # Returns
+/// A `Router` instance containing all the routes for the application.
 pub fn routes(
     auth_layer: AuthManagerLayer<AuthService, MemoryStore>,
     app_state: AppState,
@@ -25,6 +33,8 @@ pub fn routes(
     let protected_routes = Router::new()
         .nest("/bookings", booking::routes())
         .nest("/availability", availability::routes())
+        .nest("/rooms", room::routes())
+        .nest("/time-slots", time_slot::routes())
         .route_layer(login_required!(AuthService));
 
     // Combine all routes
