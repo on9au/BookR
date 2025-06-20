@@ -9,7 +9,7 @@ use super::{ApiError, BookingError, PasswordHashError, RepositoryError, SetPassw
 /// Application error. Top level error type for the service and presentation layers.
 #[derive(Debug, thiserror::Error)]
 pub enum AppError {
-    /// Admin service error.
+    /// Admin services error.
     #[error("Admin error: {0}")]
     Admin(#[from] AdminServiceError),
 
@@ -24,6 +24,10 @@ pub enum AppError {
     /// Booking service error.
     #[error("Booking error: {0}")]
     Booking(#[from] BookingServiceError),
+
+    /// Condition service error.
+    #[error("Condition error: {0}")]
+    Condition(#[from] ConditionServiceError),
 
     /// Room service error.
     #[error("Room error: {0}")]
@@ -59,11 +63,12 @@ impl IntoResponse for AppError {
     fn into_response(self) -> axum::http::Response<Body> {
         let (status, message) = match &self {
             Self::Auth(err) => (err.status_code(), err.to_string()),
-            Self::Booking(err) => (err.status_code(), err.to_string()),
             Self::Admin(err) => (err.status_code(), err.to_string()),
             Self::Availability(err) => (err.status_code(), err.to_string()),
-            Self::Room(err) => (err.status_code(), err.to_string()),
+            Self::Booking(err) => (err.status_code(), err.to_string()),
+            Self::Condition(err) => (err.status_code(), err.to_string()),
             Self::Lock(err) => (err.status_code(), err.to_string()),
+            Self::Room(err) => (err.status_code(), err.to_string()),
             Self::TimeSlot(err) => (err.status_code(), err.to_string()),
             Self::Unauthorized => (StatusCode::UNAUTHORIZED, Self::Unauthorized.to_string()),
             Self::Internal(_) => (
@@ -91,6 +96,10 @@ pub enum AdminServiceError {
     #[error("Time slot not found: {0}")]
     TimeSlotNotFound(domain::TimeId),
 
+    /// Condition not found error.
+    #[error("Condition not found: {0}")]
+    ConditionNotFound(domain::ConditionId),
+
     /// Database error.
     #[error(transparent)]
     Database(#[from] RepositoryError),
@@ -103,9 +112,10 @@ pub enum AdminServiceError {
 impl ApiError for AdminServiceError {
     fn status_code(&self) -> StatusCode {
         match self {
-            Self::RoomNotFound(_) | Self::BookingNotFound(_) | Self::TimeSlotNotFound(_) => {
-                StatusCode::NOT_FOUND
-            }
+            Self::RoomNotFound(_)
+            | Self::BookingNotFound(_)
+            | Self::TimeSlotNotFound(_)
+            | Self::ConditionNotFound(_) => StatusCode::NOT_FOUND,
             Self::Database(e) => e.status_code(),
             Self::Domain(e) => e.status_code(),
         }
@@ -224,6 +234,27 @@ impl ApiError for BookingServiceError {
             Self::Unauthorized(_, _) => StatusCode::FORBIDDEN,
             Self::Database(e) => e.status_code(),
             Self::Domain(e) => e.status_code(),
+        }
+    }
+}
+
+/// Condition service error.
+#[derive(Debug, thiserror::Error)]
+pub enum ConditionServiceError {
+    /// Condition not found error.
+    #[error("Condition not found: {0}")]
+    ConditionNotFound(domain::ConditionId),
+
+    /// Database error.
+    #[error(transparent)]
+    Database(#[from] RepositoryError),
+}
+
+impl ApiError for ConditionServiceError {
+    fn status_code(&self) -> StatusCode {
+        match self {
+            Self::ConditionNotFound(_) => StatusCode::NOT_FOUND,
+            Self::Database(e) => e.status_code(),
         }
     }
 }

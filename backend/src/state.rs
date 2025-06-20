@@ -7,8 +7,8 @@ use std::{ops::Deref, sync::Arc};
 use crate::{
     application::{
         AuthService, AvailabilityService, BookingAdminService, BookingService,
-        ConditionAdminService, RoomAdminService, RoomService, TemporaryLockService,
-        TimeSlotAdminService, TimeSlotService,
+        ConditionAdminService, ConditionService, RoomAdminService, RoomService,
+        TemporaryLockService, TimeSlotAdminService, TimeSlotService,
     },
     infrastructure::{
         query_service::availability::AvailabilityQueryService,
@@ -70,6 +70,8 @@ pub struct AppContext {
     pub availability_service: AvailabilityService,
     /// Booking service
     pub booking_service: BookingService,
+    /// Condition service
+    pub condition_service: ConditionService,
     /// Room service
     pub room_service: RoomService,
     /// Temporary Lock service
@@ -102,7 +104,7 @@ impl AppContext {
         let booking_admin_service = BookingAdminService::new(booking_repo.clone());
         let room_admin_service = RoomAdminService::new(room_repo.clone());
         let time_slot_admin_service = TimeSlotAdminService::new(time_slot_repo.clone());
-        let condition_admin_service = ConditionAdminService::new(condition_repo);
+        let condition_admin_service = ConditionAdminService::new(condition_repo.clone());
         let auth_service = AuthService::new(user_repo);
         let availability_service = AvailabilityService::new(
             availability_query_service,
@@ -111,6 +113,7 @@ impl AppContext {
         );
         let booking_service =
             BookingService::new(booking_repo.clone(), temporary_lock_repo.clone());
+        let condition_service = ConditionService::new(condition_repo);
         let room_service = RoomService::new(room_repo);
         let temporary_lock_service = TemporaryLockService::new(temporary_lock_repo, booking_repo);
         let time_slot_service = TimeSlotService::new(time_slot_repo);
@@ -123,6 +126,7 @@ impl AppContext {
             auth_service,
             availability_service,
             booking_service,
+            condition_service,
             room_service,
             temporary_lock_service,
             time_slot_service,

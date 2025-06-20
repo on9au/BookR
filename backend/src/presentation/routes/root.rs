@@ -1,12 +1,15 @@
 //! Root routes.
 
 use axum::Router;
-use axum_login::{AuthManagerLayer, login_required, tower_sessions::MemoryStore};
+use axum_login::{
+    AuthManagerLayer, login_required, permission_required, tower_sessions::MemoryStore,
+};
 
-use crate::{application::AuthService, state::AppState};
+use crate::{application::AuthService, domain::UserRole, state::AppState};
 
 use super::{
-    auth, availability, booking, docs::create_swagger_ui, health, room, temporary_lock, time_slot,
+    admin, auth, availability, booking, condition, docs::create_swagger_ui, health, room,
+    temporary_lock, time_slot,
 };
 
 /// Root routes for the application.
@@ -27,14 +30,20 @@ pub fn routes(
         .nest("/healthz", health::routes());
 
     // Admin routes
-    // TODO: Implement admin routes
-    // let admin_routes =
-    //     Router::new().route_layer(permission_required!(AuthService, UserRole::Admin));
+    let admin_routes = Router::new()
+        .nest(
+            "/admin",
+            Router::new()
+                .nest("/conditions", admin::condition::routes())
+                .nest("/rooms", admin::room::routes()),
+        )
+        .route_layer(permission_required!(AuthService, UserRole::Admin));
 
     // User and Admin routes
     let protected_routes = Router::new()
-        .nest("/bookings", booking::routes())
         .nest("/availability", availability::routes())
+        .nest("/bookings", booking::routes())
+        .nest("/conditions", condition::routes())
         .nest("/rooms", room::routes())
         .nest("/time-slots", time_slot::routes())
         .nest("/temporary-locks", temporary_lock::routes())
@@ -44,7 +53,7 @@ pub fn routes(
     Router::new()
         .merge(public_routes)
         .merge(protected_routes)
-        // .merge(admin_routes)
+        .merge(admin_routes)
         .merge(create_swagger_ui())
         .with_state(app_state)
         .layer(auth_layer)

@@ -7,8 +7,14 @@ use utoipa::{
 use utoipa_swagger_ui::SwaggerUi;
 
 use super::{
-    auth::AuthApiDoc, availability::AvailabilityApiDoc, booking::BookingApiDoc,
-    health::HealthApiDoc, room::RoomApiDoc, temporary_lock::TemporaryLockApiDoc,
+    admin::{condition::AdminConditionApiDoc, room::AdminRoomApiDoc},
+    auth::AuthApiDoc,
+    availability::AvailabilityApiDoc,
+    booking::BookingApiDoc,
+    condition::ConditionApiDoc,
+    health::HealthApiDoc,
+    room::RoomApiDoc,
+    temporary_lock::TemporaryLockApiDoc,
     time_slot::TimeSlotApiDoc,
 };
 
@@ -24,10 +30,15 @@ pub struct ApiDocs;
 pub fn create_swagger_ui() -> SwaggerUi {
     // NOTE: This is where you put your API documentation together.
     let api_docs = ApiDocs::openapi()
+        // Admin
+        .merge_from(AdminConditionApiDoc::openapi())
+        .merge_from(AdminRoomApiDoc::openapi())
+        // Non-Admin
         .merge_from(AuthApiDoc::openapi())
-        .merge_from(HealthApiDoc::openapi())
-        .merge_from(BookingApiDoc::openapi())
         .merge_from(AvailabilityApiDoc::openapi())
+        .merge_from(BookingApiDoc::openapi())
+        .merge_from(ConditionApiDoc::openapi())
+        .merge_from(HealthApiDoc::openapi())
         .merge_from(RoomApiDoc::openapi())
         .merge_from(TimeSlotApiDoc::openapi())
         .merge_from(TemporaryLockApiDoc::openapi());

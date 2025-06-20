@@ -1,0 +1,21 @@
+//! Admin Condition DTOs.
+
+use chrono::{DateTime, Utc};
+
+/// Admin Condition DTO
+#[derive(Debug, serde::Serialize, utoipa::ToSchema)]
+pub struct ConditionAdmin {
+    /// The ID of the condition.
+    pub id: i64,
+    /// The description of the condition.
+    pub description: String,
+    /// Created at timestamp.
+    pub created_at: DateTime<Utc>,
+}
+
+/// Admin Create Condition DTO
+#[derive(Debug, serde::Deserialize, utoipa::ToSchema)]
+pub struct CreateConditionAdmin {
+    /// The description of the condition.
+    pub description: String,
+}

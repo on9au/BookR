@@ -32,6 +32,7 @@ pub mod admin;
 pub mod auth;
 pub mod availability;
 pub mod booking;
+pub mod condition;
 pub mod docs;
 pub mod health;
 pub mod room;

@@ -1,4 +1,4 @@
-//! Room DTOs.
+//! Admin Room DTOs.
 
 use chrono::{DateTime, Utc};
 

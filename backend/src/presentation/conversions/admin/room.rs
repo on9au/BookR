@@ -1,4 +1,4 @@
-//! Room conversions.
+//! Admin Room conversions.
 
 use crate::{domain, presentation::dto};
 
