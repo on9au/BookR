@@ -28,6 +28,7 @@
 // Axum uses this pattern for paths.
 #![allow(clippy::literal_string_with_formatting_args)]
 
+pub mod admin;
 pub mod auth;
 pub mod availability;
 pub mod booking;

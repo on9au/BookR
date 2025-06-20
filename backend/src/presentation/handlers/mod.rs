@@ -9,6 +9,7 @@
 #![allow(missing_docs)]
 #![allow(clippy::missing_errors_doc)]
 
+pub mod admin;
 pub mod auth;
 pub mod availability;
 pub mod booking;

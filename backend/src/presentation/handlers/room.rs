@@ -40,7 +40,7 @@ pub async fn get_rooms(
     path = "/rooms/{id}",
     description = "Get a room by ID",
     params(
-        ("id" = i32, Path, description = "The ID of the room to retrieve")
+        ("id" = i64, Path, description = "The ID of the room to retrieve")
     ),
     responses(
         (status = 200, description = "Room details", body = dto::RoomStudent),

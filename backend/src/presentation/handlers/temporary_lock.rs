@@ -16,6 +16,9 @@ use crate::{
 #[utoipa::path(
     get,
     path = "/temporary-locks/{id}",
+    params(
+        ("id" = i64, Path, description = "The ID of the temporary lock to retrieve")
+    ),
     description = "Get a specific temporary lock by ID",
     responses(
         (status = 200, description = "Temporary lock details", body = dto::TemporaryLock),

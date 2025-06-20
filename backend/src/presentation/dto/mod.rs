@@ -2,6 +2,7 @@
 //!
 //! Objects sent and received by presentation layer.
 
+mod admin;
 mod auth;
 mod availability;
 mod booking;
@@ -10,6 +11,7 @@ mod room;
 mod temporary_lock;
 mod time_slot;
 
+pub use admin::*;
 pub use auth::*;
 pub use availability::*;
 pub use booking::*;
