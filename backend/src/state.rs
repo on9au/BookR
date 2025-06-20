@@ -6,8 +6,9 @@ use std::{ops::Deref, sync::Arc};
 
 use crate::{
     application::{
-        AdminService, AuthService, AvailabilityService, BookingService, RoomService,
-        TemporaryLockService, TimeSlotService,
+        AuthService, AvailabilityService, BookingAdminService, BookingService,
+        ConditionAdminService, RoomAdminService, RoomService, TemporaryLockService,
+        TimeSlotAdminService, TimeSlotService,
     },
     infrastructure::{
         query_service::availability::AvailabilityQueryService,
@@ -55,8 +56,14 @@ impl Deref for AppState {
 /// This is wrapped in an `Arc` by [`AppState`] to prevent cloning the entire state.
 #[derive(Debug)]
 pub struct AppContext {
-    /// Admin service
-    pub admin_service: AdminService,
+    /// Booking Admin service
+    pub booking_admin_service: BookingAdminService,
+    /// Room Admin service
+    pub room_admin_service: RoomAdminService,
+    /// Time Slot Admin service
+    pub time_slot_admin_service: TimeSlotAdminService,
+    /// Condition Admin service
+    pub condition_admin_service: ConditionAdminService,
     /// Authentication service
     pub auth_service: AuthService,
     /// Availability service
@@ -92,12 +99,10 @@ impl AppContext {
         let user_repo = UserRepository::new(db);
 
         // Initialize all the services
-        let admin_service = AdminService::new(
-            booking_repo.clone(),
-            room_repo.clone(),
-            time_slot_repo.clone(),
-            condition_repo,
-        );
+        let booking_admin_service = BookingAdminService::new(booking_repo.clone());
+        let room_admin_service = RoomAdminService::new(room_repo.clone());
+        let time_slot_admin_service = TimeSlotAdminService::new(time_slot_repo.clone());
+        let condition_admin_service = ConditionAdminService::new(condition_repo);
         let auth_service = AuthService::new(user_repo);
         let availability_service = AvailabilityService::new(
             availability_query_service,
@@ -111,7 +116,10 @@ impl AppContext {
         let time_slot_service = TimeSlotService::new(time_slot_repo);
 
         Self {
-            admin_service,
+            booking_admin_service,
+            room_admin_service,
+            time_slot_admin_service,
+            condition_admin_service,
             auth_service,
             availability_service,
             booking_service,
