@@ -5,7 +5,9 @@ use axum_login::{AuthManagerLayer, login_required, tower_sessions::MemoryStore};
 
 use crate::{application::AuthService, state::AppState};
 
-use super::{auth, availability, booking, docs::create_swagger_ui, health, room, time_slot};
+use super::{
+    auth, availability, booking, docs::create_swagger_ui, health, room, temporary_lock, time_slot,
+};
 
 /// Root routes for the application.
 ///
@@ -35,6 +37,7 @@ pub fn routes(
         .nest("/availability", availability::routes())
         .nest("/rooms", room::routes())
         .nest("/time-slots", time_slot::routes())
+        .nest("/temporary-locks", temporary_lock::routes())
         .route_layer(login_required!(AuthService));
 
     // Combine all routes

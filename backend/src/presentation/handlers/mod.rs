@@ -14,4 +14,5 @@ pub mod availability;
 pub mod booking;
 pub mod health;
 pub mod room;
+pub mod temporary_lock;
 pub mod time_slot;

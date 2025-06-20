@@ -35,4 +35,5 @@ pub mod docs;
 pub mod health;
 pub mod room;
 pub mod root;
+pub mod temporary_lock;
 pub mod time_slot;

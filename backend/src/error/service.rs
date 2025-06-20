@@ -231,6 +231,10 @@ impl ApiError for BookingServiceError {
 /// Room service error.
 #[derive(Debug, thiserror::Error)]
 pub enum RoomServiceError {
+    /// Room not found error.
+    #[error("Room not found: {0}")]
+    RoomNotFound(domain::RoomId),
+
     /// Database error.
     #[error(transparent)]
     Database(#[from] RepositoryError),
@@ -239,6 +243,7 @@ pub enum RoomServiceError {
 impl ApiError for RoomServiceError {
     fn status_code(&self) -> StatusCode {
         match self {
+            Self::RoomNotFound(_) => StatusCode::NOT_FOUND,
             Self::Database(e) => e.status_code(),
         }
     }
@@ -263,9 +268,27 @@ pub enum TemporaryLockServiceError {
     #[error("Conflict: The lock conflicts with an existing booking or lock")]
     Conflict,
 
-    /// Not found error. This shouldn't happen, but just in case.
-    #[error("Lock {0} not found: The lock does not exist after creation. This should not happen")]
+    /// Unauthorized. User does not own the lock.
+    ///
+    /// - `user_id`: The ID of the user trying to access the booking.
+    /// - `lock_id`: The ID of the lock being accessed.
+    // Side note, admins should use AdminService instead.
+    #[error("User {0} is not authorized to access lock {1}")]
+    Unauthorized(domain::UserId, domain::LockId),
+
+    /// Lock has either expired or no longer exists in the database.
+    #[error("Lock not found or expired: {0}")]
     NotFound(domain::LockId),
+
+    /// Lock has expired.
+    #[error("Lock with ID {0} has expired")]
+    Expired(domain::LockId),
+
+    ///  One or more fields are no longer valid. The room or time slot may have been changed/deleted.
+    #[error(
+        "One or more fields are no longer valid. The room or time slot may have been changed/deleted."
+    )]
+    InvalidLock,
 
     /// Database error.
     #[error(transparent)]
@@ -275,12 +298,15 @@ pub enum TemporaryLockServiceError {
 impl ApiError for TemporaryLockServiceError {
     fn status_code(&self) -> StatusCode {
         match self {
-            Self::TemporaryLockNotFound(_) | Self::TimeSlotNotFound(_) | Self::RoomNotFound(_) => {
-                StatusCode::NOT_FOUND
-            }
             Self::Conflict => StatusCode::CONFLICT,
-            Self::NotFound(_) => StatusCode::NOT_FOUND,
+            Self::NotFound(_)
+            | Self::TemporaryLockNotFound(_)
+            | Self::TimeSlotNotFound(_)
+            | Self::RoomNotFound(_)
+            | Self::Expired(_) => StatusCode::NOT_FOUND,
+            Self::InvalidLock => StatusCode::BAD_REQUEST,
             Self::Database(e) => e.status_code(),
+            Self::Unauthorized(_, _) => StatusCode::FORBIDDEN,
         }
     }
 }
@@ -288,6 +314,10 @@ impl ApiError for TemporaryLockServiceError {
 /// Time slot service error.
 #[derive(Debug, thiserror::Error)]
 pub enum TimeSlotServiceError {
+    /// Time slot not found error.
+    #[error("Time slot not found: {0}")]
+    TimeSlotNotFound(domain::TimeId),
+
     /// Database error.
     #[error(transparent)]
     Database(#[from] RepositoryError),
@@ -296,6 +326,7 @@ pub enum TimeSlotServiceError {
 impl ApiError for TimeSlotServiceError {
     fn status_code(&self) -> StatusCode {
         match self {
+            Self::TimeSlotNotFound(_) => StatusCode::NOT_FOUND,
             Self::Database(e) => e.status_code(),
         }
     }

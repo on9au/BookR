@@ -12,6 +12,7 @@ use crate::{
 #[openapi(
     paths(
         room::get_rooms,
+        room::get_room_by_id,
     ),
     components(
         schemas(
@@ -25,5 +26,7 @@ use crate::{
 pub struct RoomApiDoc;
 
 pub fn routes() -> Router<AppState> {
-    Router::new().route("/", get(room::get_rooms))
+    Router::new()
+        .route("/", get(room::get_rooms))
+        .route("/{:id}", get(room::get_room_by_id))
 }

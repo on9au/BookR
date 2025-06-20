@@ -8,7 +8,8 @@ use utoipa_swagger_ui::SwaggerUi;
 
 use super::{
     auth::AuthApiDoc, availability::AvailabilityApiDoc, booking::BookingApiDoc,
-    health::HealthApiDoc, room::RoomApiDoc, time_slot::TimeSlotApiDoc,
+    health::HealthApiDoc, room::RoomApiDoc, temporary_lock::TemporaryLockApiDoc,
+    time_slot::TimeSlotApiDoc,
 };
 
 /// All-encompassing API documentation structure.
@@ -28,7 +29,8 @@ pub fn create_swagger_ui() -> SwaggerUi {
         .merge_from(BookingApiDoc::openapi())
         .merge_from(AvailabilityApiDoc::openapi())
         .merge_from(RoomApiDoc::openapi())
-        .merge_from(TimeSlotApiDoc::openapi());
+        .merge_from(TimeSlotApiDoc::openapi())
+        .merge_from(TemporaryLockApiDoc::openapi());
 
     SwaggerUi::new("/docs").url("/api-docs/openapi.json", api_docs)
 }

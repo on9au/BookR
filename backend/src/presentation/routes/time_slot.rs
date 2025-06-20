@@ -12,6 +12,7 @@ use crate::{
 #[openapi(
     paths(
         time_slot::get_time_slots,
+        time_slot::get_time_slot_by_id,
     ),
     components(
         schemas(
@@ -25,5 +26,7 @@ use crate::{
 pub struct TimeSlotApiDoc;
 
 pub fn routes() -> Router<AppState> {
-    Router::new().route("/", get(time_slot::get_time_slots))
+    Router::new()
+        .route("/", get(time_slot::get_time_slots))
+        .route("/{:id}", get(time_slot::get_time_slot_by_id))
 }

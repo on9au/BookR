@@ -7,6 +7,7 @@ mod availability;
 mod booking;
 mod health;
 mod room;
+mod temporary_lock;
 mod time_slot;
 
 pub use auth::*;
@@ -14,4 +15,5 @@ pub use availability::*;
 pub use booking::*;
 pub use health::*;
 pub use room::*;
+pub use temporary_lock::*;
 pub use time_slot::*;
