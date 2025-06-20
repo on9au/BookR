@@ -131,8 +131,8 @@ pub async fn get_booking(
 }
 
 #[utoipa::path(
-    delete,
-    path = "/bookings/{booking_id}",
+    post,
+    path = "/bookings/{booking_id}/cancel",
     description = "Cancel a specific booking by ID for the authenticated user",
     params(
         ("booking_id" = i64, Path, description = "ID of the booking to cancel")

@@ -2,5 +2,6 @@
 //!
 //! Contains subroutes related to admin functionalities.
 
+pub mod booking;
 pub mod condition;
 pub mod room;
