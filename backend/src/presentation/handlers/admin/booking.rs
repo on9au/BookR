@@ -220,7 +220,7 @@ pub async fn reject_booking(
 #[utoipa::path(
     post,
     path = "/admin/bookings/blockout",
-    description = "Create an admin blockout",
+    description = "Create an admin blockout. NOTE: This will automatically resolve any affected bookings.",
     request_body = dto::BookingBlockoutAdminCreator,
     responses(
         (status = 200, description = "List of created blockout IDs", body = Vec<i64>),

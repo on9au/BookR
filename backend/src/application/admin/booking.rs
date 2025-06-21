@@ -147,6 +147,9 @@ impl BookingAdminService {
 
     /// Create a series of admin blockouts.
     ///
+    /// # Warning
+    /// This method will automatically resolve conflicts by cancelling or rejecting existing bookings
+    ///
     /// # Arguments
     /// - `admin_id` - The ID of the admin creating the blockout series.
     /// - `command` - The command object containing the details of the blockout series.
@@ -190,6 +193,31 @@ impl BookingAdminService {
             //         payload.room_id.into(),
             //     ));
             // }
+
+            // Auto resolve the conflicts by cancelling or rejecting existing bookings first
+            let existing_bookings = self
+                .booking_repo
+                .get_all_by_date_time_and_room(
+                    date.into(),
+                    command.time_id.into(),
+                    command.room_id.into(),
+                )
+                .await?;
+
+            for booking in existing_bookings {
+                let booking: domain::Booking = booking.into();
+                match booking.status {
+                    domain::BookingStatus::Pending => {
+                        self.reject_booking(booking.id).await?;
+                    }
+                    domain::BookingStatus::Approved => {
+                        self.force_cancel_booking(booking.id).await?;
+                    }
+                    _ => {
+                        // Other statuses (e.g., Cancelled, Rejected) are ignored
+                    }
+                }
+            }
 
             let blockout = domain::CreateBooking::new_admin_blockout(
                 admin_id.clone(),
