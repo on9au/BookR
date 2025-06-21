@@ -7,7 +7,7 @@ use utoipa::{
 use utoipa_swagger_ui::SwaggerUi;
 
 use super::{
-    admin::{condition::AdminConditionApiDoc, room::AdminRoomApiDoc},
+    admin::{booking::AdminBookingApiDoc, condition::AdminConditionApiDoc, room::AdminRoomApiDoc},
     auth::AuthApiDoc,
     availability::AvailabilityApiDoc,
     booking::BookingApiDoc,
@@ -33,6 +33,7 @@ pub fn create_swagger_ui() -> SwaggerUi {
         // Admin
         .merge_from(AdminConditionApiDoc::openapi())
         .merge_from(AdminRoomApiDoc::openapi())
+        .merge_from(AdminBookingApiDoc::openapi())
         // Non-Admin
         .merge_from(AuthApiDoc::openapi())
         .merge_from(AvailabilityApiDoc::openapi())

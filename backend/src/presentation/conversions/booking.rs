@@ -70,6 +70,14 @@ impl From<domain::BookingDetailsAdminBlockout> for dto::BookingDetailsAdminBlock
     }
 }
 
+impl From<dto::BookingDetailsAdminBlockout> for domain::BookingDetailsAdminBlockout {
+    fn from(details: dto::BookingDetailsAdminBlockout) -> Self {
+        Self {
+            reason: details.reason,
+        }
+    }
+}
+
 impl From<domain::BookingDetails> for dto::BookingDetails {
     fn from(details: domain::BookingDetails) -> Self {
         match details {

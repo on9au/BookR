@@ -87,7 +87,7 @@ pub struct BookingDetailsStudent {
 }
 
 /// Admin blockout bookings. Only applies for `AdminBlockout` status.
-#[derive(Debug, serde::Serialize, utoipa::ToSchema)]
+#[derive(Debug, serde::Serialize, serde::Deserialize, utoipa::ToSchema)]
 pub struct BookingDetailsAdminBlockout {
     /// The reason for the admin blockout
     pub reason: String,

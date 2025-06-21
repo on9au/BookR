@@ -66,7 +66,7 @@ impl BookingService {
     /// The booking with the specified ID, if it exists.
     ///
     /// # Errors
-    /// Returns an error if the user is not authorized to cancel it, or if the database operation fails.
+    /// Returns an error if the user does not own the booking, or if the database operation fails.
     pub async fn get_booking_by_id(
         &self,
         user_id: domain::UserId,

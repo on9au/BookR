@@ -1,6 +1,6 @@
 //! Booking handlers.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 
 use axum::{
     Json,
@@ -12,8 +12,9 @@ use crate::{
     application::AuthSession,
     domain,
     error::{AppError, BookingServiceError, ErrorResponse},
-    presentation::dto::{self, BookingListStudent},
+    presentation::dto,
     state::AppState,
+    utils::collect_unique_ids,
 };
 
 #[utoipa::path(
@@ -21,7 +22,7 @@ use crate::{
     path = "/bookings",
     description = "Get all bookings for the authenticated user",
     responses(
-        (status = 200, description = "List of bookings", body = BookingListStudent),
+        (status = 200, description = "List of bookings", body = dto::BookingListStudent),
         (status = 401, description = "Unauthorized", body = ErrorResponse),
         (status = 500, description = "Internal server error", body = ErrorResponse)
     ),
@@ -164,25 +165,4 @@ pub async fn cancel_booking(
         .await?;
 
     Ok(StatusCode::NO_CONTENT)
-}
-
-/// Utility function to collect unique IDs from a slice of items.
-///
-/// # Arguments
-/// - `items` - A slice of items from which to collect IDs.
-/// - `get_id` - A closure that extracts the ID from each item.
-///
-/// # Returns
-/// A vec of unique IDs.
-fn collect_unique_ids<T, Id, F>(items: &[T], get_id: F) -> Vec<Id>
-where
-    Id: Eq + std::hash::Hash + Clone,
-    F: Fn(&T) -> Id,
-{
-    let mut seen = HashSet::new();
-    items
-        .iter()
-        .map(get_id)
-        .filter(|id| seen.insert(id.clone()))
-        .collect()
 }
