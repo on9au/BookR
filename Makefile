@@ -82,12 +82,28 @@ setup: $(env)
 		echo "✅ license-checker already installed."; \
 	fi
 
+	@echo "🔍 Checking for concurrently..."
+	@if ! command -v concurrently > /dev/null; then \
+		echo "📦 Installing concurrently globally..."; \
+		npm install -g concurrently; \
+	else \
+		echo "✅ concurrently already installed."; \
+	fi
+
 	@echo "🔍 Checking for cargo-license..."
 	@if ! command -v cargo-license > /dev/null; then \
 		echo "📦 Installing cargo-license..."; \
 		cargo install cargo-license; \
 	else \
 		echo "✅ cargo-license already installed."; \
+	fi
+
+	@echo "🔍 Checking for cargo-watch..."
+	@if ! command -v cargo-watch > /dev/null; then \
+		echo "📦 Installing cargo-watch..."; \
+		cargo install cargo-watch; \
+	else \
+		echo "✅ cargo-watch already installed."; \
 	fi
 
 	@echo "🐳 Starting up dev database via docker compose..."
@@ -182,13 +198,17 @@ generate-licenses:
 dev: $(env) npm-i build-client generate-licenses
 	rm -rf $(STATIC_DIR) && mkdir -p $(STATIC_DIR) && cp -r $(FRONTEND)/dist/* $(STATIC_DIR)
 	cp NOTICE $(STATIC_DIR)/NOTICE
-	cd $(BACKEND) && RUST_LOG=debug cargo run --bin $(RUST_BIN)
+	concurrently -k \
+		"cd $(FRONTEND) && npm run dev" \
+		"cd $(BACKEND) && cargo watch -x 'run --bin $(RUST_BIN)'" \
 
 .PHONY: preview
 preview: $(env) build-client generate-licenses
 	rm -rf $(STATIC_DIR) && mkdir -p $(STATIC_DIR) && cp -r $(FRONTEND)/dist/* $(STATIC_DIR)
 	cp NOTICE $(STATIC_DIR)/NOTICE
-	cd $(BACKEND) && cargo run --release --bin $(RUST_BIN)
+	concurrently -k \
+		"cd $(FRONTEND) && npm run preview" \
+		"cd $(BACKEND) && cargo watch -x 'run --bin $(RUST_BIN)'"
 
 .PHONY: build
 build: $(env) build-client sqlx-prepare generate-licenses
