@@ -145,6 +145,46 @@ impl BookingAdminService {
         Ok(id)
     }
 
+    /// Determine conflicting bookings from a creation of a blockout
+    ///
+    /// # Arguments
+    /// - `command` - The command object containing the details of the blockout series.
+    ///
+    /// # Returns
+    /// A vec of conflicting bookings.
+    ///
+    /// # Errors
+    /// Returns an error if the repository operation fails.
+    pub async fn detect_conflicting_bookings(
+        &self,
+        command: domain::BlockoutSeriesCommand,
+    ) -> Result<Vec<domain::Booking>, AdminServiceError> {
+        let dates = command.to_dates();
+        let mut conflicts = vec![];
+        for date in dates {
+            let bookings = self
+                .booking_repo
+                .get_all_by_date_time_and_room(
+                    date.into(),
+                    command.time_id.into(),
+                    command.room_id.into(),
+                )
+                .await?;
+            for booking in bookings {
+                let booking: domain::Booking = booking.into();
+                match booking.status {
+                    domain::BookingStatus::Pending | domain::BookingStatus::Approved => {
+                        conflicts.push(booking);
+                    }
+                    _ => {
+                        // Other statuses (e.g., Cancelled, Rejected) are ignored
+                    }
+                }
+            }
+        }
+        Ok(conflicts)
+    }
+
     /// Create a series of admin blockouts.
     ///
     /// # Warning
@@ -158,8 +198,7 @@ impl BookingAdminService {
     /// A vector of booking IDs for the created blockouts.
     ///
     /// # Errors
-    /// Returns an error if the blockout series cannot be created, such as if there are conflicts
-    /// with existing bookings or locks, or if the repository operation fails.
+    /// Returns an error if the blockout series cannot be created or if the repository operation fails.
     pub async fn create_admin_blockout_series(
         &self,
         admin_id: domain::UserId,

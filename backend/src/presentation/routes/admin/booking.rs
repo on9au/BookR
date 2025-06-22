@@ -20,6 +20,7 @@ use crate::{
         booking::approve_booking,
         booking::reject_booking,
         booking::create_admin_blockout,
+        booking::determine_blockout_availability,
     ),
     components(
         schemas(
@@ -53,4 +54,8 @@ pub fn routes() -> Router<AppState> {
         .route("/{:id}/approve", post(booking::approve_booking))
         .route("/{:id}/reject", post(booking::reject_booking))
         .route("/blockout", post(booking::create_admin_blockout))
+        .route(
+            "/blockout/availability",
+            post(booking::determine_blockout_availability),
+        )
 }
