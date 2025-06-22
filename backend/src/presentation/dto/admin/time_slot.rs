@@ -20,3 +20,10 @@ pub struct TimeSlotAdmin {
     /// Updated at timestamp
     pub updated_at: DateTime<Utc>,
 }
+
+/// Admin Time Slot Change student bookable status DTO
+#[derive(Debug, serde::Deserialize, utoipa::ToSchema)]
+pub struct TimeSlotAdminChangeStudentBookable {
+    /// Whether the time slot is bookable by students
+    pub student_bookable: bool,
+}

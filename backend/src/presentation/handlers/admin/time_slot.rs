@@ -1,0 +1,138 @@
+//! Time Slot handlers.
+
+use axum::{
+    Json,
+    extract::{Path, State},
+};
+
+use crate::{
+    domain,
+    error::{AppError, ErrorResponse, TimeSlotServiceError},
+    presentation::dto,
+    state::AppState,
+};
+
+#[utoipa::path(
+    get,
+    path = "/admin/time-slots",
+    description = "Get all time slots",
+    responses(
+        (status = 200, description = "List of time slots", body = [dto::TimeSlotAdmin]),
+        (status = 401, description = "Unauthorized", body = ErrorResponse),
+        (status = 403, description = "Forbidden", body = ErrorResponse),
+        (status = 500, description = "Internal server error", body = ErrorResponse)
+    ),
+    security(
+        ("session_cookie" = [])
+    ),
+    tag = "Admin - Time Slot"
+)]
+pub async fn get_time_slots(
+    State(app_state): State<AppState>,
+) -> Result<Json<Vec<dto::TimeSlotAdmin>>, AppError> {
+    // Fetch all time slots
+    let time_slots = app_state.time_slot_service.get_all_time_slots().await?;
+
+    Ok(Json(time_slots.into_iter().map(Into::into).collect()))
+}
+
+#[utoipa::path(
+    get,
+    path = "/admin/time-slots/{id}",
+    description = "Get a time slot by its ID",
+    params(
+        ("id" = i32, Path, description = "The ID of the time slot to retrieve")
+    ),
+    responses(
+        (status = 200, description = "Time slot details", body = dto::TimeSlotAdmin),
+        (status = 404, description = "Room not found", body = ErrorResponse),
+        (status = 401, description = "Unauthorized", body = ErrorResponse),
+        (status = 403, description = "Forbidden", body = ErrorResponse),
+        (status = 500, description = "Internal server error", body = ErrorResponse)
+    ),
+    security(
+        ("session_cookie" = [])
+    ),
+    tag = "Admin - Time Slot"
+)]
+pub async fn get_time_slot_by_id(
+    Path(time_id): Path<i64>,
+    State(app_state): State<AppState>,
+) -> Result<Json<dto::TimeSlotAdmin>, AppError> {
+    // Fetch room by ID
+    let time_slot: domain::TimeSlot = app_state
+        .time_slot_service
+        .get_time_slot_by_id(time_id.into())
+        .await?
+        .ok_or_else(|| {
+            AppError::TimeSlot(TimeSlotServiceError::TimeSlotNotFound(time_id.into()))
+        })?;
+
+    Ok(Json(time_slot.into()))
+}
+
+#[utoipa::path(
+    put,
+    path = "/admin/time-slots/{id}/student-bookable",
+    description = "Update a time slot",
+    params(
+        ("id" = i32, Path, description = "The ID of the time slot to update")
+    ),
+    request_body = dto::TimeSlotAdminChangeStudentBookable,
+    responses(
+        (status = 200, description = "Time slot updated successfully", body = dto::TimeSlotAdmin),
+        (status = 400, description = "Bad request", body = ErrorResponse),
+        (status = 401, description = "Unauthorized", body = ErrorResponse),
+        (status = 403, description = "Forbidden", body = ErrorResponse),
+        (status = 404, description = "Time slot not found", body = ErrorResponse),
+        (status = 500, description = "Internal server error", body = ErrorResponse)
+    ),
+    security(
+        ("session_cookie" = [])
+    ),
+    tag = "Admin - Time Slot"
+)]
+pub async fn change_student_bookable(
+    Path(time_id): Path<i64>,
+    State(app_state): State<AppState>,
+    Json(update_data): Json<dto::TimeSlotAdminChangeStudentBookable>,
+) -> Result<(), AppError> {
+    // Update time slot
+    app_state
+        .time_slot_admin_service
+        .change_student_bookable_status(time_id.into(), update_data.student_bookable)
+        .await?;
+
+    Ok(())
+}
+
+#[utoipa::path(
+    delete,
+    path = "/admin/time-slots/{id}",
+    description = "Delete a time slot",
+    params(
+        ("id" = i32, Path, description = "The ID of the time slot to delete")
+    ),
+    responses(
+        (status = 204, description = "Time slot deleted successfully"),
+        (status = 401, description = "Unauthorized", body = ErrorResponse),
+        (status = 403, description = "Forbidden", body = ErrorResponse),
+        (status = 404, description = "Time slot not found", body = ErrorResponse),
+        (status = 500, description = "Internal server error", body = ErrorResponse)
+    ),
+    security(
+        ("session_cookie" = [])
+    ),
+    tag = "Admin - Time Slot"
+)]
+pub async fn delete_time_slot(
+    Path(time_id): Path<i64>,
+    State(app_state): State<AppState>,
+) -> Result<(), AppError> {
+    // Delete time slot
+    app_state
+        .time_slot_admin_service
+        .delete_time_slot(time_id.into())
+        .await?;
+    Ok(())
+}

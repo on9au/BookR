@@ -35,8 +35,9 @@ pub fn routes(
             "/admin",
             Router::new()
                 .nest("/conditions", admin::condition::routes())
+                .nest("/bookings", admin::booking::routes())
                 .nest("/rooms", admin::room::routes())
-                .nest("/bookings", admin::booking::routes()),
+                .nest("/time-slots", admin::time_slot::routes()),
         )
         .route_layer(permission_required!(AuthService, UserRole::Admin));
 
