@@ -13,6 +13,11 @@ license = "UNLICENSED" # This project is not intended for public release
 name = "bookr"
 path = "src/main.rs"
 
+# Dev only bin for generating OpenAPI spec
+[[bin]]
+name = "export-openapi"
+path = "src/export_openapi.rs"
+
 [dependencies]
 # Tokio
 tokio = { version = "1", features = ["full"] }

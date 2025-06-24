@@ -1,34 +1,51 @@
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+import { LoginForm } from "@/components/login-form";
+import { client } from "@/lib/api";
 import { useState } from "react";
+import { useNavigate } from "react-router";
+import { toast } from "sonner";
 
-export default function Login() {
+export default function LoginPage() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const navigate = useNavigate();
 
-  const handleLogin = async () => {
-    const res = await fetch('/auth/login', {
-      method: 'POST',
-      credentials: 'include',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username, password }),
+  async function handleLogin(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+
+    const { data, error, response } = await client.POST("/auth/login", {
+      body: { username, password },
     });
 
-    if (res.ok) {
-      window.location.href = '/student'; // or admin if admin
+    if (data) {
+      // Successful login
+      navigate("/dashboard")
+    } else if (response.status === 401) {
+      // Unauthorized, wrong credentials
+      toast.error("Invalid username or password. Please try again.");
     } else {
-      alert('Login failed');
+      toast.error(error ? error.error : "An unexpected error occurred. Please try again later.");
     }
   }
 
-
   return (
-    <Card className="w-[400px] mx-auto mt-32 p-6 space-y-4">
-      <h2 className="text-xl font-bold">Login</h2>
-      <Input placeholder="Username" onChange={e => setUsername(e.target.value)} />
-      <Input placeholder="Password" type="password" onChange={e => setPassword(e.target.value)} />
-      <Button className="w-full" onClick={handleLogin}>Login</Button>
-    </Card>
+    <div className="flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10">
+      <div className="flex w-full max-w-sm flex-col gap-6">
+        <a href="#" className="flex items-center gap-2 self-center font-medium">
+          <div className="text-primary-foreground flex size-8 items-center justify-center rounded-md">
+            <img src="/MDP_LOGO.png" alt="Logo" />
+          </div>
+          <h4 className="font-bold tracking-tight text-primary">
+            BookR
+          </h4>
+        </a>
+        <LoginForm
+          username={username}
+          password={password}
+          onUsernameChange={(e) => setUsername(e.target.value)}
+          onPasswordChange={(e) => setPassword(e.target.value)}
+          onSubmit={handleLogin}
+        />
+      </div>
+    </div>
   );
 }

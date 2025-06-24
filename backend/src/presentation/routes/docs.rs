@@ -28,11 +28,12 @@ use super::{
 )]
 pub struct ApiDocs;
 
-/// Create the Swagger UI for the API documentation.
+/// Generate the `OpenAPI` documentation for the API.
+///
+/// NOTE: This is where you merge the individual API documentation modules
 #[must_use]
-pub fn create_swagger_ui() -> SwaggerUi {
-    // NOTE: This is where you put your API documentation together.
-    let api_docs = ApiDocs::openapi()
+pub fn openapi() -> utoipa::openapi::OpenApi {
+    ApiDocs::openapi()
         // Admin
         .merge_from(AdminConditionApiDoc::openapi())
         .merge_from(AdminBookingApiDoc::openapi())
@@ -46,9 +47,13 @@ pub fn create_swagger_ui() -> SwaggerUi {
         .merge_from(HealthApiDoc::openapi())
         .merge_from(RoomApiDoc::openapi())
         .merge_from(TimeSlotApiDoc::openapi())
-        .merge_from(TemporaryLockApiDoc::openapi());
+        .merge_from(TemporaryLockApiDoc::openapi())
+}
 
-    SwaggerUi::new("/docs").url("/api-docs/openapi.json", api_docs)
+/// Create the Swagger UI for the API documentation.
+#[must_use]
+pub fn create_swagger_ui() -> SwaggerUi {
+    SwaggerUi::new("/docs").url("/api-docs/openapi.json", openapi())
 }
 
 /// Addon to add session cookie security scheme to the `OpenAPI` documentation.

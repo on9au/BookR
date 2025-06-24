@@ -1,0 +1,3226 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "bookr-backend",
+    "description": "Backend for the BookR System",
+    "contact": {
+      "name": "Dylan Jong",
+      "email": "151502370+on9au@users.noreply.github.com"
+    },
+    "license": {
+      "name": "UNLICENSED",
+      "identifier": "UNLICENSED"
+    },
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/admin/bookings": {
+      "get": {
+        "tags": [
+          "Admin - Booking"
+        ],
+        "description": "Get all bookings",
+        "operationId": "get_bookings",
+        "responses": {
+          "200": {
+            "description": "List of bookings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingListAdmin"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
+      }
+    },
+    "/admin/bookings/blockout": {
+      "post": {
+        "tags": [
+          "Admin - Booking"
+        ],
+        "description": "Create an admin blockout. NOTE: This will automatically resolve any affected bookings.",
+        "operationId": "create_admin_blockout",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookingBlockoutAdminCreator"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "List of created blockout IDs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "format": "int64"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
+      }
+    },
+    "/admin/bookings/blockout/availability": {
+      "post": {
+        "tags": [
+          "Admin - Booking"
+        ],
+        "description": "Determine conflicting bookings for a given blockout",
+        "operationId": "determine_blockout_availability",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookingBlockoutAdminCreator"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "List of conflicting bookings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingListAdmin"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
+      }
+    },
+    "/admin/bookings/{booking_id}": {
+      "get": {
+        "tags": [
+          "Admin - Booking"
+        ],
+        "description": "Get a specific booking by ID",
+        "operationId": "get_booking_by_id",
+        "parameters": [
+          {
+            "name": "booking_id",
+            "in": "path",
+            "description": "ID of the booking to retrieve",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Booking details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingDetailedAdmin"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Booking not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
+      }
+    },
+    "/admin/bookings/{booking_id}/approve": {
+      "post": {
+        "tags": [
+          "Admin - Booking"
+        ],
+        "description": "Approve a specific booking by ID",
+        "operationId": "approve_booking",
+        "parameters": [
+          {
+            "name": "booking_id",
+            "in": "path",
+            "description": "ID of the booking to approve",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Booking approved successfully"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Booking not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
+      }
+    },
+    "/admin/bookings/{booking_id}/force_cancel": {
+      "post": {
+        "tags": [
+          "Admin - Booking"
+        ],
+        "description": "Force cancel a specific booking by ID",
+        "operationId": "force_cancel_booking",
+        "parameters": [
+          {
+            "name": "booking_id",
+            "in": "path",
+            "description": "ID of the booking to cancel",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Booking cancelled successfully"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Booking not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
+      }
+    },
+    "/admin/bookings/{booking_id}/reject": {
+      "post": {
+        "tags": [
+          "Admin - Booking"
+        ],
+        "description": "Reject a specific booking by ID",
+        "operationId": "reject_booking",
+        "parameters": [
+          {
+            "name": "booking_id",
+            "in": "path",
+            "description": "ID of the booking to reject",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Booking rejected successfully"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Booking not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
+      }
+    },
+    "/admin/conditions": {
+      "get": {
+        "tags": [
+          "Admin - Condition"
+        ],
+        "description": "Get all conditions",
+        "operationId": "get_conditions",
+        "responses": {
+          "200": {
+            "description": "Get all conditions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ConditionAdmin"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Admin - Condition"
+        ],
+        "description": "Create a new condition",
+        "operationId": "create_condition",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateConditionAdmin"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Condition created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConditionAdmin"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
+      }
+    },
+    "/admin/conditions/{id}": {
+      "get": {
+        "tags": [
+          "Admin - Condition"
+        ],
+        "description": "Get a condition by ID",
+        "operationId": "get_condition_by_id",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "ID of the condition to retrieve",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Get condition by ID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConditionAdmin"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Condition not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Admin - Condition"
+        ],
+        "description": "Delete a condition by ID",
+        "operationId": "delete_condition",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "ID of the condition to delete",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Condition deleted successfully"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Condition not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
+      }
+    },
+    "/admin/rooms": {
+      "get": {
+        "tags": [
+          "Admin - Room"
+        ],
+        "description": "Get all rooms",
+        "operationId": "get_rooms",
+        "responses": {
+          "200": {
+            "description": "List of rooms",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RoomAdmin"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Admin - Room"
+        ],
+        "description": "Create a new room",
+        "operationId": "create_room",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRoomAdmin"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Room created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoomAdmin"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
+      }
+    },
+    "/admin/rooms/{id}": {
+      "get": {
+        "tags": [
+          "Admin - Room"
+        ],
+        "description": "Get a room by ID",
+        "operationId": "get_room_by_id",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The ID of the room to retrieve",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Room details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoomAdmin"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Room not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Admin - Room"
+        ],
+        "description": "Delete a room by ID",
+        "operationId": "delete_room",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The ID of the room to delete",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Room deleted successfully"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Room not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
+      }
+    },
+    "/admin/time-slots": {
+      "get": {
+        "tags": [
+          "Admin - Time Slot"
+        ],
+        "description": "Get all time slots",
+        "operationId": "get_time_slots",
+        "responses": {
+          "200": {
+            "description": "List of time slots",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TimeSlotAdmin"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
+      }
+    },
+    "/admin/time-slots/{id}": {
+      "get": {
+        "tags": [
+          "Admin - Time Slot"
+        ],
+        "description": "Get a time slot by its ID",
+        "operationId": "get_time_slot_by_id",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The ID of the time slot to retrieve",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Time slot details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimeSlotAdmin"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Room not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Admin - Time Slot"
+        ],
+        "description": "Delete a time slot",
+        "operationId": "delete_time_slot",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The ID of the time slot to delete",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Time slot deleted successfully"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Time slot not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
+      }
+    },
+    "/admin/time-slots/{id}/student-bookable": {
+      "put": {
+        "tags": [
+          "Admin - Time Slot"
+        ],
+        "description": "Update a time slot",
+        "operationId": "change_student_bookable",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The ID of the time slot to update",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TimeSlotAdminChangeStudentBookable"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Time slot updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimeSlotAdmin"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Time slot not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "description": "User login endpoint",
+        "operationId": "login",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuthCredentials"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Login successful",
+            "headers": {
+              "Set-Cookie": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Session cookie named 'id' set on successful login"
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "description": "User logout endpoint",
+        "operationId": "logout",
+        "responses": {
+          "200": {
+            "description": "Logout successful"
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
+      }
+    },
+    "/auth/register": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "description": "User registration endpoint",
+        "operationId": "register",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuthRegister"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Registration successful. Caller will be logged in."
+          },
+          "400": {
+            "description": "Password Policy Violation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "User not found after creation. Try login again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "User already exists",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/availability/rooms": {
+      "get": {
+        "tags": [
+          "Availability"
+        ],
+        "operationId": "get_available_rooms",
+        "parameters": [
+          {
+            "name": "date",
+            "in": "query",
+            "description": "Date in chrono::NaiveDate format",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "time-id",
+            "in": "query",
+            "description": "Time slot ID",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of rooms and their availability",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AvailabilityRoom"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
+      }
+    },
+    "/availability/time-slots": {
+      "get": {
+        "tags": [
+          "Availability"
+        ],
+        "operationId": "get_available_time_slots",
+        "parameters": [
+          {
+            "name": "date",
+            "in": "query",
+            "description": "Date in chrono::NaiveDate format",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of time slots and their availability",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AvailabilityTimeSlot"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
+      }
+    },
+    "/bookings": {
+      "get": {
+        "tags": [
+          "Booking"
+        ],
+        "description": "Get all bookings for the authenticated user",
+        "operationId": "get_bookings",
+        "responses": {
+          "200": {
+            "description": "List of bookings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingListStudent"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
+      }
+    },
+    "/bookings/{booking_id}": {
+      "get": {
+        "tags": [
+          "Booking"
+        ],
+        "description": "Get a specific booking by ID for the authenticated user",
+        "operationId": "get_booking",
+        "parameters": [
+          {
+            "name": "booking_id",
+            "in": "path",
+            "description": "ID of the booking to retrieve",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Booking details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingDetailedStudent"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden - booking does not belong to user",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Booking not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
+      }
+    },
+    "/bookings/{booking_id}/cancel": {
+      "post": {
+        "tags": [
+          "Booking"
+        ],
+        "description": "Cancel a specific booking by ID for the authenticated user",
+        "operationId": "cancel_booking",
+        "parameters": [
+          {
+            "name": "booking_id",
+            "in": "path",
+            "description": "ID of the booking to cancel",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Booking cancelled successfully"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden - booking does not belong to user",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Booking not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
+      }
+    },
+    "/conditions": {
+      "get": {
+        "tags": [
+          "Condition"
+        ],
+        "operationId": "get_all_conditions",
+        "responses": {
+          "200": {
+            "description": "Get all conditions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ConditionStudent"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
+      }
+    },
+    "/conditions/{condition_id}": {
+      "get": {
+        "tags": [
+          "Condition"
+        ],
+        "operationId": "get_condition_by_id",
+        "parameters": [
+          {
+            "name": "condition_id",
+            "in": "path",
+            "description": "ID of the condition to retrieve",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Get condition by ID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConditionStudent"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Condition not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
+      }
+    },
+    "/healthz": {
+      "get": {
+        "tags": [
+          "Health"
+        ],
+        "description": "Health check endpoint",
+        "operationId": "healthz",
+        "responses": {
+          "200": {
+            "description": "Health check response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthCheckResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rooms": {
+      "get": {
+        "tags": [
+          "Room"
+        ],
+        "description": "Get all rooms",
+        "operationId": "get_rooms",
+        "responses": {
+          "200": {
+            "description": "List of rooms",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RoomStudent"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
+      }
+    },
+    "/rooms/{id}": {
+      "get": {
+        "tags": [
+          "Room"
+        ],
+        "description": "Get a room by ID",
+        "operationId": "get_room_by_id",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The ID of the room to retrieve",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Room details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoomStudent"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Room not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
+      }
+    },
+    "/temporary-locks": {
+      "post": {
+        "tags": [
+          "Temporary Lock"
+        ],
+        "description": "Create a temporary lock for a room booking",
+        "operationId": "create_temporary_lock",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTemporaryLock"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Temporary lock created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemporaryLock"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict - lock already exists or booking conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
+      }
+    },
+    "/temporary-locks/{id}": {
+      "get": {
+        "tags": [
+          "Temporary Lock"
+        ],
+        "description": "Get a specific temporary lock by ID",
+        "operationId": "get_temporary_lock_by_id",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The ID of the temporary lock to retrieve",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Temporary lock details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemporaryLock"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid lock ID. The lock cannot be used anymore.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden - user does not have permission to access this lock",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Temporary lock expired or not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
+      }
+    },
+    "/time-slots": {
+      "get": {
+        "tags": [
+          "Time Slot"
+        ],
+        "description": "Get all time slots",
+        "operationId": "get_time_slots",
+        "responses": {
+          "200": {
+            "description": "List of time slots",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TimeSlotStudent"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
+      }
+    },
+    "/time-slots/{id}": {
+      "get": {
+        "tags": [
+          "Time Slot"
+        ],
+        "description": "Get a time slot by its ID",
+        "operationId": "get_time_slot_by_id",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The ID of the time slot to retrieve",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Time slot details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimeSlotStudent"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Room not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AuthCredentials": {
+        "type": "object",
+        "description": "Credentials which a user provides for login.",
+        "required": [
+          "username",
+          "password"
+        ],
+        "properties": {
+          "password": {
+            "type": "string",
+            "description": "Password for login."
+          },
+          "username": {
+            "type": "string",
+            "description": "Username for login."
+          }
+        }
+      },
+      "AuthRegister": {
+        "type": "object",
+        "description": "Register DTO for user registration.",
+        "required": [
+          "username",
+          "name",
+          "password"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Name for registration."
+          },
+          "password": {
+            "type": "string",
+            "description": "Password for registration."
+          },
+          "username": {
+            "type": "string",
+            "description": "Username for registration."
+          }
+        }
+      },
+      "AvailabilityRoom": {
+        "type": "object",
+        "description": "Room availability status.",
+        "required": [
+          "room",
+          "available"
+        ],
+        "properties": {
+          "available": {
+            "$ref": "#/components/schemas/AvailabilityStatus",
+            "description": "The availability status of the room."
+          },
+          "room": {
+            "$ref": "#/components/schemas/RoomStudent",
+            "description": "The room."
+          }
+        }
+      },
+      "AvailabilityStatus": {
+        "type": "string",
+        "description": "Availability status enum DTO.",
+        "enum": [
+          "Available",
+          "Unavailable"
+        ]
+      },
+      "AvailabilityTimeSlot": {
+        "type": "object",
+        "description": "Time slot availability status.",
+        "required": [
+          "time_slot",
+          "available"
+        ],
+        "properties": {
+          "available": {
+            "$ref": "#/components/schemas/AvailabilityStatus",
+            "description": "The availability status of the time slot."
+          },
+          "time_slot": {
+            "$ref": "#/components/schemas/TimeSlotStudent",
+            "description": "The time slot."
+          }
+        }
+      },
+      "BlockoutRecurrence": {
+        "oneOf": [
+          {
+            "type": "object",
+            "description": "No recurrence, single blockout",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "none"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "Daily recurrence",
+            "required": [
+              "end_date",
+              "interval",
+              "type"
+            ],
+            "properties": {
+              "end_date": {
+                "type": "string",
+                "format": "date",
+                "description": "Last date of the blockout series (inclusive)"
+              },
+              "interval": {
+                "type": "integer",
+                "format": "int32",
+                "description": "Interval in days for the blockout series",
+                "minimum": 0
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "daily"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "Weekly recurrence",
+            "required": [
+              "end_date",
+              "interval",
+              "weekdays",
+              "type"
+            ],
+            "properties": {
+              "end_date": {
+                "type": "string",
+                "format": "date",
+                "description": "Last date of the blockout series (inclusive, only included if the weekday is selected)"
+              },
+              "interval": {
+                "type": "integer",
+                "format": "int32",
+                "description": "Interval in weeks for the blockout series",
+                "minimum": 0
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "weekly"
+                ]
+              },
+              "weekdays": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/WeekdayDto"
+                },
+                "description": "Weekdays to repeat the blockout"
+              }
+            }
+          }
+        ],
+        "description": "Admin Booking Blockout Recurrence Enum"
+      },
+      "BookingAdmin": {
+        "type": "object",
+        "description": "Booking Admin DTO.",
+        "required": [
+          "id",
+          "room_id",
+          "date",
+          "time_id",
+          "status",
+          "details",
+          "created_at",
+          "updated_at"
+        ],
+        "properties": {
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Created at timestamp"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "The date of the booking"
+          },
+          "details": {
+            "$ref": "#/components/schemas/BookingDetails",
+            "description": "The details of the booking"
+          },
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Unique identifier for the booking as an integer"
+          },
+          "room_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "The room"
+          },
+          "status": {
+            "$ref": "#/components/schemas/BookingStatus",
+            "description": "The status of the booking"
+          },
+          "time_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "The time slot of the booking"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Updated at timestamp"
+          }
+        }
+      },
+      "BookingBlockoutAdminCreator": {
+        "type": "object",
+        "description": "Admin Booking Blockout Creator DTO",
+        "required": [
+          "date",
+          "time_id",
+          "room_id",
+          "recurrence",
+          "reason"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "The date of the booking blockout"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/BookingDetailsAdminBlockout",
+            "description": "The reason for the blockout"
+          },
+          "recurrence": {
+            "$ref": "#/components/schemas/BlockoutRecurrence",
+            "description": "The recurrence setting for the blockout"
+          },
+          "room_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "The room for the booking blockout"
+          },
+          "time_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "The time slot of the booking blockout"
+          }
+        }
+      },
+      "BookingDetailedAdmin": {
+        "type": "object",
+        "description": "Detailed Admin Booking DTO for specific booking information.",
+        "required": [
+          "id",
+          "date",
+          "status",
+          "details",
+          "created_at",
+          "updated_at"
+        ],
+        "properties": {
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Created at timestamp"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "The date of the booking"
+          },
+          "details": {
+            "$ref": "#/components/schemas/BookingDetails",
+            "description": "The details of the booking"
+          },
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Unique identifier for the booking as an integer"
+          },
+          "room": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/RoomAdmin",
+                "description": "The room"
+              }
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/BookingStatus",
+            "description": "The status of the booking"
+          },
+          "time": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/TimeSlotAdmin",
+                "description": "The time slot of the booking"
+              }
+            ]
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Updated at timestamp"
+          }
+        }
+      },
+      "BookingDetailedStudent": {
+        "type": "object",
+        "description": "Detailed Booking DTO for specific booking information.",
+        "required": [
+          "id",
+          "date",
+          "status",
+          "details"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "The date of the booking"
+          },
+          "details": {
+            "$ref": "#/components/schemas/BookingDetails",
+            "description": "The details of the booking"
+          },
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Unique identifier for the booking as an integer"
+          },
+          "room": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/RoomStudent",
+                "description": "The room"
+              }
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/BookingStatus",
+            "description": "The status of the booking"
+          },
+          "time": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/TimeSlotStudent",
+                "description": "The time slot of the booking"
+              }
+            ]
+          }
+        }
+      },
+      "BookingDetails": {
+        "oneOf": [
+          {
+            "type": "object",
+            "description": "Details for student bookings",
+            "required": [
+              "data",
+              "type"
+            ],
+            "properties": {
+              "data": {
+                "$ref": "#/components/schemas/BookingDetailsStudent",
+                "description": "Details for student bookings"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "Student"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "Details for admin blockout bookings",
+            "required": [
+              "data",
+              "type"
+            ],
+            "properties": {
+              "data": {
+                "$ref": "#/components/schemas/BookingDetailsAdminBlockout",
+                "description": "Details for admin blockout bookings"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "AdminBlockout"
+                ]
+              }
+            }
+          }
+        ],
+        "description": "Booking Details DTO"
+      },
+      "BookingDetailsAdminBlockout": {
+        "type": "object",
+        "description": "Admin blockout bookings. Only applies for `AdminBlockout` status.",
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string",
+            "description": "The reason for the admin blockout"
+          }
+        }
+      },
+      "BookingDetailsStudent": {
+        "type": "object",
+        "description": "Student bookings. Only applies for all status except `AdminBlockout`.",
+        "required": [
+          "purpose",
+          "attendees",
+          "requirements"
+        ],
+        "properties": {
+          "attendees": {
+            "type": "string",
+            "description": "Attendees of the booking"
+          },
+          "purpose": {
+            "type": "string",
+            "description": "Purpose of the booking"
+          },
+          "requirements": {
+            "type": "string",
+            "description": "Requirements for the booking"
+          }
+        }
+      },
+      "BookingListAdmin": {
+        "type": "object",
+        "description": "List of Booking DTOs for admin bookings.",
+        "required": [
+          "bookings",
+          "rooms",
+          "times"
+        ],
+        "properties": {
+          "bookings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BookingAdmin"
+            },
+            "description": "List of bookings"
+          },
+          "rooms": {
+            "type": "object",
+            "description": "List of rooms referenced by the bookings",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/RoomAdmin"
+            },
+            "propertyNames": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          "times": {
+            "type": "object",
+            "description": "List of time slots referenced by the bookings",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/TimeSlotAdmin"
+            },
+            "propertyNames": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        }
+      },
+      "BookingListStudent": {
+        "type": "object",
+        "description": "List of Booking DTOs for student bookings.",
+        "required": [
+          "bookings",
+          "rooms",
+          "times"
+        ],
+        "properties": {
+          "bookings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BookingStudent"
+            },
+            "description": "List of bookings"
+          },
+          "rooms": {
+            "type": "object",
+            "description": "List of rooms referenced by the bookings",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/RoomStudent"
+            },
+            "propertyNames": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          "times": {
+            "type": "object",
+            "description": "List of time slots referenced by the bookings",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/TimeSlotStudent"
+            },
+            "propertyNames": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        }
+      },
+      "BookingStatus": {
+        "type": "string",
+        "description": "Booking Status enum DTO",
+        "enum": [
+          "Pending",
+          "Approved",
+          "Rejected",
+          "Cancelled",
+          "AdminBlockout"
+        ]
+      },
+      "BookingStudent": {
+        "type": "object",
+        "description": "Booking Student DTO.",
+        "required": [
+          "id",
+          "room_id",
+          "date",
+          "time_id",
+          "status",
+          "details"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "The date of the booking"
+          },
+          "details": {
+            "$ref": "#/components/schemas/BookingDetails",
+            "description": "The details of the booking"
+          },
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Unique identifier for the booking as an integer"
+          },
+          "room_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "The room"
+          },
+          "status": {
+            "$ref": "#/components/schemas/BookingStatus",
+            "description": "The status of the booking"
+          },
+          "time_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "The time slot of the booking"
+          }
+        }
+      },
+      "ConditionAdmin": {
+        "type": "object",
+        "description": "Admin Condition DTO",
+        "required": [
+          "id",
+          "description",
+          "created_at"
+        ],
+        "properties": {
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Created at timestamp."
+          },
+          "description": {
+            "type": "string",
+            "description": "The description of the condition."
+          },
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "The ID of the condition."
+          }
+        }
+      },
+      "ConditionStudent": {
+        "type": "object",
+        "description": "Condition DTO for students.",
+        "required": [
+          "id",
+          "description"
+        ],
+        "properties": {
+          "description": {
+            "type": "string",
+            "description": "The description of the condition."
+          },
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "The ID of the condition."
+          }
+        }
+      },
+      "CreateConditionAdmin": {
+        "type": "object",
+        "description": "Admin Create Condition DTO",
+        "required": [
+          "description"
+        ],
+        "properties": {
+          "description": {
+            "type": "string",
+            "description": "The description of the condition."
+          }
+        }
+      },
+      "CreateRoomAdmin": {
+        "type": "object",
+        "description": "Admin Create Room DTO",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The name of the room to be created"
+          }
+        }
+      },
+      "CreateTemporaryLock": {
+        "type": "object",
+        "description": "Create temporary lock DTO for creating a new temporary lock.",
+        "required": [
+          "room_id",
+          "time_id",
+          "date"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "The date of the temporary lock"
+          },
+          "room_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "The room ID associated with the temporary lock"
+          },
+          "time_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "The time slot ID associated with the temporary lock"
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "description": "Error response for the API.\n\nThis is returned when an error occurs in the application.",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        }
+      },
+      "HealthCheckResponse": {
+        "type": "object",
+        "description": "Health check response.",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "Status of the health check."
+          }
+        }
+      },
+      "RoomAdmin": {
+        "type": "object",
+        "description": "Admin Room DTO",
+        "required": [
+          "id",
+          "name",
+          "created_at"
+        ],
+        "properties": {
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Creation timestamp of the room"
+          },
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Unique identifier for the room as an integer"
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of the room"
+          }
+        }
+      },
+      "RoomStudent": {
+        "type": "object",
+        "description": "Room DTO",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Unique identifier for the room as an integer"
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of the room"
+          }
+        }
+      },
+      "TemporaryLock": {
+        "type": "object",
+        "description": "Temporary lock DTO.",
+        "required": [
+          "id",
+          "room",
+          "time_slot",
+          "date",
+          "expires_at"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "The date of the temporary lock"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Expiration timestamp for the temporary lock"
+          },
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Unique identifier for the temporary lock"
+          },
+          "room": {
+            "$ref": "#/components/schemas/RoomStudent",
+            "description": "The room associated with the temporary lock"
+          },
+          "time_slot": {
+            "$ref": "#/components/schemas/TimeSlotStudent",
+            "description": "The time slot associated with the temporary lock"
+          }
+        }
+      },
+      "TimeSlotAdmin": {
+        "type": "object",
+        "description": "Admin Time Slot DTO",
+        "required": [
+          "id",
+          "name",
+          "start_time",
+          "end_time",
+          "student_bookable",
+          "created_at",
+          "updated_at"
+        ],
+        "properties": {
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Created at timestamp"
+          },
+          "end_time": {
+            "type": "string",
+            "description": "The end time of the time slot"
+          },
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Unique identifier for the time slot as an integer"
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of the time slot"
+          },
+          "start_time": {
+            "type": "string",
+            "description": "The start time of the time slot"
+          },
+          "student_bookable": {
+            "type": "boolean",
+            "description": "Whether students can book this time slot"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Updated at timestamp"
+          }
+        }
+      },
+      "TimeSlotAdminChangeStudentBookable": {
+        "type": "object",
+        "description": "Admin Time Slot Change student bookable status DTO",
+        "required": [
+          "student_bookable"
+        ],
+        "properties": {
+          "student_bookable": {
+            "type": "boolean",
+            "description": "Whether the time slot is bookable by students"
+          }
+        }
+      },
+      "TimeSlotStudent": {
+        "type": "object",
+        "description": "Time Slot DTO",
+        "required": [
+          "id",
+          "name",
+          "start_time",
+          "end_time",
+          "student_bookable"
+        ],
+        "properties": {
+          "end_time": {
+            "type": "string",
+            "description": "The end time of the time slot"
+          },
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Unique identifier for the time slot as an integer"
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of the time slot"
+          },
+          "start_time": {
+            "type": "string",
+            "description": "The start time of the time slot"
+          },
+          "student_bookable": {
+            "type": "boolean",
+            "description": "Whether students can book this time slot"
+          }
+        }
+      },
+      "WeekdayDto": {
+        "type": "string",
+        "description": "Weekday DTO for serialization and deserialization",
+        "enum": [
+          "Mon",
+          "Tue",
+          "Wed",
+          "Thu",
+          "Fri",
+          "Sat",
+          "Sun"
+        ]
+      }
+    },
+    "securitySchemes": {
+      "session_cookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "id"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Admin - Condition",
+      "description": "Admin condition management"
+    },
+    {
+      "name": "Admin - Booking",
+      "description": "Admin booking management"
+    },
+    {
+      "name": "Admin - Room",
+      "description": "Admin room management"
+    },
+    {
+      "name": "Admin - Time Slot",
+      "description": "Time Slot management for admins"
+    },
+    {
+      "name": "Auth",
+      "description": "Authentication and Authorization"
+    },
+    {
+      "name": "Availability",
+      "description": "Booking creation availability routes"
+    },
+    {
+      "name": "Booking",
+      "description": "Student Booking Management"
+    },
+    {
+      "name": "Condition",
+      "description": "Condition management for students"
+    },
+    {
+      "name": "Health",
+      "description": "Health Check"
+    },
+    {
+      "name": "Room",
+      "description": "Room management for students"
+    },
+    {
+      "name": "Time Slot",
+      "description": "Time Slot management for students"
+    },
+    {
+      "name": "Temporary Lock",
+      "description": "Temporary Lock management for students"
+    }
+  ]
+}

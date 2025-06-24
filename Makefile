@@ -2,6 +2,7 @@ env := .env
 SQLX_OFFLINE ?= true
 VER ?= dev
 
+PROJECT_ROOT := $(shell pwd)
 FRONTEND := frontend
 BACKEND := backend
 STATIC_DIR := static
@@ -133,6 +134,15 @@ build-client:
 
 # --- BACKEND ---
 
+.PHONY: export-openapi
+export-openapi:
+	@echo "📦 Exporting OpenAPI schema..."
+	cd $(BACKEND) && cargo run --bin export-openapi > openapi.json
+
+.PHONY: watch-types
+watch-types:
+	cd $(BACKEND) && cargo watch -i openapi.json -s 'cd $(PROJECT_ROOT) && make generate-types'
+
 .PHONY: sqlx-setup
 sqlx-prepare:
 ifeq ($(DATABASE_URL),)
@@ -192,26 +202,33 @@ generate-licenses:
 	@echo "✅ NOTICE file copied to static directory!"
 	@echo "📝 LICENSES/NOTICE file generation completed!"
 
+.PHONY: generate-types
+generate-types: export-openapi
+	@echo "🔧 Generating TypeScript types from OpenAPI..."
+	npx openapi-typescript $(BACKEND)/openapi.json --output $(FRONTEND)/src/types/api.d.ts
+
 # --- RUN MODES ---
 
 .PHONY: dev
-dev: $(env) npm-i build-client generate-licenses
+dev: $(env) npm-i generate-licenses generate-types
 	rm -rf $(STATIC_DIR) && mkdir -p $(STATIC_DIR) && cp -r $(FRONTEND)/dist/* $(STATIC_DIR)
 	cp NOTICE $(STATIC_DIR)/NOTICE
 	concurrently -k \
 		"cd $(FRONTEND) && npm run dev" \
-		"cd $(BACKEND) && cargo watch -x 'run --bin $(RUST_BIN)'" \
+		"cd $(BACKEND) && cargo watch -i openapi.json -x 'run --bin $(RUST_BIN)'" \
+		"make watch-types"
 
 .PHONY: preview
-preview: $(env) build-client generate-licenses
+preview: $(env) build-client generate-licenses generate-types
 	rm -rf $(STATIC_DIR) && mkdir -p $(STATIC_DIR) && cp -r $(FRONTEND)/dist/* $(STATIC_DIR)
 	cp NOTICE $(STATIC_DIR)/NOTICE
 	concurrently -k \
 		"cd $(FRONTEND) && npm run preview" \
-		"cd $(BACKEND) && cargo watch -x 'run --bin $(RUST_BIN)'"
+		"cd $(BACKEND) && cargo watch -i openapi.json -x 'run --bin $(RUST_BIN)'" \
+		"make watch-types"
 
 .PHONY: build
-build: $(env) build-client sqlx-prepare generate-licenses
+build: $(env) build-client sqlx-prepare generate-licenses generate-types
 	cp NOTICE $(STATIC_DIR)/NOTICE
 	cd $(BACKEND) && cargo build --release --bin $(RUST_BIN)
 
