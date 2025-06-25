@@ -1,19 +1,13 @@
 {
-    "name": "bookr",
-    "private": true,
-    "workspaces": [
-        "frontend"
-    ],
-    "scripts": {
-        "dev": "npm run dev --workspace=frontend",
-        "build": "npm run build --workspace=frontend",
-        "lint": "npm run lint --workspace=frontend",
-        "preview": "npm run preview --workspace=frontend"
-    },
-    "devDependencies": {
-        "openapi-typescript": "^7.8.0"
-    },
-    "dependencies": {
-        "openapi-fetch": "^0.14.0"
-    }
+  "name": "bookr",
+  "private": true,
+  "workspaces": [
+    "frontend"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=frontend",
+    "build": "npm run build --workspace=frontend",
+    "lint": "npm run lint --workspace=frontend",
+    "preview": "npm run preview --workspace=frontend"
+  }
 }

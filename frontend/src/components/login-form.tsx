@@ -9,11 +9,12 @@ import {
 } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-
+import { LoaderCircle } from 'lucide-react';
 
 type LoginFormProps = {
   username: string;
   password: string;
+  loading?: boolean;
   onUsernameChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onPasswordChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onSubmit: (e: React.FormEvent<HTMLFormElement>) => Promise<void>;
@@ -23,6 +24,7 @@ type LoginFormProps = {
 export function LoginForm({
   username,
   password,
+  loading,
   onUsernameChange,
   onPasswordChange,
   onSubmit,
@@ -64,8 +66,15 @@ export function LoginForm({
                     required
                   />
                 </div>
-                <Button type="submit" className="w-full">
-                  Login
+                <Button
+                  type="submit"
+                  disabled={loading || !username || !password}
+                  className="w-full flex items-center justify-center gap-2 transition-all"
+                >
+                  {loading && (
+                    <LoaderCircle className="h-4 w-4 animate-spin" />
+                  )}
+                  {loading ? "Logging in..." : "Login"}
                 </Button>
               </div>
             </div>

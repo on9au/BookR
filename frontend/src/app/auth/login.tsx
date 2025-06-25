@@ -7,23 +7,27 @@ import { toast } from "sonner";
 export default function LoginPage() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false); // spinner on button
   const navigate = useNavigate();
 
   async function handleLogin(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
+    setLoading(true);
+
     try {
-      const { data, error, response } = await client.POST("/auth/login", {
+      const { error, response } = await client.POST("/auth/login", {
         body: { username, password },
       });
 
-      if (data) {
+      if (response.ok) {
         // Successful login
         navigate("/dashboard")
       } else if (response.status === 401) {
         // Unauthorized, wrong credentials
         toast.error("Invalid username or password. Please try again.");
       } else {
+        console.error("Login error:", error, response);
         toast.error(error ? error.error : "An unexpected error occurred. Please try again later.");
       }
     } catch (err) {
@@ -37,27 +41,18 @@ export default function LoginPage() {
 
       }
     }
+
+    setLoading(false);
   }
 
   return (
-    <div className="flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10">
-      <div className="flex w-full max-w-sm flex-col gap-6">
-        <a href="#" className="flex items-center gap-2 self-center font-medium">
-          <div className="text-primary-foreground flex size-8 items-center justify-center rounded-md">
-            <img src="/MDP_LOGO.png" alt="Logo" />
-          </div>
-          <h4 className="font-bold tracking-tight text-primary">
-            BookR
-          </h4>
-        </a>
-        <LoginForm
-          username={username}
-          password={password}
-          onUsernameChange={(e) => setUsername(e.target.value)}
-          onPasswordChange={(e) => setPassword(e.target.value)}
-          onSubmit={handleLogin}
-        />
-      </div>
-    </div>
+    <LoginForm
+      username={username}
+      password={password}
+      loading={loading}
+      onUsernameChange={(e) => setUsername(e.target.value)}
+      onPasswordChange={(e) => setPassword(e.target.value)}
+      onSubmit={handleLogin}
+    />
   );
 }
