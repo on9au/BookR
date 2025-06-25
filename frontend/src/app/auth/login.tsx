@@ -12,18 +12,30 @@ export default function LoginPage() {
   async function handleLogin(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
-    const { data, error, response } = await client.POST("/auth/login", {
-      body: { username, password },
-    });
+    try {
+      const { data, error, response } = await client.POST("/auth/login", {
+        body: { username, password },
+      });
 
-    if (data) {
-      // Successful login
-      navigate("/dashboard")
-    } else if (response.status === 401) {
-      // Unauthorized, wrong credentials
-      toast.error("Invalid username or password. Please try again.");
-    } else {
-      toast.error(error ? error.error : "An unexpected error occurred. Please try again later.");
+      if (data) {
+        // Successful login
+        navigate("/dashboard")
+      } else if (response.status === 401) {
+        // Unauthorized, wrong credentials
+        toast.error("Invalid username or password. Please try again.");
+      } else {
+        toast.error(error ? error.error : "An unexpected error occurred. Please try again later.");
+      }
+    } catch (err) {
+      console.error("Login error:", err);
+
+      // If it is a network error
+      if (err instanceof Error) {
+        toast.error(`Network error: ${err.message}`);
+      } else {
+        toast.error("An unexpected error occurred. Please try again later.");
+
+      }
     }
   }
 
