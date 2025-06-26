@@ -1,6 +1,9 @@
 //! Auth routes.
 
-use axum::{Router, routing::post};
+use axum::{
+    Router,
+    routing::{get, post},
+};
 use utoipa::OpenApi;
 
 use crate::{
@@ -14,11 +17,14 @@ use crate::{
         auth::login,
         auth::register,
         auth::logout,
+        auth::session,
     ),
     components(
         schemas(
             dto::AuthCredentials,
             dto::AuthRegister,
+            dto::User,
+            dto::UserRole,
         )
     ),
     tags(
@@ -32,4 +38,5 @@ pub fn routes() -> Router<AppState> {
         .route("/login", post(auth::login))
         .route("/register", post(auth::register))
         .route("/logout", post(auth::logout))
+        .route("/session", get(auth::session))
 }

@@ -1416,6 +1416,52 @@
         }
       }
     },
+    "/auth/session": {
+      "get": {
+        "tags": [
+          "Auth"
+        ],
+        "description": "Get current user session",
+        "operationId": "session",
+        "responses": {
+          "200": {
+            "description": "Session retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/User"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
+      }
+    },
     "/availability/rooms": {
       "get": {
         "tags": [
@@ -3150,6 +3196,49 @@
             "description": "Whether students can book this time slot"
           }
         }
+      },
+      "User": {
+        "type": "object",
+        "description": "User session DTO.",
+        "required": [
+          "id",
+          "name",
+          "role",
+          "created_at",
+          "updated_at"
+        ],
+        "properties": {
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Created at timestamp"
+          },
+          "id": {
+            "type": "string",
+            "description": "Unique identifier for the user.\nString format to follow the school's user ID format.\n\ne.g. `ABC0001`"
+          },
+          "name": {
+            "type": "string",
+            "description": "A student's full name"
+          },
+          "role": {
+            "$ref": "#/components/schemas/UserRole",
+            "description": "A student's role in the system"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Updated at timestamp"
+          }
+        }
+      },
+      "UserRole": {
+        "type": "string",
+        "description": "User role enum DTO.",
+        "enum": [
+          "Student",
+          "Admin"
+        ]
       },
       "WeekdayDto": {
         "type": "string",

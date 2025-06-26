@@ -20,3 +20,24 @@ impl From<dto::AuthRegister> for domain::AuthRegister {
         }
     }
 }
+
+impl From<domain::User> for dto::User {
+    fn from(user: domain::User) -> Self {
+        Self {
+            id: user.id.to_string(),
+            name: user.name,
+            role: user.role.into(),
+            created_at: user.created_at,
+            updated_at: user.updated_at,
+        }
+    }
+}
+
+impl From<domain::UserRole> for dto::UserRole {
+    fn from(role: domain::UserRole) -> Self {
+        match role {
+            domain::UserRole::Student => Self::Student,
+            domain::UserRole::Admin => Self::Admin,
+        }
+    }
+}

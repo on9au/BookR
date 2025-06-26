@@ -1,19 +1,25 @@
 import { createBrowserRouter } from "react-router";
-import Layout from "./layout";
+import RootLayout from "./layout";
 import LoginPage from "./auth/login";
 import RegisterPage from "./auth/register";
 import AuthLayout from "./auth/layout";
 import ErrorElement from "./error-element";
+import Root from "./root";
 
 export const router = createBrowserRouter([
   {
     path: "/",
-    element: <Layout />,
+    element: <RootLayout />,
+    errorElement: <ErrorElement />,
     children: [
       // Auth routes
       {
         element: <AuthLayout />,
         children: [
+          {
+            index: true,
+            element: <Root />,
+          },
           {
             path: "/login",
             element: <LoginPage />,
@@ -26,6 +32,5 @@ export const router = createBrowserRouter([
         ],
       }
     ],
-    errorElement: <ErrorElement />
   },
 ]);

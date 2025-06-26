@@ -298,6 +298,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/session": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Get current user session */
+        get: operations["session"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/availability/rooms": {
         parameters: {
             query?: never;
@@ -953,6 +970,33 @@ export interface components {
             /** @description Whether students can book this time slot */
             student_bookable: boolean;
         };
+        /** @description User session DTO. */
+        User: {
+            /**
+             * Format: date-time
+             * @description Created at timestamp
+             */
+            created_at: string;
+            /** @description Unique identifier for the user.
+             *     String format to follow the school's user ID format.
+             *
+             *     e.g. `ABC0001` */
+            id: string;
+            /** @description A student's full name */
+            name: string;
+            /** @description A student's role in the system */
+            role: components["schemas"]["UserRole"];
+            /**
+             * Format: date-time
+             * @description Updated at timestamp
+             */
+            updated_at: string;
+        };
+        /**
+         * @description User role enum DTO.
+         * @enum {string}
+         */
+        UserRole: "Student" | "Admin";
         /**
          * @description Weekday DTO for serialization and deserialization
          * @enum {string}
@@ -2055,6 +2099,44 @@ export interface operations {
             };
             /** @description User already exists */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    session: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Session retrieved successfully */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["User"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };

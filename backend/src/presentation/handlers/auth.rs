@@ -96,3 +96,25 @@ pub async fn logout(mut auth_session: AuthSession) -> Result<StatusCode, AppErro
         Err(axum_login::Error::Session(e)) => Err(AppError::Internal(e.into())),
     }
 }
+
+#[utoipa::path(
+    get,
+    path = "/auth/session",
+    description = "Get current user session",
+    responses(
+        (status = 200, description = "Session retrieved successfully", body = dto::User),
+        (status = 401, description = "Unauthorized", body = ErrorResponse),
+        (status = 500, description = "Internal server error", body = ErrorResponse)
+    ),
+    security(
+        ("session_cookie" = [])
+    ),
+    tag = "Auth"
+)]
+#[allow(clippy::unused_async)]
+pub async fn session(auth_session: AuthSession) -> Result<Json<dto::User>, AppError> {
+    // Get the current user session
+    auth_session
+        .user
+        .map_or_else(|| Err(AppError::Unauthorized), |user| Ok(Json(user.into())))
+}
