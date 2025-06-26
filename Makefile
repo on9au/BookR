@@ -211,8 +211,6 @@ generate-types: export-openapi
 
 .PHONY: dev
 dev: $(env) npm-i generate-licenses generate-types
-	rm -rf $(STATIC_DIR) && mkdir -p $(STATIC_DIR) && cp -r $(FRONTEND)/dist/* $(STATIC_DIR)
-	cp NOTICE $(STATIC_DIR)/NOTICE
 	concurrently -k \
 		"cd $(FRONTEND) && npm run dev" \
 		"cd $(BACKEND) && cargo watch -i openapi.json -x 'run --bin $(RUST_BIN)'" \
@@ -224,8 +222,7 @@ preview: $(env) build-client generate-licenses generate-types
 	cp NOTICE $(STATIC_DIR)/NOTICE
 	concurrently -k \
 		"cd $(FRONTEND) && npm run preview" \
-		"cd $(BACKEND) && cargo watch -i openapi.json -x 'run --bin $(RUST_BIN)'" \
-		"make watch-types"
+		"cd $(BACKEND) && cargo run --release --bin $(RUST_BIN)"
 
 .PHONY: build
 build: $(env) build-client sqlx-prepare generate-licenses generate-types
