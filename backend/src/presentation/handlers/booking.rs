@@ -24,7 +24,7 @@ use crate::{
     responses(
         (status = 200, description = "List of bookings", body = dto::BookingListStudent),
         (status = 401, description = "Unauthorized", body = ErrorResponse),
-        (status = 500, description = "Internal server error", body = ErrorResponse)
+        (status = 500, description = "Internal server error")
     ),
     security(
         ("session_cookie" = [])
@@ -90,7 +90,7 @@ pub async fn get_bookings(
         (status = 401, description = "Unauthorized", body = ErrorResponse),
         (status = 403, description = "Forbidden - booking does not belong to user", body = ErrorResponse),
         (status = 404, description = "Booking not found", body = ErrorResponse),
-        (status = 500, description = "Internal server error", body = ErrorResponse)
+        (status = 500, description = "Internal server error")
     ),
     security(
         ("session_cookie" = [])
@@ -143,7 +143,7 @@ pub async fn get_booking(
         (status = 401, description = "Unauthorized", body = ErrorResponse),
         (status = 403, description = "Forbidden - booking does not belong to user", body = ErrorResponse),
         (status = 404, description = "Booking not found", body = ErrorResponse),
-        (status = 500, description = "Internal server error", body = ErrorResponse)
+        (status = 500, description = "Internal server error")
     ),
     security(
         ("session_cookie" = [])

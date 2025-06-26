@@ -20,7 +20,7 @@ use crate::{
         (status = 200, description = "List of time slots", body = [dto::TimeSlotAdmin]),
         (status = 401, description = "Unauthorized", body = ErrorResponse),
         (status = 403, description = "Forbidden", body = ErrorResponse),
-        (status = 500, description = "Internal server error", body = ErrorResponse)
+        (status = 500, description = "Internal server error")
     ),
     security(
         ("session_cookie" = [])
@@ -48,7 +48,7 @@ pub async fn get_time_slots(
         (status = 404, description = "Room not found", body = ErrorResponse),
         (status = 401, description = "Unauthorized", body = ErrorResponse),
         (status = 403, description = "Forbidden", body = ErrorResponse),
-        (status = 500, description = "Internal server error", body = ErrorResponse)
+        (status = 500, description = "Internal server error")
     ),
     security(
         ("session_cookie" = [])
@@ -85,7 +85,7 @@ pub async fn get_time_slot_by_id(
         (status = 401, description = "Unauthorized", body = ErrorResponse),
         (status = 403, description = "Forbidden", body = ErrorResponse),
         (status = 404, description = "Time slot not found", body = ErrorResponse),
-        (status = 500, description = "Internal server error", body = ErrorResponse)
+        (status = 500, description = "Internal server error")
     ),
     security(
         ("session_cookie" = [])
@@ -118,7 +118,7 @@ pub async fn change_student_bookable(
         (status = 401, description = "Unauthorized", body = ErrorResponse),
         (status = 403, description = "Forbidden", body = ErrorResponse),
         (status = 404, description = "Time slot not found", body = ErrorResponse),
-        (status = 500, description = "Internal server error", body = ErrorResponse)
+        (status = 500, description = "Internal server error")
     ),
     security(
         ("session_cookie" = [])

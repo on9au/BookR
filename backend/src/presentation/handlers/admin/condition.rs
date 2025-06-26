@@ -15,7 +15,7 @@ use crate::{
     responses(
         (status = 200, description = "Get all conditions", body = [dto::ConditionAdmin]),
         (status = 401, description = "Unauthorized", body = ErrorResponse),
-        (status = 500, description = "Internal server error", body = ErrorResponse)
+        (status = 500, description = "Internal server error")
     ),
     security(
         ("session_cookie" = [])
@@ -43,7 +43,7 @@ pub async fn get_conditions(
         (status = 201, description = "Condition created successfully", body = dto::ConditionAdmin),
         (status = 400, description = "Bad request - validation error", body = ErrorResponse),
         (status = 401, description = "Unauthorized", body = ErrorResponse),
-        (status = 500, description = "Internal server error", body = ErrorResponse)
+        (status = 500, description = "Internal server error")
     ),
     security(
         ("session_cookie" = [])
@@ -83,7 +83,7 @@ pub async fn create_condition(
         (status = 200, description = "Get condition by ID", body = dto::ConditionAdmin),
         (status = 401, description = "Unauthorized", body = ErrorResponse),
         (status = 404, description = "Condition not found", body = ErrorResponse),
-        (status = 500, description = "Internal server error", body = ErrorResponse)
+        (status = 500, description = "Internal server error")
     ),
     security(
         ("session_cookie" = [])
@@ -119,7 +119,7 @@ pub async fn get_condition_by_id(
         (status = 204, description = "Condition deleted successfully"),
         (status = 401, description = "Unauthorized", body = ErrorResponse),
         (status = 404, description = "Condition not found", body = ErrorResponse),
-        (status = 500, description = "Internal server error", body = ErrorResponse)
+        (status = 500, description = "Internal server error")
     ),
     security(
         ("session_cookie" = [])

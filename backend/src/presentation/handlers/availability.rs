@@ -20,7 +20,7 @@ use crate::{
     responses(
         (status = 200, description = "List of time slots and their availability", body = [dto::AvailabilityTimeSlot]),
         (status = 401, description = "Unauthorized", body = ErrorResponse),
-        (status = 500, description = "Internal error", body = ErrorResponse)
+        (status = 500, description = "Internal server error")
     ),
     security(
         ("session_cookie" = [])
@@ -57,7 +57,7 @@ pub async fn get_available_time_slots(
     responses(
         (status = 200, description = "List of rooms and their availability", body = [dto::AvailabilityRoom]),
         (status = 401, description = "Unauthorized", body = ErrorResponse),
-        (status = 500, description = "Internal error", body = ErrorResponse)
+        (status = 500, description = "Internal server error")
     ),
     security(
         ("session_cookie" = [])

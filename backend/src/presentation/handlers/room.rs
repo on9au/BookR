@@ -19,7 +19,7 @@ use crate::{
     responses(
         (status = 200, description = "List of rooms", body = [dto::RoomStudent]),
         (status = 401, description = "Unauthorized", body = ErrorResponse),
-        (status = 500, description = "Internal server error", body = ErrorResponse)
+        (status = 500, description = "Internal server error")
     ),
     security(
         ("session_cookie" = [])
@@ -46,7 +46,7 @@ pub async fn get_rooms(
         (status = 200, description = "Room details", body = dto::RoomStudent),
         (status = 404, description = "Room not found", body = ErrorResponse),
         (status = 401, description = "Unauthorized", body = ErrorResponse),
-        (status = 500, description = "Internal server error", body = ErrorResponse)
+        (status = 500, description = "Internal server error")
     ),
     security(
         ("session_cookie" = [])

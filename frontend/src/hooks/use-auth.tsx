@@ -14,7 +14,7 @@ export function useLogin() {
     onError: (err) => {
       console.error("Login error", err);
 
-      toast.error(err.error || "An unexpected error occurred. Please try again later.");
+      toast.error(err?.error ?? "An unexpected error occurred. Please try again later.");
     },
   });
 }
@@ -31,7 +31,7 @@ export function useRegister() {
     onError: (err) => {
       console.error("Registration error", err);
 
-      toast.error(err.error || "An unexpected error occurred. Please try again later.");
+      toast.error(err?.error ?? "An unexpected error occurred. Please try again later.");
     },
   });
 }
@@ -48,8 +48,7 @@ export function useLogout() {
     onError: (err) => {
       console.error("Logout error", err);
 
-      toast.error(err.error || "An unexpected error occurred. Please try again later.");
-
+      toast.error(err?.error ?? "An unexpected error occurred. Please try again later.");
     },
   });
 }

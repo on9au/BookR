@@ -26,7 +26,7 @@ use crate::{
         (status = 401, description = "Unauthorized", body = ErrorResponse),
         (status = 403, description = "Forbidden - user does not have permission to access this lock", body = ErrorResponse),
         (status = 404, description = "Temporary lock expired or not found", body = ErrorResponse),
-        (status = 500, description = "Internal server error", body = ErrorResponse)
+        (status = 500, description = "Internal server error")
     ),
     security(
         ("session_cookie" = [])
@@ -91,7 +91,7 @@ pub async fn get_temporary_lock_by_id(
         (status = 201, description = "Temporary lock created successfully", body = dto::TemporaryLock),
         (status = 401, description = "Unauthorized", body = ErrorResponse),
         (status = 409, description = "Conflict - lock already exists or booking conflict", body = ErrorResponse),
-        (status = 500, description = "Internal server error", body = ErrorResponse)
+        (status = 500, description = "Internal server error")
     ),
     security(
         ("session_cookie" = [])

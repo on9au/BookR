@@ -19,7 +19,7 @@ use crate::{
             ("Set-Cookie" = String, description = "Session cookie named 'id' set on successful login")
         )),
         (status = 401, description = "Invalid credentials", body = ErrorResponse),
-        (status = 500, description = "Internal server error", body = ErrorResponse)
+        (status = 500, description = "Internal server error")
     ),
     tag = "Auth"
 )]
@@ -55,7 +55,7 @@ pub async fn login(
         (status = 409, description = "User already exists", body = ErrorResponse),
         (status = 404, description = "User not found after creation. Try login again.", body = ErrorResponse),
         (status = 400, description = "Password Policy Violation", body = ErrorResponse),
-        (status = 500, description = "Internal server error", body = ErrorResponse)
+        (status = 500, description = "Internal server error")
     ),
     tag = "Auth"
 )]
@@ -81,7 +81,7 @@ pub async fn register(
     description = "User logout endpoint",
     responses(
         (status = 200, description = "Logout successful"),
-        (status = 500, description = "Internal server error", body = ErrorResponse)
+        (status = 500, description = "Internal server error")
     ),
     security(
         ("session_cookie" = [])
@@ -104,7 +104,7 @@ pub async fn logout(mut auth_session: AuthSession) -> Result<StatusCode, AppErro
     responses(
         (status = 200, description = "Session retrieved successfully", body = dto::User),
         (status = 401, description = "Unauthorized", body = ErrorResponse),
-        (status = 500, description = "Internal server error", body = ErrorResponse)
+        (status = 500, description = "Internal server error")
     ),
     security(
         ("session_cookie" = [])

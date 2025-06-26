@@ -17,7 +17,7 @@ use crate::{
     responses(
         (status = 200, description = "Get all conditions", body = [dto::ConditionStudent]),
         (status = 401, description = "Unauthorized", body = ErrorResponse),
-        (status = 500, description = "Internal server error", body = ErrorResponse)
+        (status = 500, description = "Internal server error")
     ),
     security(
         ("session_cookie" = [])
@@ -46,7 +46,7 @@ pub async fn get_all_conditions(
         (status = 200, description = "Get condition by ID", body = dto::ConditionStudent),
         (status = 401, description = "Unauthorized", body = ErrorResponse),
         (status = 404, description = "Condition not found", body = ErrorResponse),
-        (status = 500, description = "Internal server error", body = ErrorResponse)
+        (status = 500, description = "Internal server error")
     ),
     security(
         ("session_cookie" = [])
