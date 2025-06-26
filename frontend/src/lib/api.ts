@@ -2,10 +2,24 @@
 import createFetchClient from "openapi-fetch";
 import createClient from "openapi-react-query";
 import type { paths } from "@/types/api";
+import { QueryClient } from "@tanstack/react-query";
 
+// Fetch client for the API. Uses the OpenAPI schema automatically generated from the backend.
 export const client = createFetchClient<paths>({
   baseUrl: "/api", // using vite proxy (or nginx proxy in production)
   credentials: "include", // for cookie auth
 });
 
-export const reactQueryClient = createClient(client)
+// React Query client for the API. Built from the OpenAPI schema.
+export const $api = createClient(client)
+
+// React Query client instance for managing API requests and caching.
+export const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 60_000,
+      refetchOnWindowFocus: false,
+      retry: 3,
+    },
+  },
+});

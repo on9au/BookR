@@ -5,6 +5,9 @@ import RegisterPage from "./auth/register";
 import AuthLayout from "./auth/layout";
 import ErrorElement from "./error-element";
 import Root from "./root";
+import RequireAuth from "./require-auth";
+import StudentLayout from "./student/layout";
+import RequireNoAuth from "./require-unauth";
 
 export const router = createBrowserRouter([
   {
@@ -14,7 +17,11 @@ export const router = createBrowserRouter([
     children: [
       // Auth routes
       {
-        element: <AuthLayout />,
+        element: (
+          <RequireNoAuth>
+            <AuthLayout />
+          </RequireNoAuth>
+        ),
         children: [
           {
             index: true,
@@ -30,6 +37,15 @@ export const router = createBrowserRouter([
           }
 
         ],
+      },
+      // Student routes
+      {
+        path: "/student",
+        element: (
+          <RequireAuth>
+            <StudentLayout />
+          </RequireAuth>
+        ),
       }
     ],
   },
