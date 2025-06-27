@@ -8,6 +8,9 @@ import Root from "./root";
 import RequireAuth from "./require-auth";
 import StudentLayout from "./student/layout";
 import RequireNoAuth from "./require-unauth";
+import LogoutPage from "./auth/logout";
+import AdminLayout from "./admin/layout";
+import RequireRole from "./require-role";
 
 export const router = createBrowserRouter([
   {
@@ -15,7 +18,7 @@ export const router = createBrowserRouter([
     element: <RootLayout />,
     errorElement: <ErrorElement />,
     children: [
-      // Auth routes
+      // Guarded Auth routes
       {
         element: (
           <RequireNoAuth>
@@ -38,6 +41,18 @@ export const router = createBrowserRouter([
 
         ],
       },
+      // Unguarded Auth routes
+      {
+        element: (
+          <AuthLayout />
+        ),
+        children: [
+          {
+            path: "/logout",
+            element: <LogoutPage />,
+          }
+        ]
+      },
       // Student routes
       {
         path: "/student",
@@ -46,6 +61,15 @@ export const router = createBrowserRouter([
             <StudentLayout />
           </RequireAuth>
         ),
+      },
+      // Admin routes
+      {
+        path: "/admin",
+        element: (
+          <RequireRole role="Admin">
+            <AdminLayout />
+          </RequireRole>
+        )
       }
     ],
   },

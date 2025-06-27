@@ -1,15 +1,20 @@
 import { queryClient, $api } from "@/lib/api";
-import { useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 import { toast } from "sonner";
 
 // Login hook
+// This also handles redirecting the user to the page they were trying to access before logging in.
 export function useLogin() {
+  const location = useLocation();
   const navigate = useNavigate();
+
+  // Get the path the user was trying to visit, if any
+  const from = location.state?.from?.pathname || "/student/dashboard";
 
   return $api.useMutation("post", "/auth/login", {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["get", "/auth/session"] });
-      navigate("/student/dashboard"); // or wherever
+      navigate(from, { replace: true });
     },
     onError: (err) => {
       console.error("Login error", err);
