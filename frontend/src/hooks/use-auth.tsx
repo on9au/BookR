@@ -48,7 +48,7 @@ export function useLogout() {
     onError: (err) => {
       console.error("Logout error", err);
 
-      toast.error(err?.error ?? "An unexpected error occurred. Please try again later.");
+      toast.error("An unexpected error occurred. Please try again later.");
     },
   });
 }

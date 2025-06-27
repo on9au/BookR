@@ -10,6 +10,25 @@ export const client = createFetchClient<paths>({
   credentials: "include", // for cookie auth
 });
 
+// Middleware to return errors if the response is not OK
+// Fixes an issue where client doesnt throw errors unless a response from the API is received
+client.use({
+  async onResponse({ response }) {
+    if (!response.ok) {
+      const text = await response.text();
+      let error: unknown;
+      try {
+        error = JSON.parse(text);
+      } catch {
+        error = new Error(`Unexpected HTTP ${response.status}: ${text || "no body"}`);
+      }
+      throw error;
+    }
+
+    return response;
+  }
+});
+
 // React Query client for the API. Built from the OpenAPI schema.
 export const $api = createClient(client)
 
@@ -19,7 +38,7 @@ export const queryClient = new QueryClient({
     queries: {
       staleTime: 60_000,
       refetchOnWindowFocus: false,
-      retry: 3,
+      retry: 0,
     },
   },
 });
