@@ -11,6 +11,8 @@ import RequireNoAuth from "./require-unauth";
 import LogoutPage from "./auth/logout";
 import AdminLayout from "./admin/layout";
 import RequireRole from "./require-role";
+import DashboardPage from "./student/dashboard";
+import BookingsPage from "./student/bookings";
 
 export const router = createBrowserRouter([
   {
@@ -61,6 +63,26 @@ export const router = createBrowserRouter([
             <StudentLayout />
           </RequireAuth>
         ),
+        children: [
+          {
+            path: "dashboard",
+            element: <DashboardPage />,
+            handle: { breadcrumb: "Dashboard" },
+          },
+          {
+            path: "bookings",
+            element: <BookingsPage />,
+            handle: { breadcrumb: "My Bookings" },
+            children: [
+              {
+                path: ":bookingId",
+                element: <div>test</div>,
+                handle: { breadcrumb: "Booking Details" },
+              }
+            ]
+          },
+
+        ]
       },
       // Admin routes
       {

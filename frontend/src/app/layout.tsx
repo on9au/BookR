@@ -3,7 +3,7 @@ import { Toaster } from "sonner";
 
 export default function RootLayout() {
   return (
-    <div className=" overscroll-none font-sans antialiased">
+    <div className="font-sans antialiased">
       <Toaster richColors />
       <Outlet />
     </div>
