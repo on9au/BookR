@@ -9,7 +9,9 @@ export default function StudentLayout() {
       <StudentSidebar />
       <SidebarInset>
         <Header />
-        <Outlet />
+        <div className="gap-4 p-4 flex flex-1 flex-col">
+          <Outlet />
+        </div>
       </SidebarInset>
     </SidebarProvider >
   )
