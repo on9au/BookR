@@ -11,7 +11,7 @@ import RequireNoAuth from "./require-unauth";
 import LogoutPage from "./auth/logout";
 import AdminLayout from "./admin/layout";
 import RequireRole from "./require-role";
-import DashboardPage from "./student/dashboard";
+import HomePage from "./student/home";
 import BookingsPage from "./student/bookings";
 
 export const router = createBrowserRouter([
@@ -66,8 +66,8 @@ export const router = createBrowserRouter([
         children: [
           {
             path: "dashboard",
-            element: <DashboardPage />,
-            handle: { breadcrumb: "Dashboard" },
+            element: <HomePage />,
+            handle: { breadcrumb: "Home" },
           },
           {
             path: "bookings",
