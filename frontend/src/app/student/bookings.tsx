@@ -1,3 +1,4 @@
+import BookingHistory from "@/components/tables/booking-history"
 import { Outlet, useMatch } from "react-router"
 
 // Student My Booking Page
@@ -9,6 +10,6 @@ export default function BookingsPage() {
   }
 
   return (
-    <>hello world</>
+    <BookingHistory />
   )
 }

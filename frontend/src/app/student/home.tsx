@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import UpcomingBookings from "@/components/upcoming-bookings";
+import UpcomingBookings from "@/components/tables/upcoming-bookings";
 import UserGreeting from "@/components/user-greeting";
 import { List, Plus } from "lucide-react";
 import { Link } from "react-router";

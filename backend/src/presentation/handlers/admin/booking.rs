@@ -22,7 +22,7 @@ use crate::{
     path = "/admin/bookings",
     description = "Get all bookings",
     responses(
-        (status = 200, description = "List of bookings", body = dto::BookingListAdmin),
+        (status = 200, description = "List of bookings", body = [dto::BookingAdmin]),
         (status = 401, description = "Unauthorized", body = ErrorResponse),
         (status = 403, description = "Forbidden", body = ErrorResponse),
         (status = 500, description = "Internal server error")
@@ -34,42 +34,37 @@ use crate::{
 )]
 pub async fn get_bookings(
     State(app_state): State<AppState>,
-) -> Result<Json<dto::BookingListAdmin>, AppError> {
-    // Fetch bookings for the user
+) -> Result<Json<Vec<dto::BookingAdmin>>, AppError> {
+    // Fetch bookings
     let bookings = app_state.booking_admin_service.get_all_bookings().await?;
 
     // Get all room IDs referenced in the bookings
     let room_ids: Vec<domain::RoomId> = collect_unique_ids(&bookings, |b| b.room_id);
 
-    // Create a hashmap of room IDs to room DTOs.
-    let room_map: HashMap<i64, dto::RoomAdmin> = app_state
-        .room_service
-        .get_rooms_by_ids(&room_ids)
-        .await?
-        .into_iter()
-        .map(|(id, room)| (id.into(), room.into()))
-        .collect();
+    // Create a hashmap of room IDs to rooms.
+    let room_map: HashMap<domain::RoomId, domain::Room> =
+        app_state.room_service.get_rooms_by_ids(&room_ids).await?;
 
     // Get all time slot IDs referenced in the bookings
     let time_ids: Vec<domain::TimeId> = collect_unique_ids(&bookings, |b| b.time_id);
 
-    // Create a hashmap of time slot IDs to time slot DTOs.
-    let time_map: HashMap<i64, dto::TimeSlotAdmin> = app_state
+    // Create a hashmap of time slot IDs to time slots.
+    let time_map: HashMap<domain::TimeId, domain::TimeSlot> = app_state
         .time_slot_service
         .get_time_slots_by_ids(&time_ids)
-        .await?
-        .into_iter()
-        .map(|(id, time_slot)| (id.into(), time_slot.into()))
-        .collect();
+        .await?;
 
     // Convert domain bookings to DTOs
-    let dto_bookings: Vec<dto::BookingAdmin> = bookings.into_iter().map(Into::into).collect();
+    let dto_bookings: Vec<dto::BookingAdmin> = bookings
+        .into_iter()
+        .map(|booking| {
+            let room = room_map.get(&booking.room_id);
+            let time = time_map.get(&booking.time_id);
+            (booking, room, time).into()
+        })
+        .collect();
 
-    Ok(Json(dto::BookingListAdmin {
-        bookings: dto_bookings,
-        rooms: room_map,
-        times: time_map,
-    }))
+    Ok(Json(dto_bookings))
 }
 
 #[utoipa::path(
@@ -254,7 +249,7 @@ pub async fn create_admin_blockout(
     description = "Determine conflicting bookings for a given blockout",
     request_body = dto::BookingBlockoutAdminCreator,
     responses(
-        (status = 200, description = "List of conflicting bookings", body = dto::BookingListAdmin),
+        (status = 200, description = "List of conflicting bookings", body = [dto::BookingAdmin]),
         (status = 401, description = "Unauthorized", body = ErrorResponse),
         (status = 403, description = "Forbidden", body = ErrorResponse),
         (status = 500, description = "Internal server error")
@@ -267,7 +262,7 @@ pub async fn create_admin_blockout(
 pub async fn determine_blockout_availability(
     State(app_state): State<AppState>,
     Json(payload): Json<dto::BookingBlockoutAdminCreator>,
-) -> Result<Json<dto::BookingListAdmin>, AppError> {
+) -> Result<Json<Vec<dto::BookingAdmin>>, AppError> {
     // Detect conflicting bookings for the provided blockout payload
     let conflicting_bookings = app_state
         .booking_admin_service
@@ -277,34 +272,28 @@ pub async fn determine_blockout_availability(
     // Get all room IDs referenced in the bookings
     let room_ids: Vec<domain::RoomId> = collect_unique_ids(&conflicting_bookings, |b| b.room_id);
 
-    // Create a hashmap of room IDs to room DTOs.
-    let room_map: HashMap<i64, dto::RoomAdmin> = app_state
-        .room_service
-        .get_rooms_by_ids(&room_ids)
-        .await?
-        .into_iter()
-        .map(|(id, room)| (id.into(), room.into()))
-        .collect();
+    // Create a hashmap of room IDs to rooms.
+    let room_map: HashMap<domain::RoomId, domain::Room> =
+        app_state.room_service.get_rooms_by_ids(&room_ids).await?;
 
     // Get all time slot IDs referenced in the bookings
     let time_ids: Vec<domain::TimeId> = collect_unique_ids(&conflicting_bookings, |b| b.time_id);
 
-    // Create a hashmap of time slot IDs to time slot DTOs.
-    let time_map: HashMap<i64, dto::TimeSlotAdmin> = app_state
+    // Create a hashmap of time slot IDs to time slots.
+    let time_map: HashMap<domain::TimeId, domain::TimeSlot> = app_state
         .time_slot_service
         .get_time_slots_by_ids(&time_ids)
-        .await?
-        .into_iter()
-        .map(|(id, time_slot)| (id.into(), time_slot.into()))
-        .collect();
+        .await?;
 
     // Convert domain bookings to DTOs
-    let dto_bookings: Vec<dto::BookingAdmin> =
-        conflicting_bookings.into_iter().map(Into::into).collect();
+    let dto_bookings: Vec<dto::BookingAdmin> = conflicting_bookings
+        .into_iter()
+        .map(|booking| {
+            let room = room_map.get(&booking.room_id);
+            let time = time_map.get(&booking.time_id);
+            (booking, room, time).into()
+        })
+        .collect();
 
-    Ok(Json(dto::BookingListAdmin {
-        bookings: dto_bookings,
-        rooms: room_map,
-        times: time_map,
-    }))
+    Ok(Json(dto_bookings))
 }

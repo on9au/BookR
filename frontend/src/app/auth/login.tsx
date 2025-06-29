@@ -1,4 +1,4 @@
-import { LoginForm } from "@/components/login-form";
+import { LoginForm } from "@/components/auth/login-form";
 import { useLogin } from "@/hooks/use-auth";
 import { useState } from "react";
 

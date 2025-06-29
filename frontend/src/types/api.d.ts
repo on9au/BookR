@@ -633,25 +633,17 @@ export interface components {
              * @description The date of the booking
              */
             date: string;
-            /** @description The details of the booking */
-            details: components["schemas"]["BookingDetails"];
             /**
              * Format: int64
              * @description Unique identifier for the booking as an integer
              */
             id: number;
-            /**
-             * Format: int64
-             * @description The room
-             */
-            room_id: number;
+            /** @description The room name */
+            room_name?: string | null;
             /** @description The status of the booking */
             status: components["schemas"]["BookingStatus"];
-            /**
-             * Format: int64
-             * @description The time slot of the booking
-             */
-            time_id: number;
+            /** @description The time slot name of the booking */
+            time_slot_name?: string | null;
             /**
              * Format: date-time
              * @description Updated at timestamp
@@ -754,32 +746,6 @@ export interface components {
             /** @description Requirements for the booking */
             requirements: string;
         };
-        /** @description List of Booking DTOs for admin bookings. */
-        BookingListAdmin: {
-            /** @description List of bookings */
-            bookings: components["schemas"]["BookingAdmin"][];
-            /** @description List of rooms referenced by the bookings */
-            rooms: {
-                [key: string]: components["schemas"]["RoomAdmin"];
-            };
-            /** @description List of time slots referenced by the bookings */
-            times: {
-                [key: string]: components["schemas"]["TimeSlotAdmin"];
-            };
-        };
-        /** @description List of Booking DTOs for student bookings. */
-        BookingListStudent: {
-            /** @description List of bookings */
-            bookings: components["schemas"]["BookingStudent"][];
-            /** @description List of rooms referenced by the bookings */
-            rooms: {
-                [key: string]: components["schemas"]["RoomStudent"];
-            };
-            /** @description List of time slots referenced by the bookings */
-            times: {
-                [key: string]: components["schemas"]["TimeSlotStudent"];
-            };
-        };
         /**
          * @description Booking Status enum DTO
          * @enum {string}
@@ -792,25 +758,17 @@ export interface components {
              * @description The date of the booking
              */
             date: string;
-            /** @description The details of the booking */
-            details: components["schemas"]["BookingDetails"];
             /**
              * Format: int64
              * @description Unique identifier for the booking as an integer
              */
             id: number;
-            /**
-             * Format: int64
-             * @description The room
-             */
-            room_id: number;
+            /** @description The room name */
+            room_name?: string | null;
             /** @description The status of the booking */
             status: components["schemas"]["BookingStatus"];
-            /**
-             * Format: int64
-             * @description The time slot of the booking
-             */
-            time_id: number;
+            /** @description The time slot name of the booking */
+            time_slot_name?: string | null;
         };
         /** @description Admin Condition DTO */
         ConditionAdmin: {
@@ -1026,7 +984,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BookingListAdmin"];
+                    "application/json": components["schemas"]["BookingAdmin"][];
                 };
             };
             /** @description Unauthorized */
@@ -1124,7 +1082,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BookingListAdmin"];
+                    "application/json": components["schemas"]["BookingAdmin"][];
                 };
             };
             /** @description Unauthorized */
@@ -2204,7 +2162,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BookingListStudent"];
+                    "application/json": components["schemas"]["BookingStudent"][];
                 };
             };
             /** @description Unauthorized */

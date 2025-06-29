@@ -22,7 +22,7 @@ use crate::{
     path = "/bookings",
     description = "Get all bookings for the authenticated user",
     responses(
-        (status = 200, description = "List of bookings", body = dto::BookingListStudent),
+        (status = 200, description = "List of bookings", body = [dto::BookingStudent]),
         (status = 401, description = "Unauthorized", body = ErrorResponse),
         (status = 500, description = "Internal server error")
     ),
@@ -34,7 +34,7 @@ use crate::{
 pub async fn get_bookings(
     State(app_state): State<AppState>,
     auth_session: AuthSession,
-) -> Result<Json<dto::BookingListStudent>, AppError> {
+) -> Result<Json<Vec<dto::BookingStudent>>, AppError> {
     // Get the user ID from the session
     let user_id = auth_session.user.ok_or(AppError::Unauthorized)?;
 
@@ -47,35 +47,30 @@ pub async fn get_bookings(
     // Get all room IDs referenced in the bookings
     let room_ids: Vec<domain::RoomId> = collect_unique_ids(&bookings, |b| b.room_id);
 
-    // Create a hashmap of room IDs to room DTOs.
-    let room_map: HashMap<i64, dto::RoomStudent> = app_state
-        .room_service
-        .get_rooms_by_ids(&room_ids)
-        .await?
-        .into_iter()
-        .map(|(id, room)| (id.into(), room.into()))
-        .collect();
+    // Create a hashmap of room IDs to rooms.
+    let room_map: HashMap<domain::RoomId, domain::Room> =
+        app_state.room_service.get_rooms_by_ids(&room_ids).await?;
 
     // Get all time slot IDs referenced in the bookings
     let time_ids: Vec<domain::TimeId> = collect_unique_ids(&bookings, |b| b.time_id);
 
-    // Create a hashmap of time slot IDs to time slot DTOs.
-    let time_map: HashMap<i64, dto::TimeSlotStudent> = app_state
+    // Create a hashmap of time slot IDs to time slots.
+    let time_map: HashMap<domain::TimeId, domain::TimeSlot> = app_state
         .time_slot_service
         .get_time_slots_by_ids(&time_ids)
-        .await?
-        .into_iter()
-        .map(|(id, time_slot)| (id.into(), time_slot.into()))
-        .collect();
+        .await?;
 
     // Convert domain bookings to DTOs
-    let dto_bookings: Vec<dto::BookingStudent> = bookings.into_iter().map(Into::into).collect();
+    let dto_bookings: Vec<dto::BookingStudent> = bookings
+        .into_iter()
+        .map(|booking| {
+            let room = room_map.get(&booking.room_id);
+            let time = time_map.get(&booking.time_id);
+            (booking, room, time).into()
+        })
+        .collect();
 
-    Ok(Json(dto::BookingListStudent {
-        bookings: dto_bookings,
-        rooms: room_map,
-        times: time_map,
-    }))
+    Ok(Json(dto_bookings))
 }
 
 #[utoipa::path(

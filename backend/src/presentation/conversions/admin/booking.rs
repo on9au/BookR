@@ -2,15 +2,26 @@
 
 use crate::{domain, presentation::dto};
 
-impl From<domain::Booking> for dto::BookingAdmin {
-    fn from(booking: domain::Booking) -> Self {
+impl
+    From<(
+        domain::Booking,
+        Option<&domain::Room>,
+        Option<&domain::TimeSlot>,
+    )> for dto::BookingAdmin
+{
+    fn from(
+        (booking, room, time): (
+            domain::Booking,
+            Option<&domain::Room>,
+            Option<&domain::TimeSlot>,
+        ),
+    ) -> Self {
         Self {
             id: booking.id.into(),
-            room_id: booking.room_id.into(),
+            room_name: room.map(|x| x.name.to_string()),
             date: booking.date.into(),
-            time_id: booking.time_id.into(),
+            time_slot_name: time.map(|x| x.name.to_string()),
             status: booking.status.into(),
-            details: booking.details.into(),
             created_at: booking.created_at,
             updated_at: booking.updated_at,
         }

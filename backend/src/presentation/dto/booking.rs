@@ -1,36 +1,19 @@
 //! Booking DTOs.
-use std::collections::HashMap;
-
 use chrono::NaiveDate;
-
-/// List of Booking DTOs for student bookings.
-#[derive(Debug, serde::Serialize, utoipa::ToSchema)]
-pub struct BookingListStudent {
-    /// List of bookings
-    pub bookings: Vec<BookingStudent>,
-    /// List of rooms referenced by the bookings
-    // prevent duplicate room IDs in the list
-    pub rooms: HashMap<i64, super::RoomStudent>,
-    /// List of time slots referenced by the bookings
-    // prevent duplicate time IDs in the list
-    pub times: HashMap<i64, super::TimeSlotStudent>,
-}
 
 /// Booking Student DTO.
 #[derive(Debug, serde::Serialize, utoipa::ToSchema)]
 pub struct BookingStudent {
     /// Unique identifier for the booking as an integer
     pub id: i64,
-    /// The room
-    pub room_id: i64,
+    /// The room name
+    pub room_name: Option<String>,
     /// The date of the booking
     pub date: NaiveDate,
-    /// The time slot of the booking
-    pub time_id: i64,
+    /// The time slot name of the booking
+    pub time_slot_name: Option<String>,
     /// The status of the booking
     pub status: BookingStatus,
-    /// The details of the booking
-    pub details: BookingDetails,
 }
 
 /// Detailed Booking DTO for specific booking information.

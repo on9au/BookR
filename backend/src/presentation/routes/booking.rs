@@ -22,7 +22,6 @@ use crate::{
         schemas(
             dto::BookingStudent,
             dto::BookingDetailedStudent,
-            dto::BookingListStudent,
             dto::BookingStatus,
             dto::BookingDetails,
             dto::BookingDetailsStudent,

@@ -27,7 +27,10 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BookingListAdmin"
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BookingAdmin"
+                  }
                 }
               }
             }
@@ -149,7 +152,10 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BookingListAdmin"
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BookingAdmin"
+                  }
                 }
               }
             }
@@ -1430,7 +1436,10 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BookingListStudent"
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BookingStudent"
+                  }
                 }
               }
             }
@@ -2236,11 +2245,8 @@
         "description": "Booking Admin DTO.",
         "required": [
           "id",
-          "room_id",
           "date",
-          "time_id",
           "status",
-          "details",
           "created_at",
           "updated_at"
         ],
@@ -2255,28 +2261,28 @@
             "format": "date",
             "description": "The date of the booking"
           },
-          "details": {
-            "$ref": "#/components/schemas/BookingDetails",
-            "description": "The details of the booking"
-          },
           "id": {
             "type": "integer",
             "format": "int64",
             "description": "Unique identifier for the booking as an integer"
           },
-          "room_id": {
-            "type": "integer",
-            "format": "int64",
-            "description": "The room"
+          "room_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The room name"
           },
           "status": {
             "$ref": "#/components/schemas/BookingStatus",
             "description": "The status of the booking"
           },
-          "time_id": {
-            "type": "integer",
-            "format": "int64",
-            "description": "The time slot of the booking"
+          "time_slot_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The time slot name of the booking"
           },
           "updated_at": {
             "type": "string",
@@ -2518,86 +2524,6 @@
           }
         }
       },
-      "BookingListAdmin": {
-        "type": "object",
-        "description": "List of Booking DTOs for admin bookings.",
-        "required": [
-          "bookings",
-          "rooms",
-          "times"
-        ],
-        "properties": {
-          "bookings": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/BookingAdmin"
-            },
-            "description": "List of bookings"
-          },
-          "rooms": {
-            "type": "object",
-            "description": "List of rooms referenced by the bookings",
-            "additionalProperties": {
-              "$ref": "#/components/schemas/RoomAdmin"
-            },
-            "propertyNames": {
-              "type": "integer",
-              "format": "int64"
-            }
-          },
-          "times": {
-            "type": "object",
-            "description": "List of time slots referenced by the bookings",
-            "additionalProperties": {
-              "$ref": "#/components/schemas/TimeSlotAdmin"
-            },
-            "propertyNames": {
-              "type": "integer",
-              "format": "int64"
-            }
-          }
-        }
-      },
-      "BookingListStudent": {
-        "type": "object",
-        "description": "List of Booking DTOs for student bookings.",
-        "required": [
-          "bookings",
-          "rooms",
-          "times"
-        ],
-        "properties": {
-          "bookings": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/BookingStudent"
-            },
-            "description": "List of bookings"
-          },
-          "rooms": {
-            "type": "object",
-            "description": "List of rooms referenced by the bookings",
-            "additionalProperties": {
-              "$ref": "#/components/schemas/RoomStudent"
-            },
-            "propertyNames": {
-              "type": "integer",
-              "format": "int64"
-            }
-          },
-          "times": {
-            "type": "object",
-            "description": "List of time slots referenced by the bookings",
-            "additionalProperties": {
-              "$ref": "#/components/schemas/TimeSlotStudent"
-            },
-            "propertyNames": {
-              "type": "integer",
-              "format": "int64"
-            }
-          }
-        }
-      },
       "BookingStatus": {
         "type": "string",
         "description": "Booking Status enum DTO",
@@ -2614,11 +2540,8 @@
         "description": "Booking Student DTO.",
         "required": [
           "id",
-          "room_id",
           "date",
-          "time_id",
-          "status",
-          "details"
+          "status"
         ],
         "properties": {
           "date": {
@@ -2626,28 +2549,28 @@
             "format": "date",
             "description": "The date of the booking"
           },
-          "details": {
-            "$ref": "#/components/schemas/BookingDetails",
-            "description": "The details of the booking"
-          },
           "id": {
             "type": "integer",
             "format": "int64",
             "description": "Unique identifier for the booking as an integer"
           },
-          "room_id": {
-            "type": "integer",
-            "format": "int64",
-            "description": "The room"
+          "room_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The room name"
           },
           "status": {
             "$ref": "#/components/schemas/BookingStatus",
             "description": "The status of the booking"
           },
-          "time_id": {
-            "type": "integer",
-            "format": "int64",
-            "description": "The time slot of the booking"
+          "time_slot_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The time slot name of the booking"
           }
         }
       },

@@ -72,7 +72,7 @@ export const router = createBrowserRouter([
           {
             path: "bookings",
             element: <BookingsPage />,
-            handle: { breadcrumb: "My Bookings" },
+            handle: { breadcrumb: "Bookings" },
             children: [
               {
                 path: ":bookingId",
