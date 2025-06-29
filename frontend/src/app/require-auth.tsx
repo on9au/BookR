@@ -11,9 +11,12 @@ export default function RequireAuth({ children }: { children: React.ReactNode })
   // If loading, just show a cool spinner
   if (loading) {
     return (
-      <LoaderCircle className="h-4 w-4 animate-spin" />
+      <div className="flex h-screen w-screen items-center justify-center">
+        <LoaderCircle className="h-4 w-4 animate-spin" />
+      </div>
     )
   }
+
 
   // If no user is found, redirect to login.
   if (!user) return <Navigate to="/login" state={{ from: location }} replace />

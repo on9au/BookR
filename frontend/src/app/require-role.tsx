@@ -12,7 +12,9 @@ export default function RequireAuth({ children, role }: { children: React.ReactN
   // If loading, just show a cool spinner
   if (loading) {
     return (
-      <LoaderCircle className="h-4 w-4 animate-spin" />
+      <div className="flex h-screen w-screen items-center justify-center">
+        <LoaderCircle className="h-4 w-4 animate-spin" />
+      </div>
     )
   }
 
