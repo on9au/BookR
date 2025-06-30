@@ -17,11 +17,13 @@ import {
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[]
   data: TData[]
+  noResults?: React.ReactNode
 }
 
 export function DataTable<TData, TValue>({
   columns,
   data,
+  noResults = "No results found.",
 }: DataTableProps<TData, TValue>) {
   const table = useReactTable({
     data,
@@ -67,7 +69,7 @@ export function DataTable<TData, TValue>({
           ) : (
             <TableRow>
               <TableCell colSpan={columns.length} className="h-24 text-center">
-                No results.
+                {noResults}
               </TableCell>
             </TableRow>
           )}

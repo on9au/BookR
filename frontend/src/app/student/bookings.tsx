@@ -1,15 +1,26 @@
 import BookingHistory from "@/components/tables/booking-history"
-import { Outlet, useMatch } from "react-router"
+import { Button } from "@/components/ui/button"
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Plus } from "lucide-react"
+import { Link } from "react-router"
 
 // Student My Booking Page
 export default function BookingsPage() {
-  const match = useMatch("/student/bookings/:bookingId")
-
-  if (match) {
-    return <Outlet /> // Show only nested booking page
-  }
-
   return (
-    <BookingHistory />
+    <Card>
+      <CardHeader>
+        <CardTitle>My Bookings</CardTitle>
+        <CardAction>
+          <Button size="sm" asChild>
+            <Link to="/student/bookings/new">
+              <Plus /> New Booking
+            </Link>
+          </Button>
+        </CardAction>
+      </CardHeader>
+      <CardContent>
+        <BookingHistory />
+      </CardContent>
+    </Card>
   )
 }

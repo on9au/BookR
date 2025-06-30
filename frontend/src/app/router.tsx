@@ -13,6 +13,7 @@ import AdminLayout from "./admin/layout";
 import RequireRole from "./require-role";
 import HomePage from "./student/home";
 import BookingsPage from "./student/bookings";
+import DateTimeRoomSelect from "./student/create-booking/date-time-room";
 
 export const router = createBrowserRouter([
   {
@@ -71,9 +72,17 @@ export const router = createBrowserRouter([
           },
           {
             path: "bookings",
-            element: <BookingsPage />,
             handle: { breadcrumb: "Bookings" },
             children: [
+              {
+                index: true,
+                element: <BookingsPage />,
+              },
+              {
+                path: "new",
+                element: <DateTimeRoomSelect />,
+                handle: { breadcrumb: "New Booking" },
+              },
               {
                 path: ":bookingId",
                 element: <div>test</div>,

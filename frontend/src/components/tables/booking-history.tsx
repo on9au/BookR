@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import TableSkeleton from "./table-skeleton";
 import { DataTable } from "../ui/data-table";
 import { booking_student_columns } from "@/types/columns";
+import NoBookings from "../no-bookings";
 
 // Student all bookings table component
 // Contains pagination and sorting controls
@@ -32,29 +33,7 @@ export default function BookingHistory() {
           Error loading bookings: {error?.error || "An unexpected error occurred."}
         </div>
       ) : (
-        // <Table className="w-full mx-auto">
-        //   <TableHeader>
-        //     <TableRow>
-        //       <TableHead>Date</TableHead>
-        //       <TableHead>Time</TableHead>
-        //       <TableHead>Room</TableHead>
-        //       <TableHead>Status</TableHead>
-        //       <TableHead>Actions</TableHead>
-        //     </TableRow>
-        //   </TableHeader>
-        //   <TableBody>
-        //     {data.map((booking) => (
-        //       <TableRow key={booking.id}>
-        //         <TableCell>{new Date(booking.date).toLocaleDateString()}</TableCell>
-        //         <TableCell>{booking.time_slot_name}</TableCell>
-        //         <TableCell>{booking.room_name}</TableCell>
-        //         <TableCell>{booking.status}</TableCell>
-        //         <TableCell></TableCell>
-        //       </TableRow>
-        //     ))}
-        //   </TableBody>
-        // </Table>
-        <DataTable columns={booking_student_columns} data={data} />
+        <DataTable columns={booking_student_columns} data={data} noResults={NoBookings()} />
       )}
     </>
   )
