@@ -1,7 +1,12 @@
 # BookR Music Room Booking System
 
+Music room booking system for the school.
+
+## Table of Contents
+
 <!--toc:start-->
 - [BookR Music Room Booking System](#bookr-music-room-booking-system)
+  - [Table of Contents](#table-of-contents)
   - [Requirements](#requirements)
   - [Supported Build Platforms](#supported-build-platforms)
   - [Development Setup](#development-setup)
@@ -15,8 +20,6 @@
   - [Troubleshooting](#troubleshooting)
   - [Developer Notes](#developer-notes)
 <!--toc:end-->
-
-Music room booking system for the school.
 
 ## Requirements
 
