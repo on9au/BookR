@@ -116,4 +116,33 @@ impl CreateUser {
             role,
         })
     }
+
+    /// Dev only functino to create a new user without a password meeting the policy.
+    ///
+    /// # Arguments
+    /// - `id` - Unique identifier for the user.
+    /// - `name` - A student's full name.
+    /// - `password` - The password in plain text to be hashed (NOT VALIDATED).
+    /// - `role` - A student's role in the system.
+    ///
+    /// # Errors
+    /// Returns an error if hashing fails.
+    #[cfg(debug_assertions)] // dev only
+    pub fn new_unvalidated(
+        id: UserId,
+        name: String,
+        password: impl AsRef<str>,
+        role: UserRole,
+    ) -> Result<Self, SetPasswordError> {
+        // hash the password without validation
+        let password_hash = PasswordHash::hash(password)?;
+
+        // return the new user
+        Ok(Self {
+            id,
+            name,
+            password_hash,
+            role,
+        })
+    }
 }

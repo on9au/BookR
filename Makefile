@@ -165,6 +165,12 @@ migrate-run:
 migrate-revert:
 	cd $(BACKEND) && sqlx migrate revert
 
+.PHONY: dev-seed 
+dev-seed:
+	@echo "📦 Seeding database..."
+	cd $(BACKEND) && cargo run --bin dev-seed 
+	@echo "✅ Database seeded."
+
 # --- SHARED TASKS ---
 
 .PHONY: generate-licenses
@@ -210,14 +216,14 @@ generate-types: export-openapi
 # --- RUN MODES ---
 
 .PHONY: dev
-dev: $(env) npm-i generate-licenses generate-types
+dev: $(env) npm-i generate-licenses generate-types dev-seed 
 	concurrently -k \
 		"cd $(FRONTEND) && npm run dev" \
 		"cd $(BACKEND) && cargo watch -i openapi.json -x 'run --bin $(RUST_BIN)'" \
 		"make watch-types"
 
 .PHONY: preview
-preview: $(env) build-client generate-licenses generate-types
+preview: $(env) build-client generate-licenses generate-types dev-seed
 	rm -rf $(STATIC_DIR) && mkdir -p $(STATIC_DIR) && cp -r $(FRONTEND)/dist/* $(STATIC_DIR)
 	cp NOTICE $(STATIC_DIR)/NOTICE
 	concurrently -k \

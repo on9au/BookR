@@ -1,4 +1,4 @@
-//! Admin Time Slot DTOs.
+//! Admin Time Slot conversions.
 
 use crate::{domain, presentation::dto};
 

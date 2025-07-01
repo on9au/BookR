@@ -8,7 +8,7 @@ use crate::{
     application::{
         AuthService, AvailabilityService, BookingAdminService, BookingService,
         ConditionAdminService, ConditionService, RoomAdminService, RoomService,
-        TemporaryLockService, TimeSlotAdminService, TimeSlotService,
+        TemporaryLockService, TimeSlotAdminService, TimeSlotService, UserAdminService,
     },
     infrastructure::{
         query_service::availability::AvailabilityQueryService,
@@ -21,6 +21,8 @@ use crate::{
 
 /// Struct that holds the application-wide state.
 /// Passed to handlers via Axum's `Extension`.
+///
+/// Exists solely to prevent cloning ~128 bytes (64-bit host) every time a handler is called.
 ///
 /// This struct is a wrapper around `Arc<AppContext>` to allow for shared ownership.
 ///
@@ -56,14 +58,19 @@ impl Deref for AppState {
 /// This is wrapped in an `Arc` by [`AppState`] to prevent cloning the entire state.
 #[derive(Debug)]
 pub struct AppContext {
+    // Admin services
     /// Booking Admin service
     pub booking_admin_service: BookingAdminService,
+    /// Condition Admin service
+    pub condition_admin_service: ConditionAdminService,
     /// Room Admin service
     pub room_admin_service: RoomAdminService,
     /// Time Slot Admin service
     pub time_slot_admin_service: TimeSlotAdminService,
-    /// Condition Admin service
-    pub condition_admin_service: ConditionAdminService,
+    /// User Admin service
+    pub user_admin_service: UserAdminService,
+
+    // Non-admin services
     /// Authentication service
     pub auth_service: AuthService,
     /// Availability service
@@ -102,9 +109,10 @@ impl AppContext {
 
         // Initialize all the services
         let booking_admin_service = BookingAdminService::new(booking_repo.clone());
+        let condition_admin_service = ConditionAdminService::new(condition_repo.clone());
         let room_admin_service = RoomAdminService::new(room_repo.clone());
         let time_slot_admin_service = TimeSlotAdminService::new(time_slot_repo.clone());
-        let condition_admin_service = ConditionAdminService::new(condition_repo.clone());
+        let user_admin_service = UserAdminService::new(user_repo.clone());
         let auth_service = AuthService::new(user_repo);
         let availability_service = AvailabilityService::new(
             availability_query_service,
@@ -120,9 +128,10 @@ impl AppContext {
 
         Self {
             booking_admin_service,
+            condition_admin_service,
             room_admin_service,
             time_slot_admin_service,
-            condition_admin_service,
+            user_admin_service,
             auth_service,
             availability_service,
             booking_service,

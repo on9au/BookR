@@ -41,7 +41,9 @@ pub struct User {
 }
 
 /// User role enum DTO.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, utoipa::ToSchema)]
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize, utoipa::ToSchema,
+)]
 pub enum UserRole {
     /// Represents a student user
     /// with limited access to the system.

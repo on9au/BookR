@@ -88,6 +88,10 @@ pub enum AdminServiceError {
     #[error("Booking not found: {0}")]
     BookingNotFound(domain::BookingId),
 
+    /// User not found error.
+    #[error("User not found: {0}")]
+    UserNotFound(domain::UserId),
+
     /// Room not found error.
     #[error("Room not found: {0}")]
     RoomNotFound(domain::RoomId),
@@ -107,17 +111,23 @@ pub enum AdminServiceError {
     /// Booking Domain error.
     #[error(transparent)]
     Domain(#[from] BookingError),
+
+    /// Password Set error.
+    #[error(transparent)]
+    PasswordSetError(#[from] SetPasswordError),
 }
 
 impl ApiError for AdminServiceError {
     fn status_code(&self) -> StatusCode {
         match self {
             Self::RoomNotFound(_)
+            | Self::UserNotFound(_)
             | Self::BookingNotFound(_)
             | Self::TimeSlotNotFound(_)
             | Self::ConditionNotFound(_) => StatusCode::NOT_FOUND,
             Self::Database(e) => e.status_code(),
             Self::Domain(e) => e.status_code(),
+            Self::PasswordSetError(e) => e.status_code(),
         }
     }
 }

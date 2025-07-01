@@ -11,12 +11,17 @@ license = "UNLICENSED" # This project is not intended for public release
 
 [[bin]]
 name = "bookr"
-path = "src/main.rs"
+path = "src/bin/main.rs"
 
 # Dev only bin for generating OpenAPI spec
 [[bin]]
 name = "export-openapi"
-path = "src/export_openapi.rs"
+path = "src/bin/export_openapi.rs"
+
+# Dev only bin for seeding the database with initial data
+[[bin]]
+name = "dev-seed"
+path = "src/bin/dev_seed.rs"
 
 [dependencies]
 # Tokio

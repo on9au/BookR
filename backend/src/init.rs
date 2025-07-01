@@ -47,6 +47,22 @@ pub async fn init() -> anyhow::Result<()> {
     Ok(())
 }
 
+/// Development-only function to initialize the server state.
+///
+/// # Returns
+/// An `AppState` instance containing the initialized application state.
+///
+/// # Errors
+/// Returns an error if the database connection fails.
+#[cfg(debug_assertions)] // dev only
+pub async fn dev_init() -> anyhow::Result<AppState> {
+    // Initialize the DB
+    let db_pool = init_db().await.context("Failed to setup DB")?;
+    // Initialize the application state
+    let app_state = AppState::new(db_pool);
+    Ok(app_state)
+}
+
 /// Initializes the database connection pool.
 ///
 /// # Returns

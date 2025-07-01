@@ -41,3 +41,12 @@ impl From<domain::UserRole> for dto::UserRole {
         }
     }
 }
+
+impl From<dto::UserRole> for domain::UserRole {
+    fn from(role: dto::UserRole) -> Self {
+        match role {
+            dto::UserRole::Student => Self::Student,
+            dto::UserRole::Admin => Self::Admin,
+        }
+    }
+}
