@@ -1,4 +1,4 @@
-import { createBrowserRouter } from "react-router";
+import { createBrowserRouter, Navigate } from "react-router";
 import RootLayout from "./layout";
 import LoginPage from "./auth/login";
 import RegisterPage from "./auth/register";
@@ -11,9 +11,10 @@ import RequireNoAuth from "./require-unauth";
 import LogoutPage from "./auth/logout";
 import AdminLayout from "./admin/layout";
 import RequireRole from "./require-role";
-import HomePage from "./student/home";
 import BookingsPage from "./student/bookings";
 import DateTimeRoomSelect from "./student/create-booking/date-time-room";
+import StudentHomePage from "./student/home";
+import AdminHomePage from "./admin/home";
 
 export const router = createBrowserRouter([
   {
@@ -66,8 +67,12 @@ export const router = createBrowserRouter([
         ),
         children: [
           {
-            path: "dashboard",
-            element: <HomePage />,
+            index: true,
+            element: <Navigate to="/student/home" />
+          },
+          {
+            path: "home",
+            element: <StudentHomePage />,
             handle: { breadcrumb: "Home" },
           },
           {
@@ -100,7 +105,18 @@ export const router = createBrowserRouter([
           <RequireRole role="Admin">
             <AdminLayout />
           </RequireRole>
-        )
+        ),
+        children: [
+          {
+            index: true,
+            element: <Navigate to="/admin/home" />
+          },
+          {
+            path: "home",
+            element: <AdminHomePage />,
+            handle: { breadcrumb: "Home" },
+          }
+        ]
       }
     ],
   },

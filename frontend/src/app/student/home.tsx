@@ -7,7 +7,7 @@ import { List, Plus } from "lucide-react";
 import { Link } from "react-router";
 
 // Student Home Page
-export default function HomePage() {
+export default function StudentHomePage() {
   return (
     <>
       <UserGreeting />

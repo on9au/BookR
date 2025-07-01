@@ -1,5 +1,5 @@
 import Header from "@/components/header";
-import StudentSidebar from "@/components/student-sidebar";
+import StudentSidebar from "@/components/sidebars/student";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { Outlet } from "react-router";
 

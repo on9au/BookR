@@ -1,23 +1,21 @@
-import { CalendarDays, Home } from "lucide-react";
-import { Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarRail } from "./ui/sidebar";
 import { useLocation, useNavigate } from "react-router";
+import { Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarRail } from "../ui/sidebar";
 
-// Menu items for the student sidebar
-const items = [
-  {
-    title: "Dashboard",
-    url: "/student/dashboard",
-    icon: Home,
-  },
-  {
-    title: "Bookings",
-    url: "/student/bookings",
-    icon: CalendarDays,
-  }
-]
+// Base sidebar props.
+export interface BaseSidebarProps {
+  header: React.ReactNode;
+  items: {
+    title: string;
+    url: string;
+    icon: React.ComponentType<React.SVGProps<SVGSVGElement>>;
+  }[];
+}
 
-// Student sidebar component
-export default function StudentSidebar() {
+// Base sidebar component, reusabe for both student and admin sidebars
+export default function BaseSidebar({
+  header,
+  items
+}: BaseSidebarProps) {
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -27,14 +25,7 @@ export default function StudentSidebar() {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" asChild>
-              <a href="#" className="gap-2">
-                <div className="text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded-lg">
-                  <img src="/MDP_LOGO.png" alt="Logo" />
-                </div>
-                <div className="flex flex-col leading-none">
-                  <span className="font-semibold">BookR</span>
-                </div>
-              </a>
+              {header}
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
@@ -69,4 +60,4 @@ export default function StudentSidebar() {
       <SidebarRail />
     </Sidebar>
   );
-}
+} 
