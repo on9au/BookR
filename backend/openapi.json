@@ -918,6 +918,66 @@
             "session_cookie": []
           }
         ]
+      },
+      "post": {
+        "tags": [
+          "Admin - Time Slot"
+        ],
+        "description": "Create a new time slot",
+        "operationId": "create_time_slot",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTimeSlotAdmin"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Time slot created successfully"
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
       }
     },
     "/admin/time-slots/{id}": {
@@ -2998,6 +3058,34 @@
             "type": "integer",
             "format": "int64",
             "description": "The time slot ID associated with the temporary lock"
+          }
+        }
+      },
+      "CreateTimeSlotAdmin": {
+        "type": "object",
+        "description": "Create Time Slot Admin DTO",
+        "required": [
+          "name",
+          "start_time",
+          "end_time",
+          "student_bookable"
+        ],
+        "properties": {
+          "end_time": {
+            "type": "string",
+            "description": "The end time of the time slot"
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of the time slot to be created"
+          },
+          "start_time": {
+            "type": "string",
+            "description": "The start time of the time slot"
+          },
+          "student_bookable": {
+            "type": "boolean",
+            "description": "Whether students can book this time slot"
           }
         }
       },

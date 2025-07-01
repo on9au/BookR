@@ -205,7 +205,8 @@ export interface paths {
         /** @description Get all time slots */
         get: operations["get_time_slots"];
         put?: never;
-        post?: never;
+        /** @description Create a new time slot */
+        post: operations["create_time_slot"];
         delete?: never;
         options?: never;
         head?: never;
@@ -859,6 +860,17 @@ export interface components {
              * @description The time slot ID associated with the temporary lock
              */
             time_id: number;
+        };
+        /** @description Create Time Slot Admin DTO */
+        CreateTimeSlotAdmin: {
+            /** @description The end time of the time slot */
+            end_time: string;
+            /** @description The name of the time slot to be created */
+            name: string;
+            /** @description The start time of the time slot */
+            start_time: string;
+            /** @description Whether students can book this time slot */
+            student_bookable: boolean;
         };
         /** @description User Create DTO for Admins */
         CreateUserAdmin: {
@@ -1758,6 +1770,62 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TimeSlotAdmin"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    create_time_slot: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateTimeSlotAdmin"];
+            };
+        };
+        responses: {
+            /** @description Time slot created successfully */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Unauthorized */

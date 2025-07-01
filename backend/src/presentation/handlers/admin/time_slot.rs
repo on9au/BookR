@@ -37,6 +37,41 @@ pub async fn get_time_slots(
 }
 
 #[utoipa::path(
+    post,
+    path = "/admin/time-slots",
+    description = "Create a new time slot",
+    request_body = dto::CreateTimeSlotAdmin,
+    responses(
+        (status = 201, description = "Time slot created successfully"),
+        (status = 400, description = "Bad request", body = ErrorResponse),
+        (status = 401, description = "Unauthorized", body = ErrorResponse),
+        (status = 403, description = "Forbidden", body = ErrorResponse),
+        (status = 500, description = "Internal server error")
+    ),
+    security(
+        ("session_cookie" = [])
+    ),
+    tag = "Admin - Time Slot"
+)]
+pub async fn create_time_slot(
+    State(app_state): State<AppState>,
+    Json(create_data): Json<dto::CreateTimeSlotAdmin>,
+) -> Result<(), AppError> {
+    // Create new time slot
+    app_state
+        .time_slot_admin_service
+        .create_time_slot(
+            create_data.name,
+            create_data.start_time,
+            create_data.end_time,
+            create_data.student_bookable,
+        )
+        .await?;
+
+    Ok(())
+}
+
+#[utoipa::path(
     get,
     path = "/admin/time-slots/{id}",
     description = "Get a time slot by its ID",

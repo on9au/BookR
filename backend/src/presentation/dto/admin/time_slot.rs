@@ -27,3 +27,16 @@ pub struct TimeSlotAdminChangeStudentBookable {
     /// Whether the time slot is bookable by students
     pub student_bookable: bool,
 }
+
+/// Create Time Slot Admin DTO
+#[derive(Debug, serde::Deserialize, utoipa::ToSchema)]
+pub struct CreateTimeSlotAdmin {
+    /// The name of the time slot to be created
+    pub name: String,
+    /// The start time of the time slot
+    pub start_time: NaiveTime,
+    /// The end time of the time slot
+    pub end_time: NaiveTime,
+    /// Whether students can book this time slot
+    pub student_bookable: bool,
+}
