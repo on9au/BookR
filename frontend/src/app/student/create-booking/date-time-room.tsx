@@ -161,11 +161,15 @@ export default function DateTimeRoomSelect() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <GridSelector
-              options={roomOptions}
-              value={room?.id.toString() ?? null}
-              onChange={handleRoomChange}
-            />
+            {roomIsLoading ? (
+              <>Loading...</>
+            ) : (
+              <GridSelector
+                options={roomOptions}
+                value={room?.id.toString() ?? null}
+                onChange={handleRoomChange}
+              />
+            )}
           </CardContent>
         </Card>
       )}
