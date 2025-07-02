@@ -166,7 +166,7 @@ impl TemporaryLockRepository {
     /// - `room_id` - The ID of the room for which to retrieve the temporary lock.
     ///
     /// # Returns
-    /// A result containing the temporary lock if found.
+    /// A vec containing all the found temporary locks.
     ///
     /// # Errors
     /// Returns an error if the database operation fails.
@@ -175,7 +175,7 @@ impl TemporaryLockRepository {
         date: chrono::NaiveDate,
         time_id: i64,
         room_id: i64,
-    ) -> super::Result<Option<models::TemporaryLock>> {
+    ) -> super::Result<Vec<models::TemporaryLock>> {
         let rec = sqlx::query_as!(
             models::TemporaryLock,
             r#"
@@ -187,7 +187,7 @@ impl TemporaryLockRepository {
             time_id,
             room_id,
         )
-        .fetch_optional(&self.db)
+        .fetch_all(&self.db)
         .await?;
         Ok(rec)
     }

@@ -60,7 +60,7 @@ impl AvailabilityQueryService {
                     WHERE l.room_id = r.id
                       AND l.time_id = time_slots.id
                       AND l.date = $1
-                      AND l.expires_at > NOW()
+                      AND l.expires_at > NOW() -- not expired
                 )
               )
             ORDER BY start_time
@@ -95,16 +95,18 @@ impl AvailabilityQueryService {
 
             SELECT r.*
             FROM rooms r
+            -- Where no active bookings exist
             WHERE NOT EXISTS (
                 SELECT 1 FROM bookings b
-                WHERE b.id = r.id
+                WHERE b.room_id = r.id
                   AND b.date = $1::DATE
                   AND b.time_id = $2
                   AND b.status IN ('pending', 'approved', 'admin_blockout')
             )
+            -- And no temporary locks exist
             AND NOT EXISTS (
                 SELECT 1 FROM temporary_locks l
-                WHERE l.id = r.id
+                WHERE l.room_id = r.id
                   AND l.date = $1::DATE
                   AND l.time_id = $2
                   AND l.expires_at > NOW()

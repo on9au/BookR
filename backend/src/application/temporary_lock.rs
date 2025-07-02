@@ -3,6 +3,7 @@
 use std::sync::Arc;
 
 use chrono::{Duration, Utc};
+use tracing::warn;
 
 use crate::{
     domain,
@@ -58,15 +59,22 @@ impl TemporaryLockService {
     ) -> Result<domain::TemporaryLock, TemporaryLockServiceError> {
         // Check the lock repository for existing, non expired locks.
         // One return here since there can only be one lock per date, time, and room.
-        let existing_lock: Option<domain::TemporaryLock> = self
+        let existing_locks: Vec<domain::TemporaryLock> = self
             .temporary_lock_repo
             .get_by_date_time_and_room(date.into(), time_id.into(), room_id.into())
             .await?
-            .map(Into::into);
+            .into_iter()
+            .map(Into::into)
+            .collect();
 
-        if let Some(lock) = existing_lock {
+        for lock in existing_locks {
             // If a lock exists, check if it has expired.
-            if lock.has_expired() {
+            // If it has, we can proceed to create a new lock.
+            if !lock.has_expired() {
+                warn!(
+                    "User {} attempted to create a temporary lock for date {}, time {}, and room {} but a non-expired lock already exists.",
+                    user_id, date, time_id, room_id
+                );
                 return Err(TemporaryLockServiceError::Conflict);
             }
         }
@@ -84,6 +92,10 @@ impl TemporaryLockService {
         for booking in existing_bookings {
             // If a booking exists, check if it is active.
             if booking.is_active() {
+                warn!(
+                    "User {} attempted to create a temporary lock for date {}, time {}, and room {} but an active booking already exists: {:?}",
+                    user_id, date, time_id, room_id, booking,
+                );
                 return Err(TemporaryLockServiceError::Conflict);
             }
         }
