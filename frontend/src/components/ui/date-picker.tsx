@@ -10,6 +10,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover"
+import type { Matcher } from "react-day-picker"
 
 function formatDate(date: Date | undefined, locale = "en-US") {
   if (!date) return ""
@@ -31,6 +32,7 @@ type DatePickerProps = {
   onChange?: (date: Date | undefined) => void
   placeholder?: string
   locale?: string
+  disabled?: Matcher | Matcher[] | undefined
 }
 
 export function DatePicker({
@@ -40,6 +42,7 @@ export function DatePicker({
   onChange,
   placeholder,
   locale = "en-US",
+  disabled,
 }: DatePickerProps) {
   const [open, setOpen] = React.useState(false)
   const [internalDate, setInternalDate] = React.useState<Date | undefined>(value)
@@ -107,6 +110,7 @@ export function DatePicker({
               captionLayout="dropdown"
               month={month}
               onMonthChange={setMonth}
+              disabled={disabled}
               onSelect={handleSelect}
             />
           </PopoverContent>

@@ -135,6 +135,9 @@ export default function DateTimeRoomSelect() {
               label="Date"
               value={date}
               onChange={setDate}
+              disabled={(date) =>
+                date < new Date()
+              }
             />
             {/* Time */}
             {date && (
