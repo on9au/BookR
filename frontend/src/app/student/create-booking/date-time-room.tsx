@@ -1,17 +1,23 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ComboBox, type ComboBoxOption } from "@/components/ui/combo-box";
 import { DatePicker } from "@/components/ui/date-picker";
+import { GridSelector, type GridOption } from "@/components/ui/grid-selector";
 import { $api } from "@/lib/api";
 import type { components } from "@/types/api";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 type ApiTimeSlot = components["schemas"]["TimeSlotStudent"]
+type ApiRoom = components["schemas"]["RoomStudent"]
 
 // Selecte date, time, and room for a booking
 export default function DateTimeRoomSelect() {
   const [date, setDate] = useState<Date | undefined>()
   const [time, setTime] = useState<ApiTimeSlot | undefined>()
+  const [room, setRoom] = useState<ApiRoom | undefined>(undefined);
+
+  const [timeOptions, setTimeOptions] = useState<ComboBoxOption[]>([]);
+  const [roomOptions, setRoomOptions] = useState<GridOption[]>([]);
 
   const dateStr = useMemo(() => (date ? date.toISOString().split("T")[0] : undefined), [date]);
 
@@ -24,12 +30,27 @@ export default function DateTimeRoomSelect() {
       },
     },
     {
-      enabled: !!dateStr, // <== prevent calling until date is set
+      enabled: !!dateStr, // prevent calling until date is set
     }
   );
 
-  const [timeOptions, setTimeOptions] = useState<ComboBoxOption[]>([]);
+  const { data: roomData, error: roomError, isLoading: roomIsLoading } = $api.useQuery(
+    "get",
+    "/availability/rooms",
+    {
+      params: {
+        query: {
+          date: dateStr ?? "",
+          "time-id": time?.id ?? 0,
+        }
+      }
+    },
+    {
+      enabled: !!dateStr && !!time, // prevent calling until date and time are set
+    }
+  );
 
+  // Handle time options
   useEffect(() => {
     if (timeError) {
       console.error("Failed to fetch time slots:", timeError);
@@ -50,10 +71,31 @@ export default function DateTimeRoomSelect() {
     }
   }, [timeData, timeError]);
 
+  // Handle room options
+  useEffect(() => {
+    if (roomError) {
+      console.error("Failed to fetch rooms:", roomError);
+      toast.error(roomError?.error ?? "An unexpected error occurred. Please try again later.");
+      setRoomOptions([]);
+      return;
+    }
+
+    if (roomData) {
+      const options = roomData.map((room) => ({
+        label: room.room.name,
+        value: room.room.id.toString(),
+        disabled: room.available === "Unavailable",
+      }));
+      setRoomOptions(options);
+    } else {
+      setRoomOptions([]);
+    }
+  }, [roomData, roomError])
+
   const handleTimeChange = (option: ComboBoxOption | null) => {
     const selected = timeOptions.find(o => o.value === option?.value)
     if (selected) {
-      // you could enrich this with full time_slot object if needed
+      // could enrich this with full time_slot object if needed
       setTime({
         id: parseInt(selected.value),
         name: selected.label,
@@ -63,6 +105,18 @@ export default function DateTimeRoomSelect() {
       })
     } else {
       setTime(undefined)
+    }
+  }
+
+  const handleRoomChange = (value: string) => {
+    const selected = roomOptions.find(o => o.value === value);
+    if (selected) {
+      setRoom({
+        id: parseInt(selected.value),
+        name: selected.label,
+      });
+    } else {
+      setRoom(undefined);
     }
   }
 
@@ -93,16 +147,28 @@ export default function DateTimeRoomSelect() {
                 onChange={handleTimeChange}
                 placeholder={timeIsLoading ? "Loading..." : "Select Time"}
                 noOptionsPlaceholder="No available time slots"
-                noOptionsMessage="No available times. Try a different date."
+                noOptionsMessage="No available times."
               />
-            )}
-            {/* Room */}
-            {date && time && (
-              <>todo</>
             )}
           </div>
         </CardContent>
       </Card>
+      {time && date && (
+        <Card>
+          <CardHeader>
+            <CardTitle>
+              Select a Room
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <GridSelector
+              options={roomOptions}
+              value={room?.id.toString() ?? null}
+              onChange={handleRoomChange}
+            />
+          </CardContent>
+        </Card>
+      )}
     </>
   )
 }

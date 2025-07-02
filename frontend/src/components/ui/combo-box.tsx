@@ -93,9 +93,9 @@ export function ComboBox({
           {options.map((opt) => (
             <CommandItem
               key={opt.value}
-              value={opt.value}
+              value={`${opt.value} ${opt.label}`}
               disabled={opt.disabled}
-              onSelect={(val) => handleSelect(val)}
+              onSelect={() => handleSelect(opt.value)}
             >
               {opt.label}
             </CommandItem>
