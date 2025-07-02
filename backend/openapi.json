@@ -1854,6 +1854,73 @@
             "session_cookie": []
           }
         ]
+      },
+      "post": {
+        "tags": [
+          "Booking"
+        ],
+        "description": "Create a new booking from a temporary lock and additional details for the authenticated user",
+        "operationId": "create_booking",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBookingStudent"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Booking created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingDetailedStudent"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden - booking conflict or invalid room/time",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
       }
     },
     "/bookings/{booking_id}": {
@@ -3006,6 +3073,25 @@
             "type": "integer",
             "format": "int64",
             "description": "The ID of the condition."
+          }
+        }
+      },
+      "CreateBookingStudent": {
+        "type": "object",
+        "description": "Create Booking for Student DTO",
+        "required": [
+          "lock_id",
+          "details"
+        ],
+        "properties": {
+          "details": {
+            "$ref": "#/components/schemas/BookingDetailsStudent",
+            "description": "The booking details"
+          },
+          "lock_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "The ID of the temporary lock"
           }
         }
       },

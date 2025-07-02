@@ -225,7 +225,15 @@ pub enum BookingServiceError {
     /// - `booking_id`: The ID of the booking being canceled.
     // Side note, admins should use AdminService instead.
     #[error("User {0} is not authorized to cancel booking {1}")]
-    Unauthorized(domain::UserId, domain::BookingId),
+    BookingUnauthorized(domain::UserId, domain::BookingId),
+
+    /// Unauthorized. User does not own the temporary lock.
+    ///
+    /// - `user_id`: The ID of the user trying to access the booking.
+    /// - `lock_id`: The ID of the temporary lock being accessed.
+    /// Side note, admins should use AdminService instead.
+    #[error("User {0} is not authorized to access lock {1}")]
+    TemporaryLockUnauthorized(domain::UserId, domain::LockId),
 
     /// Database error.
     #[error(transparent)]
@@ -241,7 +249,9 @@ impl ApiError for BookingServiceError {
         match self {
             Self::BookingNotFound(_) | Self::TemporaryLockNotFound(_) => StatusCode::NOT_FOUND,
             Self::TemporaryLockExpired(_) => StatusCode::GONE,
-            Self::Unauthorized(_, _) => StatusCode::FORBIDDEN,
+            Self::BookingUnauthorized(_, _) | Self::TemporaryLockUnauthorized(_, _) => {
+                StatusCode::FORBIDDEN
+            }
             Self::Database(e) => e.status_code(),
             Self::Domain(e) => e.status_code(),
         }

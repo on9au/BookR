@@ -59,7 +59,7 @@ pub enum BookingDetails {
 }
 
 /// Student bookings. Only applies for all status except `AdminBlockout`.
-#[derive(Debug, serde::Serialize, utoipa::ToSchema)]
+#[derive(Debug, serde::Serialize, serde::Deserialize, utoipa::ToSchema)]
 pub struct BookingDetailsStudent {
     /// Purpose of the booking
     pub purpose: String,
@@ -74,4 +74,13 @@ pub struct BookingDetailsStudent {
 pub struct BookingDetailsAdminBlockout {
     /// The reason for the admin blockout
     pub reason: String,
+}
+
+/// Create Booking for Student DTO
+#[derive(Debug, serde::Deserialize, utoipa::ToSchema)]
+pub struct CreateBookingStudent {
+    /// The ID of the temporary lock
+    pub lock_id: i64,
+    /// The booking details
+    pub details: BookingDetailsStudent,
 }

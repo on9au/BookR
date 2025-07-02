@@ -81,7 +81,9 @@ impl BookingService {
         // Check if the booking belongs to the user if it exists.
         if let Some(ref booking) = booking {
             if booking.user_id != user_id {
-                return Err(BookingServiceError::Unauthorized(user_id, booking_id));
+                return Err(BookingServiceError::BookingUnauthorized(
+                    user_id, booking_id,
+                ));
             }
         }
 
@@ -91,6 +93,7 @@ impl BookingService {
     /// Create a new booking from a temporary lock.
     ///
     /// # Arguments
+    /// - `user_id` - The ID of the user who is creating the booking.
     /// - `lock_id` - The ID of the temporary lock to be used for creating the booking.
     /// - `details` - Student booking details.
     ///
@@ -101,6 +104,7 @@ impl BookingService {
     /// Returns an error if the booking creation fails, such as if the lock has expired or if the database operation fails.
     pub async fn create_booking_from_lock(
         &self,
+        user_id: domain::UserId,
         lock_id: domain::LockId,
         details: domain::BookingDetailsStudent,
     ) -> Result<domain::BookingId, BookingServiceError> {
@@ -110,6 +114,13 @@ impl BookingService {
             .await?
             .ok_or_else(|| BookingServiceError::TemporaryLockNotFound(lock_id))?
             .into();
+
+        // Check if the user is authorized to use this temporary lock.
+        if lock.user_id != user_id {
+            return Err(BookingServiceError::TemporaryLockUnauthorized(
+                user_id, lock_id,
+            ));
+        }
 
         // Check if the temporary lock has expired.
         if lock.has_expired() {
@@ -152,7 +163,9 @@ impl BookingService {
 
         // Check if the user is authorized to cancel the booking.
         if booking.user_id != user_id {
-            return Err(BookingServiceError::Unauthorized(user_id, booking_id));
+            return Err(BookingServiceError::BookingUnauthorized(
+                user_id, booking_id,
+            ));
         }
 
         // Cancel the booking.

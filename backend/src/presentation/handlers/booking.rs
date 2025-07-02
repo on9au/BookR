@@ -74,6 +74,67 @@ pub async fn get_bookings(
 }
 
 #[utoipa::path(
+    post,
+    path = "/bookings",
+    description = "Create a new booking from a temporary lock and additional details for the authenticated user",
+    request_body = dto::CreateBookingStudent,
+    responses(
+        (status = 201, description = "Booking created successfully", body = dto::BookingDetailedStudent),
+        (status = 400, description = "Bad request - invalid input", body = ErrorResponse),
+        (status = 401, description = "Unauthorized", body = ErrorResponse),
+        (status = 403, description = "Forbidden - booking conflict or invalid room/time", body = ErrorResponse),
+        (status = 500, description = "Internal server error")
+    ),
+    security(
+        ("session_cookie" = [])
+    ),
+    tag = "Booking"
+)]
+pub async fn create_booking(
+    auth_session: AuthSession,
+    State(app_state): State<AppState>,
+    Json(payload): Json<dto::CreateBookingStudent>,
+) -> Result<(StatusCode, Json<dto::BookingDetailedStudent>), AppError> {
+    // Get the user ID from the session
+    let user_id = auth_session.user.ok_or(AppError::Unauthorized)?.id;
+
+    // Create the booking
+    let booking_id = app_state
+        .booking_service
+        .create_booking_from_lock(
+            user_id.clone(),
+            payload.lock_id.into(),
+            payload.details.into(),
+        )
+        .await?;
+
+    // Get the booking
+    let booking = app_state
+        .booking_service
+        .get_booking_by_id(user_id, booking_id)
+        .await?
+        .ok_or(AppError::Booking(BookingServiceError::BookingNotFound(
+            booking_id,
+        )))?;
+
+    // Fetch room and time slot details
+    let room = app_state
+        .room_service
+        .get_room_by_id(booking.room_id)
+        .await?;
+
+    let time_slot = app_state
+        .time_slot_service
+        .get_time_slot_by_id(booking.time_id)
+        .await?;
+
+    // Convert domain booking to detailed DTO format
+    let dto_booking: dto::BookingDetailedStudent = (booking, room, time_slot).into();
+
+    Ok((StatusCode::CREATED, Json(dto_booking)))
+}
+
+#[utoipa::path(
     get,
     path = "/bookings/{booking_id}",
     description = "Get a specific booking by ID for the authenticated user",

@@ -395,7 +395,8 @@ export interface paths {
         /** @description Get all bookings for the authenticated user */
         get: operations["get_bookings"];
         put?: never;
-        post?: never;
+        /** @description Create a new booking from a temporary lock and additional details for the authenticated user */
+        post: operations["create_booking"];
         delete?: never;
         options?: never;
         head?: never;
@@ -832,6 +833,16 @@ export interface components {
              * @description The ID of the condition.
              */
             id: number;
+        };
+        /** @description Create Booking for Student DTO */
+        CreateBookingStudent: {
+            /** @description The booking details */
+            details: components["schemas"]["BookingDetailsStudent"];
+            /**
+             * Format: int64
+             * @description The ID of the temporary lock
+             */
+            lock_id: number;
         };
         /** @description Admin Create Condition DTO */
         CreateConditionAdmin: {
@@ -2577,6 +2588,64 @@ export interface operations {
             };
             /** @description Unauthorized */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    create_booking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateBookingStudent"];
+            };
+        };
+        responses: {
+            /** @description Booking created successfully */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingDetailedStudent"];
+                };
+            };
+            /** @description Bad request - invalid input */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden - booking conflict or invalid room/time */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -1,16 +1,19 @@
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ComboBox, type ComboBoxOption } from "@/components/ui/combo-box";
 import { DatePicker } from "@/components/ui/date-picker";
 import { GridSelector, type GridOption } from "@/components/ui/grid-selector";
+import { useCreateTempLock } from "@/hooks/use-temp-lock";
 import { $api } from "@/lib/api";
 import type { components } from "@/types/api";
+import { ArrowRight } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 type ApiTimeSlot = components["schemas"]["TimeSlotStudent"]
 type ApiRoom = components["schemas"]["RoomStudent"]
 
-// Selecte date, time, and room for a booking
+// Select date, time, and room for a booking
 export default function DateTimeRoomSelect() {
   const [date, setDate] = useState<Date | undefined>()
   const [time, setTime] = useState<ApiTimeSlot | undefined>()
@@ -21,6 +24,9 @@ export default function DateTimeRoomSelect() {
 
   const dateStr = useMemo(() => (date ? date.toISOString().split("T")[0] : undefined), [date]);
 
+  const createTempLock = useCreateTempLock();
+
+  // Get available time slots
   const { data: timeData, error: timeError, isLoading: timeIsLoading } = $api.useQuery(
     "get",
     "/availability/time-slots",
@@ -31,9 +37,11 @@ export default function DateTimeRoomSelect() {
     },
     {
       enabled: !!dateStr, // prevent calling until date is set
+      cacheTime: 0, // disable caching to always get fresh data
     }
   );
 
+  // Get available rooms
   const { data: roomData, error: roomError, isLoading: roomIsLoading } = $api.useQuery(
     "get",
     "/availability/rooms",
@@ -47,6 +55,7 @@ export default function DateTimeRoomSelect() {
     },
     {
       enabled: !!dateStr && !!time, // prevent calling until date and time are set
+      cacheTime: 0, // disable caching to always get fresh data
     }
   );
 
@@ -120,8 +129,14 @@ export default function DateTimeRoomSelect() {
     }
   }
 
+  // Handle form submission
+  const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    createTempLock.mutate({ body: { date: dateStr ?? "", room_id: room?.id ?? 0, time_id: time?.id ?? 0 } });
+  }
+
   return (
-    <>
+    <form onSubmit={onSubmit} className="flex flex-col gap-6">
       <Card>
         <CardHeader>
           <CardTitle>
@@ -176,6 +191,10 @@ export default function DateTimeRoomSelect() {
           </CardContent>
         </Card>
       )}
-    </>
+      <Button disabled={!date || !time || !room} type="submit">
+        Next
+        <ArrowRight />
+      </Button>
+    </form>
   )
 }

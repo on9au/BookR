@@ -73,6 +73,16 @@ impl From<domain::BookingDetailsStudent> for dto::BookingDetailsStudent {
     }
 }
 
+impl From<dto::BookingDetailsStudent> for domain::BookingDetailsStudent {
+    fn from(details: dto::BookingDetailsStudent) -> Self {
+        Self {
+            purpose: details.purpose,
+            attendees: details.attendees,
+            requirements: details.requirements,
+        }
+    }
+}
+
 impl From<domain::BookingDetailsAdminBlockout> for dto::BookingDetailsAdminBlockout {
     fn from(details: domain::BookingDetailsAdminBlockout) -> Self {
         Self {

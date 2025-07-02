@@ -15,6 +15,8 @@ import BookingsPage from "./student/bookings";
 import DateTimeRoomSelect from "./student/create-booking/date-time-room";
 import StudentHomePage from "./student/home";
 import AdminHomePage from "./admin/home";
+import DetailForm from "./student/create-booking/detail-form";
+import BookingConfirmation from "./student/create-booking/confirmation";
 
 export const router = createBrowserRouter([
   {
@@ -85,8 +87,21 @@ export const router = createBrowserRouter([
               },
               {
                 path: "new",
-                element: <DateTimeRoomSelect />,
                 handle: { breadcrumb: "New Booking" },
+                children: [
+                  {
+                    index: true,
+                    element: <DateTimeRoomSelect />,
+                  },
+                  {
+                    path: ":lockId",
+                    element: <DetailForm />,
+                  },
+                  {
+                    path: "completed",
+                    element: <BookingConfirmation />,
+                  }
+                ]
               },
               {
                 path: ":bookingId",
