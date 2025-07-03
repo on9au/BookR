@@ -41,7 +41,7 @@ export function DatePicker({
   value,
   onChange,
   placeholder,
-  locale = "en-US",
+  locale = "en-AU",
   disabled,
 }: DatePickerProps) {
   const [open, setOpen] = React.useState(false)
