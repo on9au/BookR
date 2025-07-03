@@ -13,12 +13,7 @@ export function useLogin() {
 
   return $api.useMutation("post", "/auth/login", {
     onSuccess: () => {
-      // Immediately set cached session to undefined
-      queryClient.setQueryData(["get", "/auth/session"], undefined);
-
-      // Then invalidate to ensure eventual re-fetch (e.g. if user logs in again)
       queryClient.invalidateQueries({ queryKey: ["get", "/auth/session"] });
-
       navigate(from, { replace: true });
     },
     onError: (err) => {
@@ -36,7 +31,7 @@ export function useRegister() {
   return $api.useMutation("post", "/auth/register", {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["get", "/auth/session"] });
-      navigate("/student/home"); // or wherever
+      navigate("/student/home");
     },
     onError: (err) => {
       console.error("Registration error", err);
@@ -52,7 +47,12 @@ export function useLogout() {
 
   return $api.useMutation("post", "/auth/logout", {
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["get", "/auth/session"] });
+      // Immediately set cached session to undefined
+      queryClient.setQueryData(["get", "/auth/session"], undefined);
+
+      // Then invalidate the entire query
+      queryClient.clear();
+
       navigate("/login", { replace: true });
     },
     onError: (err) => {
