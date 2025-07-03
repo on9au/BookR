@@ -1,4 +1,4 @@
-import { useSession } from "@/lib/session"
+import { useSession } from "@/hooks/use-session"
 import { LoaderCircle } from "lucide-react"
 import { Navigate } from "react-router"
 
@@ -19,9 +19,9 @@ export default function RequireNoAuth({ children }: { children: React.ReactNode 
   // If user is found, redirect to student or admin dashboard depending on role.
   if (user) {
     if (user.role === "Student") {
-      return <Navigate to="/student/dashboard" />
+      return <Navigate to="/student/home" />
     } else if (user.role === "Admin") {
-      return <Navigate to="/admin/dashboard" />
+      return <Navigate to="/admin/home" />
     }
   }
 

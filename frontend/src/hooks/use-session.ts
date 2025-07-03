@@ -2,7 +2,10 @@ import { createContext, useContext } from "react";
 import type { components } from "@/types/api";
 
 // Simple type to define the session state, directly mirriring the API response.
-export type SessionState = { user: components["schemas"]["User"] | undefined; loading: boolean };
+export type SessionState = {
+  user: components["schemas"]["User"] | undefined;
+  loading: boolean
+};
 
 // Context to hold the session state. Initialized as undefined to ensure that it must be provided by a provider component.
 export const SessionContext = createContext<SessionState | undefined>(undefined);

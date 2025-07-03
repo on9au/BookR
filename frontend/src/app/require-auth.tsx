@@ -1,4 +1,4 @@
-import { useSession } from "@/lib/session"
+import { useSession } from "@/hooks/use-session"
 import { LoaderCircle } from "lucide-react"
 import { Navigate, useLocation } from "react-router"
 

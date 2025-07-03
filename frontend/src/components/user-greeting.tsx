@@ -1,4 +1,4 @@
-import { useSession } from "@/lib/session";
+import { useSession } from "@/hooks/use-session";
 
 // User greeting component
 export default function UserGreeting() {

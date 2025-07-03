@@ -1,11 +1,11 @@
 import { $api } from "@/lib/api";
-import { SessionContext } from "@/lib/session";
+import { SessionContext } from "@/hooks/use-session";
 
 // SessionProvider component that fetches and stores the user session.
 // Used in conjunction with SessionContext found in lib/session.ts
 // Central place to manage user session state across the application.
 export function SessionProvider({ children }: { children: React.ReactNode }) {
-  const { data, isLoading } = $api.useQuery(
+  const { data, isLoading, isError } = $api.useQuery(
     "get",
     "/auth/session",
     {},
@@ -15,8 +15,10 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     }
   );
 
+  if (isLoading) return null; // or a spinner
+
   return (
-    <SessionContext.Provider value={{ user: data, loading: isLoading }}>
+    <SessionContext.Provider value={{ user: isError ? undefined : data, loading: isLoading }}>
       {children}
     </SessionContext.Provider >
   );

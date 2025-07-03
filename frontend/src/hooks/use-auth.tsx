@@ -9,11 +9,16 @@ export function useLogin() {
   const navigate = useNavigate();
 
   // Get the path the user was trying to visit, if any
-  const from = location.state?.from?.pathname || "/student/dashboard";
+  const from = location.state?.from?.pathname || "/student/home";
 
   return $api.useMutation("post", "/auth/login", {
     onSuccess: () => {
+      // Immediately set cached session to undefined
+      queryClient.setQueryData(["get", "/auth/session"], undefined);
+
+      // Then invalidate to ensure eventual re-fetch (e.g. if user logs in again)
       queryClient.invalidateQueries({ queryKey: ["get", "/auth/session"] });
+
       navigate(from, { replace: true });
     },
     onError: (err) => {
@@ -31,7 +36,7 @@ export function useRegister() {
   return $api.useMutation("post", "/auth/register", {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["get", "/auth/session"] });
-      navigate("/student/dashboard"); // or wherever
+      navigate("/student/home"); // or wherever
     },
     onError: (err) => {
       console.error("Registration error", err);
@@ -48,7 +53,7 @@ export function useLogout() {
   return $api.useMutation("post", "/auth/logout", {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["get", "/auth/session"] });
-      navigate("/login");
+      navigate("/login", { replace: true });
     },
     onError: (err) => {
       console.error("Logout error", err);

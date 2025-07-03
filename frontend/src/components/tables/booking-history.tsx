@@ -2,7 +2,7 @@ import { $api } from "@/lib/api";
 import { toast } from "sonner";
 import TableSkeleton from "./table-skeleton";
 import { DataTable } from "../ui/data-table";
-import { booking_student_columns } from "@/types/columns";
+import { booking_student_columns } from "@/types/columns/bookings-student";
 import NoBookings from "../no-bookings";
 
 // Student all bookings table component
