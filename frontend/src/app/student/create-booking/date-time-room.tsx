@@ -39,6 +39,7 @@ export default function DateTimeRoomSelect() {
       enabled: !!dateStr, // prevent calling until date is set
       cacheTime: 0, // disable caching to always get fresh data
       refetchOnWindowFocus: true, // prevent stale data
+      refetchInterval: 60000, // refetch every minute to keep time slots fresh
     }
   );
 
@@ -58,6 +59,7 @@ export default function DateTimeRoomSelect() {
       enabled: !!dateStr && !!time, // prevent calling until date and time are set
       cacheTime: 0, // disable caching to always get fresh data
       refetchOnWindowFocus: true, // prevent stale data
+      refetchInterval: 60000, // refetch every minute to keep time slots fresh
     }
   );
 
@@ -201,7 +203,7 @@ export default function DateTimeRoomSelect() {
           </CardContent>
         </Card>
       )}
-      <Button disabled={!date || !time || !room} type="submit">
+      <Button disabled={!date || !time || !room} type="submit" className="cursor-pointer">
         {createTempLock.isPending && (
           <LoaderCircle className="h-4 w-4 animate-spin" />
         )}
