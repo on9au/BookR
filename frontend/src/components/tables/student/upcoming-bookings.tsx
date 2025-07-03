@@ -1,9 +1,9 @@
 import { $api } from "@/lib/api";
 import { toast } from "sonner";
-import TableSkeleton from "./table-skeleton";
-import { DataTable } from "../ui/data-table";
-import { booking_student_columns } from "@/types/columns/bookings-student";
-import NoBookings from "../no-bookings";
+import TableSkeleton from "../table-skeleton";
+import { DataTable } from "../../ui/data-table";
+import { bookingStudentColumns } from "@/types/columns/bookings-student";
+import NoBookingsStudent from "./no-bookings";
 
 // Student upcoming bookings table component
 // Has a limit of 5 bookings listed in chronological order
@@ -32,7 +32,7 @@ export default function UpcomingBookings() {
           Error loading bookings: {error?.error || "An unexpected error occurred."}
         </div>
       ) : (
-        <DataTable columns={booking_student_columns} data={data} noResults={NoBookings()} />
+        <DataTable columns={bookingStudentColumns} data={data} noResults={NoBookingsStudent()} />
       )}
     </>
   )

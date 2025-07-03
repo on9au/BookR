@@ -89,7 +89,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/admin/bookings/{booking_id}/force_cancel": {
+    "/admin/bookings/{booking_id}/force-cancel": {
         parameters: {
             query?: never;
             header?: never;
@@ -688,6 +688,8 @@ export interface components {
              * @description Updated at timestamp
              */
             updated_at: string;
+            /** @description User ID of the booking owner */
+            user_id: string;
         };
         /** @description Admin Booking Blockout Creator DTO */
         BookingBlockoutAdminCreator: {
@@ -739,6 +741,8 @@ export interface components {
              * @description Updated at timestamp
              */
             updated_at: string;
+            /** @description The user of the booking owner */
+            user: components["schemas"]["User"];
         };
         /** @description Detailed Booking DTO for specific booking information. */
         BookingDetailedStudent: {

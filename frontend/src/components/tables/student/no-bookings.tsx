@@ -1,9 +1,9 @@
 import { Link } from "react-router";
-import { Button } from "./ui/button";
+import { Button } from "../../ui/button";
 import { Plus } from "lucide-react";
 
 // No bookings call to action component
-export default function NoBookings() {
+export default function NoBookingsStudent() {
   return (
     <div className="text-center py-10">
       <h3 className="text-lg font-medium">No bookings yet</h3>

@@ -4,14 +4,18 @@ import BaseSidebar from "./base";
 // Menu items for the student sidebar
 const items = [
   {
-    title: "Home",
-    url: "/student/home",
-    icon: Home,
-  },
-  {
-    title: "Bookings",
-    url: "/student/bookings",
-    icon: CalendarDays,
+    items: [
+      {
+        title: "Home",
+        url: "/student/home",
+        icon: Home,
+      },
+      {
+        title: "Bookings",
+        url: "/student/bookings",
+        icon: CalendarDays,
+      }
+    ]
   }
 ]
 

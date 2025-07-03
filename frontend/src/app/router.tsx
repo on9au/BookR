@@ -11,13 +11,15 @@ import RequireNoAuth from "./require-unauth";
 import LogoutPage from "./auth/logout";
 import AdminLayout from "./admin/layout";
 import RequireRole from "./require-role";
-import BookingsPage from "./student/bookings";
+import StudentBookingsPage from "./student/bookings";
 import DateTimeRoomSelect from "./student/create-booking/date-time-room";
 import StudentHomePage from "./student/home";
 import AdminHomePage from "./admin/home";
 import DetailForm from "./student/create-booking/detail-form";
 import BookingConfirmation from "./student/create-booking/confirmation";
-import BookingIdPage from "./student/booking-id";
+import StudentBookingIdPage from "./student/booking-id";
+import AdminBookingsPage from "./admin/bookings/bookings";
+import AdminBookingIdPage from "./admin/bookings/booking-id";
 
 export const router = createBrowserRouter([
   {
@@ -84,7 +86,7 @@ export const router = createBrowserRouter([
             children: [
               {
                 index: true,
-                element: <BookingsPage />,
+                element: <StudentBookingsPage />,
               },
               {
                 path: "new",
@@ -106,7 +108,7 @@ export const router = createBrowserRouter([
               },
               {
                 path: ":bookingId",
-                element: <BookingIdPage />,
+                element: <StudentBookingIdPage />,
                 handle: { breadcrumb: "Booking Details" },
               }
             ]
@@ -131,6 +133,67 @@ export const router = createBrowserRouter([
             path: "home",
             element: <AdminHomePage />,
             handle: { breadcrumb: "Home" },
+          },
+          {
+            path: "bookings",
+            handle: { breadcrumb: "Bookings" },
+            children: [
+              {
+                index: true,
+                element: <AdminBookingsPage />
+              },
+              {
+                path: "new-blockout",
+                element: <div>todo!</div>
+              },
+              {
+                path: ":bookingId",
+                element: <AdminBookingIdPage />,
+                handle: {
+                  breadcrumb: "Manage Booking"
+                }
+              }
+            ]
+          },
+          {
+            path: "time-slots",
+            handle: { breadcrumb: "Time Slots" },
+            children: [
+              {
+                index: true,
+                element: <div>todo!</div>
+              },
+            ]
+          },
+          {
+            path: "rooms",
+            handle: { breadcrumb: "Rooms" },
+            children: [
+              {
+                index: true,
+                element: <div>todo!</div>
+              },
+            ]
+          },
+          {
+            path: "conditions",
+            handle: { breadcrumb: "Conditions" },
+            children: [
+              {
+                index: true,
+                element: <div>todo!</div>
+              },
+            ]
+          },
+          {
+            path: "users",
+            handle: { breadcrumb: "Users" },
+            children: [
+              {
+                index: true,
+                element: <div>todo!</div>
+              },
+            ]
           }
         ]
       }

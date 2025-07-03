@@ -1,17 +1,17 @@
 import { $api } from "@/lib/api";
 import { toast } from "sonner";
-import TableSkeleton from "./table-skeleton";
-import { DataTable } from "../ui/data-table";
-import { booking_student_columns } from "@/types/columns/bookings-student";
-import NoBookings from "../no-bookings";
+import TableSkeleton from "../table-skeleton";
+import { DataTable } from "../../ui/data-table";
+import NoBookingsAdmin from "./no-bookings";
+import { bookingAdminColumns } from "@/types/columns/bookings-admin";
 
-// Student all bookings table component
+// Admin all bookings table component
 // Contains pagination and sorting controls
 // TODO: actually implement pagination and sorting
-export default function BookingHistory() {
+export default function AllBookings() {
   const { data, error, isLoading } = $api.useQuery(
     "get",
-    "/bookings",
+    "/admin/bookings",
   )
 
   // Toast on error
@@ -33,7 +33,7 @@ export default function BookingHistory() {
           Error loading bookings: {error?.error || "An unexpected error occurred."}
         </div>
       ) : (
-        <DataTable columns={booking_student_columns} data={data} noResults={NoBookings()} />
+        <DataTable columns={bookingAdminColumns} data={data} noResults={NoBookingsAdmin()} />
       )}
     </>
   )

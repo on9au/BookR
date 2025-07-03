@@ -6,7 +6,7 @@ import type { ColumnDef } from "@tanstack/react-table";
 import { ArrowUpDown, MoreHorizontal } from "lucide-react";
 import { Link } from "react-router";
 
-export const booking_student_columns: ColumnDef<components["schemas"]["BookingStudent"]>[] = [
+export const bookingStudentColumns: ColumnDef<components["schemas"]["BookingStudent"]>[] = [
   {
     accessorKey: "date",
     cell: ({ row }) => new Date(row.getValue("date")).toLocaleDateString(),

@@ -6,8 +6,8 @@ import { $api } from "@/lib/api";
 import { useParams } from "react-router";
 import { toast } from "sonner";
 
-// Detailed Booking page
-export default function BookingIdPage() {
+// Student Detailed Booking page
+export default function StudentBookingIdPage() {
   const { bookingId } = useParams();
 
   const cancelBooking = useCancelBooking();

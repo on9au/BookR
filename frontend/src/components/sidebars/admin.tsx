@@ -1,22 +1,46 @@
-import { CalendarDays, Home, SquarePlus } from "lucide-react";
+import { CalendarDays, Clock, Home, MapPin, ReceiptText, User } from "lucide-react";
 import BaseSidebar from "./base";
 
 // Menu items for the admin sidebar
 const items = [
   {
-    title: "Home",
-    url: "/admin/home",
-    icon: Home,
+    items: [
+      {
+        title: "Home",
+        url: "/admin/home",
+        icon: Home,
+      },
+    ]
   },
   {
-    title: "Manage Bookings",
-    url: "/admin/bookings",
-    icon: CalendarDays,
-  },
-  {
-    title: "Create Blockout",
-    url: "/admin/blockouts/new",
-    icon: SquarePlus,
+    groupName: "Management",
+    items: [
+      {
+        title: "Bookings",
+        url: "/admin/bookings",
+        icon: CalendarDays,
+      },
+      {
+        title: "Time Slots",
+        url: "/admin/time-slots",
+        icon: Clock,
+      },
+      {
+        title: "Rooms",
+        url: "/admin/rooms",
+        icon: MapPin,
+      },
+      {
+        title: "Conditions",
+        url: "/admin/conditions",
+        icon: ReceiptText,
+      },
+      {
+        title: "Users",
+        url: "/admin/users",
+        icon: User,
+      }
+    ]
   }
 ]
 

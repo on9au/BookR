@@ -40,7 +40,7 @@ export default function BookingMetaCard({
           <div>
             <div className="text-muted-foreground">User:</div>
             <div className="font-medium">
-              TODO
+              {(booking as ApiBookingDetailedAdmin).user?.name || "Unknown User"}
             </div>
           </div>
         )}
@@ -54,12 +54,12 @@ export default function BookingMetaCard({
 
         <div>
           <div className="text-muted-foreground">Time:</div>
-          <div className="font-medium">{booking.time?.name ?? "Unknown"}</div>
+          <div className="font-medium">{booking.time?.name ?? "Unknown Time Slot"}</div>
         </div>
 
         <div>
           <div className="text-muted-foreground">Room:</div>
-          <div className="font-medium">{booking.room?.name ?? "Unknown"}</div>
+          <div className="font-medium">{booking.room?.name ?? "Unknown Room"}</div>
         </div>
 
         <div>

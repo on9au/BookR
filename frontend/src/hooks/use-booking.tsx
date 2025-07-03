@@ -37,3 +37,66 @@ export function useCancelBooking() {
     },
   })
 }
+
+// Force cancel booking hook
+export function useForceCancelBooking() {
+  const { revalidate } = useRevalidator();
+
+  return $api.useMutation("post", "/admin/bookings/{booking_id}/force-cancel", {
+    onSuccess: () => {
+      toast.success("Booking forcibly cancelled successfully.");
+
+      // Clear the booking cache
+      queryClient.invalidateQueries({ queryKey: ["get", "/admin/bookings"] });
+      queryClient.invalidateQueries({ queryKey: ["get", "/admin/bookings/{booking_id}"] });
+
+      revalidate();
+    },
+    onError: (err) => {
+      console.error("Failed to forcibly cancel booking:", err);
+      toast.error(err?.error ?? "An unexpected error occurred. Please try again later.");
+    },
+  })
+}
+
+// Approve booking hook
+export function useApproveBooking() {
+  const { revalidate } = useRevalidator();
+
+  return $api.useMutation("post", "/admin/bookings/{booking_id}/approve", {
+    onSuccess: () => {
+      toast.success("Booking approved successfully.");
+
+      // Clear the booking cache
+      queryClient.invalidateQueries({ queryKey: ["get", "/admin/bookings"] });
+      queryClient.invalidateQueries({ queryKey: ["get", "/admin/bookings/{booking_id}"] });
+
+      revalidate();
+    },
+    onError: (err) => {
+      console.error("Failed to approve booking:", err);
+      toast.error(err?.error ?? "An unexpected error occurred. Please try again later.");
+    },
+  })
+}
+
+// Reject booking hook
+export function useRejectBooking() {
+  const { revalidate } = useRevalidator();
+
+  return $api.useMutation("post", "/admin/bookings/{booking_id}/reject", {
+    onSuccess: () => {
+      toast.success("Booking rejected successfully.");
+
+      // Clear the booking cache
+      queryClient.invalidateQueries({ queryKey: ["get", "/admin/bookings"] });
+      queryClient.invalidateQueries({ queryKey: ["get", "/admin/bookings/{booking_id}"] });
+
+      revalidate();
+    },
+    onError: (err) => {
+      console.error("Failed to approve booking:", err);
+      toast.error(err?.error ?? "An unexpected error occurred. Please try again later.");
+    },
+  })
+}

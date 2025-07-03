@@ -1,11 +1,11 @@
-import BookingHistory from "@/components/tables/booking-history"
+import BookingHistory from "@/components/tables/student/booking-history"
 import { Button } from "@/components/ui/button"
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Plus } from "lucide-react"
 import { Link } from "react-router"
 
 // Student My Booking Page
-export default function BookingsPage() {
+export default function StudentBookingsPage() {
   return (
     <Card>
       <CardHeader>
