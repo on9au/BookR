@@ -172,6 +172,9 @@ impl BookingService {
         // Errors will be propagated if any.
         booking.cancel()?;
 
+        // Save to DB
+        self.booking_repo.save(booking.into()).await?;
+
         Ok(())
     }
 }
