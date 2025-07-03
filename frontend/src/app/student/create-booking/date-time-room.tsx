@@ -27,7 +27,7 @@ export default function DateTimeRoomSelect() {
   const createTempLock = useCreateTempLock();
 
   // Get available time slots
-  const { data: timeData, error: timeError, isLoading: timeIsLoading } = $api.useQuery(
+  const timeQuery = $api.useQuery(
     "get",
     "/availability/time-slots",
     {
@@ -38,11 +38,12 @@ export default function DateTimeRoomSelect() {
     {
       enabled: !!dateStr, // prevent calling until date is set
       cacheTime: 0, // disable caching to always get fresh data
+      refetchOnWindowFocus: true, // prevent stale data
     }
   );
 
   // Get available rooms
-  const { data: roomData, error: roomError, isLoading: roomIsLoading } = $api.useQuery(
+  const roomQuery = $api.useQuery(
     "get",
     "/availability/rooms",
     {
@@ -56,20 +57,29 @@ export default function DateTimeRoomSelect() {
     {
       enabled: !!dateStr && !!time, // prevent calling until date and time are set
       cacheTime: 0, // disable caching to always get fresh data
+      refetchOnWindowFocus: true, // prevent stale data
     }
   );
 
+  useEffect(() => {
+    if (dateStr) timeQuery.refetch();
+  }, [dateStr, timeQuery]);
+
+  useEffect(() => {
+    if (dateStr && time?.id) roomQuery.refetch();
+  }, [dateStr, roomQuery, time?.id]);
+
   // Handle time options
   useEffect(() => {
-    if (timeError) {
-      console.error("Failed to fetch time slots:", timeError);
-      toast.error(timeError?.error ?? "An unexpected error occurred. Please try again later.");
+    if (timeQuery.error) {
+      console.error("Failed to fetch time slots:", timeQuery.error);
+      toast.error(timeQuery.error?.error ?? "An unexpected error occurred. Please try again later.");
       setTimeOptions([]);
       return;
     }
 
-    if (timeData) {
-      const options = timeData.map((slot) => ({
+    if (timeQuery.data) {
+      const options = timeQuery.data.map((slot) => ({
         value: slot.time_slot.id.toString(),
         label: slot.time_slot.name,
         disabled: slot.available === "Unavailable" || !slot.time_slot.student_bookable,
@@ -78,19 +88,19 @@ export default function DateTimeRoomSelect() {
     } else {
       setTimeOptions([]);
     }
-  }, [timeData, timeError]);
+  }, [timeQuery.data, timeQuery.error]);
 
   // Handle room options
   useEffect(() => {
-    if (roomError) {
-      console.error("Failed to fetch rooms:", roomError);
-      toast.error(roomError?.error ?? "An unexpected error occurred. Please try again later.");
+    if (roomQuery.error) {
+      console.error("Failed to fetch rooms:", roomQuery.error);
+      toast.error(roomQuery.error?.error ?? "An unexpected error occurred. Please try again later.");
       setRoomOptions([]);
       return;
     }
 
-    if (roomData) {
-      const options = roomData.map((room) => ({
+    if (roomQuery.data) {
+      const options = roomQuery.data.map((room) => ({
         label: room.room.name,
         value: room.room.id.toString(),
         disabled: room.available === "Unavailable",
@@ -99,7 +109,7 @@ export default function DateTimeRoomSelect() {
     } else {
       setRoomOptions([]);
     }
-  }, [roomData, roomError])
+  }, [roomQuery.data, roomQuery.error])
 
   const handleTimeChange = (option: ComboBoxOption | null) => {
     const selected = timeOptions.find(o => o.value === option?.value)
@@ -163,7 +173,7 @@ export default function DateTimeRoomSelect() {
                   time ? { value: time.id.toString(), label: time.name } : null
                 }
                 onChange={handleTimeChange}
-                placeholder={timeIsLoading ? "Loading..." : "Select Time"}
+                placeholder={timeQuery.isLoading ? "Loading..." : "Select Time"}
                 noOptionsPlaceholder="No available time slots"
                 noOptionsMessage="No available times."
               />
@@ -179,7 +189,7 @@ export default function DateTimeRoomSelect() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            {roomIsLoading ? (
+            {timeQuery.isLoading ? (
               <>Loading...</>
             ) : (
               <GridSelector
