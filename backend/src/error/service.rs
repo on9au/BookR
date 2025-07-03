@@ -231,7 +231,8 @@ pub enum BookingServiceError {
     ///
     /// - `user_id`: The ID of the user trying to access the booking.
     /// - `lock_id`: The ID of the temporary lock being accessed.
-    /// Side note, admins should use AdminService instead.
+    ///
+    /// Side note, admins should use `AdminService` instead.
     #[error("User {0} is not authorized to access lock {1}")]
     TemporaryLockUnauthorized(domain::UserId, domain::LockId),
 
