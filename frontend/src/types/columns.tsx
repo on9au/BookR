@@ -1,9 +1,9 @@
-import { Badge } from "@/components/ui/badge";
+import BookingStatusBadge from "@/components/booking-status-badge";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import type { components } from "@/types/api";
 import type { ColumnDef } from "@tanstack/react-table";
-import { ArrowUpDown, Check, CircleQuestionMark, Loader, Minus, MoreHorizontal, X } from "lucide-react";
+import { ArrowUpDown, MoreHorizontal } from "lucide-react";
 import { Link } from "react-router";
 
 export const booking_student_columns: ColumnDef<components["schemas"]["BookingStudent"]>[] = [
@@ -36,58 +36,8 @@ export const booking_student_columns: ColumnDef<components["schemas"]["BookingSt
     cell: ({ row }) => {
       const status = row.original.status
 
-      switch (status) {
-        case "Pending":
-          return (
-            <Badge
-              variant="secondary"
-              className="bg-yellow-300 text-black"
-            >
-              <Loader />
-              Pending
-            </Badge>
-          )
-        case "Approved":
-          return (
-            <Badge
-              variant="secondary"
-              className="bg-green-300 text-black"
-            >
-              <Check />
-              Approved
-            </Badge>
-          )
-        case "Rejected":
-          return (
-            <Badge
-              variant="secondary"
-              className="bg-red-300 text-black"
-            >
-              <X />
-              Rejected
-            </Badge>
-          )
-        case "Cancelled":
-          return (
-            <Badge
-              variant="secondary"
-              className="bg-gray-300 text-black"
-            >
-              <Minus />
-              Cancelled
-            </Badge>
-          )
-        default:
-          return (
-            <Badge
-              variant="secondary"
-              className="bg-gray-300 text-black"
-            >
-              <CircleQuestionMark />
-              Unknown
-            </Badge>
-          )
-      }
+      return <BookingStatusBadge status={status} />
+
     }
   },
   {

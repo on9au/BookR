@@ -17,6 +17,7 @@ import StudentHomePage from "./student/home";
 import AdminHomePage from "./admin/home";
 import DetailForm from "./student/create-booking/detail-form";
 import BookingConfirmation from "./student/create-booking/confirmation";
+import BookingIdPage from "./student/booking-id";
 
 export const router = createBrowserRouter([
   {
@@ -105,7 +106,7 @@ export const router = createBrowserRouter([
               },
               {
                 path: ":bookingId",
-                element: <div>test</div>,
+                element: <BookingIdPage />,
                 handle: { breadcrumb: "Booking Details" },
               }
             ]

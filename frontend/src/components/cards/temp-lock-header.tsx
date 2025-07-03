@@ -11,7 +11,7 @@ import { useState } from "react"
 
 type ApiTemporaryLock = components["schemas"]["TemporaryLock"]
 
-// Booking Header Card for the booking details page
+// Temporary Lock Sticky Header for the booking details page
 // This card displays the booking date, time, room, and countdown timer
 // Hides the booking information on mobile view.
 // Please use BookingDetailsCard to display booking details for mobile view.

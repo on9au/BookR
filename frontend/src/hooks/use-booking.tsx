@@ -16,3 +16,20 @@ export function useCreateBooking() {
     },
   })
 }
+
+// Cancel booking hook
+export function useCancelBooking() {
+  const navigate = useNavigate();
+
+  return $api.useMutation("post", "/bookings/{booking_id}/cancel", {
+    onSuccess: () => {
+      toast.success("Booking cancelled successfully.");
+
+      navigate(location.pathname, { replace: true });
+    },
+    onError: (err) => {
+      console.error("Failed to cancel booking:", err);
+      toast.error(err?.error ?? "An unexpected error occurred. Please try again later.");
+    },
+  })
+}

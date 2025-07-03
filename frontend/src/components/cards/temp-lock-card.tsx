@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 
 type ApiTemporaryLock = components["schemas"]["TemporaryLock"]
 
-// Booking Details Card for 2nd page of booking creation
+// Temporary Lock Details Card for 2nd page of booking creation
 // Mainly for mobile view
 export default function TempLockDetailsCard({ lock }: { lock: ApiTemporaryLock }) {
   return (
