@@ -1,5 +1,5 @@
-import BookingDetailsCard from "@/components/cards/booking-card";
-import { BookingHeaderCard } from "@/components/cards/booking-header";
+import TempLockDetailsCard from "@/components/cards/temp-lock-card";
+import { TempLockDetailsHeader } from "@/components/cards/temp-lock-header";
 import BookingDetailsForm from "@/components/create-booking/details-form";
 import { useCreateBooking } from "@/hooks/use-booking";
 import { $api } from "@/lib/api";
@@ -88,8 +88,8 @@ export default function DetailForm() {
 
   return (
     <>
-      <BookingHeaderCard lock={lock} />
-      <BookingDetailsCard lock={lock} />
+      <TempLockDetailsHeader lock={lock} />
+      <TempLockDetailsCard lock={lock} />
       <BookingDetailsForm
         purpose={purpose}
         attendees={attendees}

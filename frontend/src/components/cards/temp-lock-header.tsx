@@ -15,7 +15,7 @@ type ApiTemporaryLock = components["schemas"]["TemporaryLock"]
 // This card displays the booking date, time, room, and countdown timer
 // Hides the booking information on mobile view.
 // Please use BookingDetailsCard to display booking details for mobile view.
-export function BookingHeaderCard({ lock }: { lock: ApiTemporaryLock }) {
+export function TempLockDetailsHeader({ lock }: { lock: ApiTemporaryLock }) {
   const navigate = useNavigate()
 
   const [showExpiredAlert, setShowExpiredAlert] = useState(false)

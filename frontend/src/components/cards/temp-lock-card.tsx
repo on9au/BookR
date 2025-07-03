@@ -5,7 +5,7 @@ type ApiTemporaryLock = components["schemas"]["TemporaryLock"]
 
 // Booking Details Card for 2nd page of booking creation
 // Mainly for mobile view
-export default function BookingDetailsCard({ lock }: { lock: ApiTemporaryLock }) {
+export default function TempLockDetailsCard({ lock }: { lock: ApiTemporaryLock }) {
   return (
     <Card className="lg:hidden">
       <CardHeader>
@@ -13,7 +13,7 @@ export default function BookingDetailsCard({ lock }: { lock: ApiTemporaryLock })
           Booking Details
         </CardTitle>
       </CardHeader>
-      <CardContent className="flex flex-col gap-4">
+      <CardContent className="flex flex-col gap-6">
         <div>
           <div className="text-muted-foreground">Date:</div>
           <div className="font-medium">
