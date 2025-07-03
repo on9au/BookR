@@ -6,7 +6,7 @@ import { GridSelector, type GridOption } from "@/components/ui/grid-selector";
 import { useCreateTempLock } from "@/hooks/use-temp-lock";
 import { $api } from "@/lib/api";
 import type { components } from "@/types/api";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, LoaderCircle } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
@@ -204,8 +204,13 @@ export default function DateTimeRoomSelect() {
         </Card>
       )}
       <Button disabled={!date || !time || !room} type="submit">
-        Next
-        <ArrowRight />
+        {createTempLock.isPending && (
+          <LoaderCircle className="h-4 w-4 animate-spin" />
+        )}
+        {createTempLock.isPending ? "Creating Temporary Lock..." : "Next"}
+        {!createTempLock.isPending && (
+          <ArrowRight />
+        )}
       </Button>
     </form>
   )
