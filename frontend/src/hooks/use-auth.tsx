@@ -67,10 +67,9 @@ export function useLogout() {
     onSuccess: () => {
       session.setUser(undefined); // Clear the session state
 
-      navigate("/login", { replace: true });
+      queryClient.clear(); // Clear the query cache
 
-      queryClient.removeQueries(); // removes all cached query data
-      queryClient.cancelQueries(); // optional: cancel any in-flight requests
+      navigate("/login", { replace: true });
     },
     onError: (err) => {
       console.error("Logout error", err);
