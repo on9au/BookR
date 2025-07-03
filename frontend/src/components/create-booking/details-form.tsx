@@ -37,12 +37,15 @@ export default function BookingDetailsForm({
         </CardHeader>
         <CardContent className="flex flex-col gap-6">
           <div>
-            <label className="font-medium">Purpose</label>
+            <label className="font-medium flex items-center gap-1">
+              Purpose <span className="text-red-500">*</span>
+            </label>
             <Textarea
               value={purpose}
               onChange={(e) => onPurposeChange(e.target.value)}
               placeholder="Enter your purpose here"
               className="mt-1"
+              required
             />
             <p className="text-sm text-muted-foreground mt-1">
               The reason you want to create a music room booking.
@@ -50,12 +53,15 @@ export default function BookingDetailsForm({
           </div>
 
           <div>
-            <label className="font-medium">Attendees</label>
+            <label className="font-medium flex items-center gap-1">
+              Attendees <span className="text-red-500">*</span>
+            </label>
             <Textarea
               value={attendees}
               onChange={(e) => onAttendeesChange(e.target.value)}
               placeholder="List your attendees here"
               className="mt-1"
+              required
             />
             <p className="text-sm text-muted-foreground mt-1">
               People who will attend this booking.
@@ -63,12 +69,15 @@ export default function BookingDetailsForm({
           </div>
 
           <div>
-            <label className="font-medium">Requirements</label>
+            <label className="font-medium flex items-center gap-1">
+              Requirements <span className="text-red-500">*</span>
+            </label>
             <Textarea
               value={requirements}
               onChange={(e) => onRequirementsChange(e.target.value)}
               placeholder="List your requirements here"
               className="mt-1"
+              required
             />
             <p className="text-sm text-muted-foreground mt-1">
               Resources you need which are not owned by the attendees.
@@ -90,7 +99,7 @@ export default function BookingDetailsForm({
         </CardContent>
         <CardFooter>
           <div className="flex space-x-2">
-            <Checkbox id="agree-conditions" checked={agreeConditions} onCheckedChange={(e) => {
+            <Checkbox required id="agree-conditions" checked={agreeConditions} onCheckedChange={(e) => {
               onAgreeConditionsChange(e === true);
             }} />
             <Label htmlFor="agree-conditions">I agree to the above conditions.</Label>
@@ -99,7 +108,6 @@ export default function BookingDetailsForm({
       </Card>
       <Button
         type="submit"
-        disabled={!agreeConditions || !purpose || !attendees || !requirements}
       >
         {loading && (
           <LoaderCircle className="h-4 w-4 animate-spin" />
