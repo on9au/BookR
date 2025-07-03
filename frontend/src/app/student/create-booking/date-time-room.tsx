@@ -22,9 +22,11 @@ export default function DateTimeRoomSelect() {
   const [timeOptions, setTimeOptions] = useState<ComboBoxOption[]>([]);
   const [roomOptions, setRoomOptions] = useState<GridOption[]>([]);
 
-  const dateStr = useMemo(() => (date ? date.toISOString().split("T")[0] : undefined), [date]);
+  const dateStr = useMemo(() => (date ? date.toLocaleDateString("en-CA") : undefined), [date]);
 
   const createTempLock = useCreateTempLock();
+
+  console.log(date, dateStr, date?.toISOString())
 
   // Get available time slots
   const timeQuery = $api.useQuery(
