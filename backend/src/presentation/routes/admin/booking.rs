@@ -49,7 +49,7 @@ pub fn routes() -> Router<AppState> {
     Router::new()
         .route("/", get(booking::get_bookings))
         .route("/{:id}", get(booking::get_booking_by_id))
-        .route("/{:id}/force_cancel", post(booking::force_cancel_booking))
+        .route("/{:id}/force-cancel", post(booking::force_cancel_booking))
         .route("/{:id}/approve", post(booking::approve_booking))
         .route("/{:id}/reject", post(booking::reject_booking))
         .route("/blockout", post(booking::create_admin_blockout))

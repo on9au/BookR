@@ -99,6 +99,15 @@ pub async fn get_booking_by_id(
             booking_id.into(),
         )))?;
 
+    // Fetch user details
+    let user = app_state
+        .user_admin_service
+        .get_user_by_id(booking.user_id.clone())
+        .await?
+        .ok_or(AppError::Admin(AdminServiceError::UserNotFound(
+            booking.user_id.clone(),
+        )))?;
+
     // Fetch room and time slot details
     let room = app_state
         .room_service
@@ -111,14 +120,14 @@ pub async fn get_booking_by_id(
         .await?;
 
     // Convert domain booking to detailed DTO format
-    let dto_booking: dto::BookingDetailedAdmin = (booking, room, time_slot).into();
+    let dto_booking: dto::BookingDetailedAdmin = (booking, user, room, time_slot).into();
 
     Ok(Json(dto_booking))
 }
 
 #[utoipa::path(
     post,
-    path = "/admin/bookings/{booking_id}/force_cancel",
+    path = "/admin/bookings/{booking_id}/force-cancel",
     description = "Force cancel a specific booking by ID",
     params(
         ("booking_id" = i64, Path, description = "ID of the booking to cancel")

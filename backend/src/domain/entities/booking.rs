@@ -92,7 +92,10 @@ impl Booking {
     /// If the booking is not in an approved or pending state, an error of type `BookingError::InvalidStatusTransaction` will be returned.
     pub fn cancel(&mut self) -> Result<()> {
         // Check if the current status is approved or pending
-        if self.status != BookingStatus::Approved && self.status != BookingStatus::Pending {
+        if self.status != BookingStatus::Approved
+            && self.status != BookingStatus::Pending
+            && self.status != BookingStatus::AdminBlockout
+        {
             return Err(BookingError::InvalidStatusTransaction);
         }
         self.status = BookingStatus::Cancelled;

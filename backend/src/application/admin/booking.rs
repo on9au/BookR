@@ -69,6 +69,9 @@ impl BookingAdminService {
             .into();
 
         booking.cancel()?;
+
+        self.booking_repo.save(booking.into()).await?;
+
         Ok(())
     }
 
@@ -91,6 +94,9 @@ impl BookingAdminService {
             .into();
 
         booking.approve()?;
+
+        self.booking_repo.save(booking.into()).await?;
+
         Ok(())
     }
 
@@ -113,6 +119,9 @@ impl BookingAdminService {
             .into();
 
         booking.reject()?;
+
+        self.booking_repo.save(booking.into()).await?;
+
         Ok(())
     }
 

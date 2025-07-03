@@ -326,7 +326,7 @@
         ]
       }
     },
-    "/admin/bookings/{booking_id}/force_cancel": {
+    "/admin/bookings/{booking_id}/force-cancel": {
       "post": {
         "tags": [
           "Admin - Booking"
@@ -2703,6 +2703,7 @@
         "description": "Booking Admin DTO.",
         "required": [
           "id",
+          "user_id",
           "date",
           "status",
           "created_at",
@@ -2746,6 +2747,10 @@
             "type": "string",
             "format": "date-time",
             "description": "Updated at timestamp"
+          },
+          "user_id": {
+            "type": "string",
+            "description": "User ID of the booking owner"
           }
         }
       },
@@ -2790,6 +2795,7 @@
         "description": "Detailed Admin Booking DTO for specific booking information.",
         "required": [
           "id",
+          "user",
           "date",
           "status",
           "details",
@@ -2846,6 +2852,10 @@
             "type": "string",
             "format": "date-time",
             "description": "Updated at timestamp"
+          },
+          "user": {
+            "$ref": "#/components/schemas/User",
+            "description": "The user of the booking owner"
           }
         }
       },

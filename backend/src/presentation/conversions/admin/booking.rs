@@ -18,6 +18,7 @@ impl
     ) -> Self {
         Self {
             id: booking.id.into(),
+            user_id: booking.user_id.to_string(),
             room_name: room.map(|x| x.name.to_string()),
             date: booking.date.into(),
             time_slot_name: time.map(|x| x.name.to_string()),
@@ -31,19 +32,22 @@ impl
 impl
     From<(
         domain::Booking,
+        domain::User,
         Option<domain::Room>,
         Option<domain::TimeSlot>,
     )> for dto::BookingDetailedAdmin
 {
     fn from(
-        (booking, room, time): (
+        (booking, user, room, time): (
             domain::Booking,
+            domain::User,
             Option<domain::Room>,
             Option<domain::TimeSlot>,
         ),
     ) -> Self {
         Self {
             id: booking.id.into(),
+            user: user.into(),
             room: room.map(Into::into),
             date: booking.date.into(),
             time: time.map(Into::into),

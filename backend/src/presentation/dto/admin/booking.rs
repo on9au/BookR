@@ -2,13 +2,15 @@
 
 use chrono::{DateTime, NaiveDate, Utc};
 
-use crate::presentation::dto::{BookingDetails, BookingDetailsAdminBlockout, BookingStatus};
+use crate::presentation::dto::{self, BookingDetails, BookingDetailsAdminBlockout, BookingStatus};
 
 /// Booking Admin DTO.
 #[derive(Debug, serde::Serialize, utoipa::ToSchema)]
 pub struct BookingAdmin {
     /// Unique identifier for the booking as an integer
     pub id: i64,
+    /// User ID of the booking owner
+    pub user_id: String,
     /// The room name
     pub room_name: Option<String>,
     /// The date of the booking
@@ -28,6 +30,8 @@ pub struct BookingAdmin {
 pub struct BookingDetailedAdmin {
     /// Unique identifier for the booking as an integer
     pub id: i64,
+    /// The user of the booking owner
+    pub user: dto::User,
     /// The room
     pub room: Option<super::RoomAdmin>, // In case it no longer exists
     /// The date of the booking
