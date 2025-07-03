@@ -26,8 +26,6 @@ export default function DateTimeRoomSelect() {
 
   const createTempLock = useCreateTempLock();
 
-  console.log(date, dateStr, date?.toISOString())
-
   // Get available time slots
   const timeQuery = $api.useQuery(
     "get",
