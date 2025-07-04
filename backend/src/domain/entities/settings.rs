@@ -44,6 +44,9 @@ impl SystemSettings {
         self.max_days_in_advance.map_or_else(
             || false,
             |max_days| {
+                if max_days <= 0 {
+                    return false; // No limit on future dates
+                }
                 let today = chrono::Utc::now().date_naive();
                 let max_date = today + chrono::Duration::days(max_days);
                 date > max_date

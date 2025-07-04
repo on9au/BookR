@@ -251,6 +251,10 @@ pub enum BookingServiceError {
     #[error("User {0} is not authorized to access lock {1}")]
     TemporaryLockUnauthorized(domain::UserId, domain::LockId),
 
+    /// Settings service error.
+    #[error("Settings service error: {0}")]
+    Settings(#[from] SettingsServiceError),
+
     /// Database error.
     #[error(transparent)]
     Database(#[from] RepositoryError),
@@ -268,6 +272,7 @@ impl ApiError for BookingServiceError {
             Self::BookingUnauthorized(_, _) | Self::TemporaryLockUnauthorized(_, _) => {
                 StatusCode::FORBIDDEN
             }
+            Self::Settings(e) => e.status_code(),
             Self::Database(e) => e.status_code(),
             Self::Domain(e) => e.status_code(),
         }

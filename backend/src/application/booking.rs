@@ -8,11 +8,14 @@ use crate::{
     infrastructure::repository::{BookingRepository, TemporaryLockRepository},
 };
 
+use super::SettingsService;
+
 /// Booking service struct.
 #[derive(Debug, Clone)]
 pub struct BookingService {
     booking_repo: Arc<BookingRepository>,
     temporary_lock_repo: Arc<TemporaryLockRepository>,
+    settings_service: SettingsService,
 }
 
 impl BookingService {
@@ -20,16 +23,20 @@ impl BookingService {
     ///
     /// # Arguments
     /// - `booking_repo` - An instance of `BookingRepository` wrapped in an `Arc`.
+    /// - `temporary_lock_repo` - An instance of `TemporaryLockRepository` wrapped in an `Arc`.
+    /// - `settings_service` - An instance of `SettingsService` for accessing application settings.
     ///
     /// # Returns
     /// An instance of `BookingService`.
     pub fn new(
         booking_repo: impl Into<Arc<BookingRepository>>,
         temporary_lock_repo: impl Into<Arc<TemporaryLockRepository>>,
+        settings_service: SettingsService,
     ) -> Self {
         Self {
             booking_repo: booking_repo.into(),
             temporary_lock_repo: temporary_lock_repo.into(),
+            settings_service,
         }
     }
 
@@ -108,6 +115,8 @@ impl BookingService {
         lock_id: domain::LockId,
         details: domain::BookingDetailsStudent,
     ) -> Result<domain::BookingId, BookingServiceError> {
+        let settings = self.settings_service.get().await?;
+
         let lock: domain::TemporaryLock = self
             .temporary_lock_repo
             .get_by_id(lock_id.into())
@@ -127,7 +136,16 @@ impl BookingService {
             return Err(BookingServiceError::TemporaryLockExpired(lock_id));
         }
 
-        let create_booking = lock.into_booking(details);
+        let mut create_booking = lock.into_booking(details);
+
+        // Set the booking status based on the application settings.
+        if settings.require_admin_approval {
+            // If admin approval is required, we create a booking with the `pending` status.
+            create_booking.status = domain::BookingStatus::Pending;
+        } else {
+            // If no admin approval is required, we create a booking with the `approved` status.
+            create_booking.status = domain::BookingStatus::Approved;
+        }
 
         let booking_id: domain::BookingId = self
             .booking_repo

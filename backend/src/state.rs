@@ -130,8 +130,11 @@ impl AppContext {
             room_repo.clone(),
             settings_service.clone(),
         );
-        let booking_service =
-            BookingService::new(booking_repo.clone(), temporary_lock_repo.clone());
+        let booking_service = BookingService::new(
+            booking_repo.clone(),
+            temporary_lock_repo.clone(),
+            settings_service.clone(),
+        );
         let condition_service = ConditionService::new(condition_repo);
         let room_service = RoomService::new(room_repo);
         let temporary_lock_service =
