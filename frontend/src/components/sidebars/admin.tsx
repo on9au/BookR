@@ -1,4 +1,4 @@
-import { CalendarDays, Clock, Home, MapPin, ReceiptText, User } from "lucide-react";
+import { CalendarDays, Clock, Home, Logs, MapPin, ReceiptText, Settings, User } from "lucide-react";
 import BaseSidebar from "./base";
 
 // Menu items for the admin sidebar
@@ -39,6 +39,21 @@ const items = [
         title: "Users",
         url: "/admin/users",
         icon: User,
+      }
+    ]
+  },
+  {
+    groupName: "System",
+    items: [
+      {
+        title: "Settings",
+        url: "/admin/settings",
+        icon: Settings,
+      },
+      {
+        title: "Logs",
+        url: "/admin/logs",
+        icon: Logs,
       }
     ]
   }
