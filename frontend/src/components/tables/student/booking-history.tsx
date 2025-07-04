@@ -1,9 +1,9 @@
 import { $api } from "@/lib/api";
 import { toast } from "sonner";
 import TableSkeleton from "../table-skeleton";
-import { DataTable } from "../../ui/data-table";
 import NoBookingsStudent from "./no-bookings";
 import { bookingStudentColumns } from "@/types/columns/bookings-student";
+import { DataTableSorted } from "@/components/ui/data-table-sorted";
 
 // Student all bookings table component
 // Contains pagination and sorting controls
@@ -33,7 +33,7 @@ export default function BookingHistory() {
           Error loading bookings: {error?.error || "An unexpected error occurred."}
         </div>
       ) : (
-        <DataTable columns={bookingStudentColumns} data={data} noResults={NoBookingsStudent()} />
+        <DataTableSorted columns={bookingStudentColumns} data={data} noResults={NoBookingsStudent()} />
       )}
     </>
   )

@@ -54,7 +54,7 @@ export const bookingStudentColumns: ColumnDef<components["schemas"]["BookingStud
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuItem>
+            <DropdownMenuItem asChild>
               <Link to={`/student/bookings/${booking.id.toString()}`}>
                 View booking details
               </Link>

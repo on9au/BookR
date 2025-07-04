@@ -239,13 +239,13 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** @description Update a time slot */
-        put: operations["change_student_bookable"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /** @description Update a time slot */
+        patch: operations["change_student_bookable"];
         trace?: never;
     };
     "/admin/users": {

@@ -8,6 +8,8 @@ export function useCreateBooking() {
 
   return $api.useMutation("post", "/bookings", {
     onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ["get", "/bookings"] });
+
       navigate("/student/bookings/new/completed", { replace: true, state: { complete_booking: data } });
     },
     onError: (err) => {
@@ -50,6 +52,9 @@ export function useForceCancelBooking() {
       queryClient.invalidateQueries({ queryKey: ["get", "/admin/bookings"] });
       queryClient.invalidateQueries({ queryKey: ["get", "/admin/bookings/{booking_id}"] });
 
+      queryClient.invalidateQueries({ queryKey: ["get", "/bookings"] });
+      queryClient.invalidateQueries({ queryKey: ["get", "/bookings/{booking_id}"] });
+
       revalidate();
     },
     onError: (err) => {
@@ -71,6 +76,9 @@ export function useApproveBooking() {
       queryClient.invalidateQueries({ queryKey: ["get", "/admin/bookings"] });
       queryClient.invalidateQueries({ queryKey: ["get", "/admin/bookings/{booking_id}"] });
 
+      queryClient.invalidateQueries({ queryKey: ["get", "/bookings"] });
+      queryClient.invalidateQueries({ queryKey: ["get", "/bookings/{booking_id}"] });
+
       revalidate();
     },
     onError: (err) => {
@@ -91,6 +99,9 @@ export function useRejectBooking() {
       // Clear the booking cache
       queryClient.invalidateQueries({ queryKey: ["get", "/admin/bookings"] });
       queryClient.invalidateQueries({ queryKey: ["get", "/admin/bookings/{booking_id}"] });
+
+      queryClient.invalidateQueries({ queryKey: ["get", "/bookings"] });
+      queryClient.invalidateQueries({ queryKey: ["get", "/bookings/{booking_id}"] });
 
       revalidate();
     },

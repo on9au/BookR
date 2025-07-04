@@ -1,9 +1,9 @@
 import { $api } from "@/lib/api";
 import { toast } from "sonner";
 import TableSkeleton from "../table-skeleton";
-import { DataTable } from "../../ui/data-table";
 import { bookingAdminColumns } from "@/types/columns/bookings-admin";
 import NoBookingsAdmin from "./no-bookings";
+import { DataTableSorted } from "@/components/ui/data-table-sorted";
 
 // Admin upcoming bookings table component
 export default function PendingBookings() {
@@ -31,7 +31,7 @@ export default function PendingBookings() {
           Error loading bookings: {error?.error || "An unexpected error occurred."}
         </div>
       ) : (
-        <DataTable columns={bookingAdminColumns} data={data} noResults={NoBookingsAdmin()} />
+        <DataTableSorted columns={bookingAdminColumns} data={data} noResults={NoBookingsAdmin()} />
       )}
     </>
   )

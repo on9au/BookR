@@ -9,7 +9,17 @@ import { Link } from "react-router";
 export const bookingAdminColumns: ColumnDef<components["schemas"]["BookingAdmin"]>[] = [
   {
     accessorKey: "id",
-    header: "ID",
+    header: ({ column }) => {
+      return (
+        <Button
+          variant="ghost"
+          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+        >
+          ID
+          <ArrowUpDown className="ml-2 h-4 w-4" />
+        </Button >
+      )
+    }
   },
   {
     accessorKey: "date",
@@ -40,7 +50,17 @@ export const bookingAdminColumns: ColumnDef<components["schemas"]["BookingAdmin"
   },
   {
     accessorKey: "status",
-    header: "Status",
+    header: ({ column }) => {
+      return (
+        <Button
+          variant="ghost"
+          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+        >
+          Status
+          <ArrowUpDown className="ml-2 h-4 w-4" />
+        </Button >
+      )
+    },
     cell: ({ row }) => {
       const status = row.original.status
 
@@ -50,12 +70,32 @@ export const bookingAdminColumns: ColumnDef<components["schemas"]["BookingAdmin"
   },
   {
     accessorKey: "created_at",
-    header: "Created At",
+    header: ({ column }) => {
+      return (
+        <Button
+          variant="ghost"
+          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+        >
+          Created At
+          <ArrowUpDown className="ml-2 h-4 w-4" />
+        </Button >
+      )
+    },
     cell: ({ row }) => new Date(row.getValue("created_at")).toLocaleString(),
   },
   {
     accessorKey: "updated_at",
-    header: "Updated At",
+    header: ({ column }) => {
+      return (
+        <Button
+          variant="ghost"
+          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+        >
+          Updated At
+          <ArrowUpDown className="ml-2 h-4 w-4" />
+        </Button >
+      )
+    },
     cell: ({ row }) => new Date(row.getValue("updated_at")).toLocaleString(),
   },
   {
@@ -72,7 +112,7 @@ export const bookingAdminColumns: ColumnDef<components["schemas"]["BookingAdmin"
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuItem>
+            <DropdownMenuItem asChild>
               <Link to={`/admin/bookings/${booking.id.toString()}`}>
                 Manage booking details
               </Link>

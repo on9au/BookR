@@ -18,13 +18,15 @@ import {
 import React from "react"
 
 interface DataTableProps<TData, TValue> {
-  columns: ColumnDef<TData, TValue>[]
+  columns: ColumnDef<TData, TValue>[] // Adjust this type based on your column definitions
   data: TData[]
+  noResults?: React.ReactNode
 }
 
 export function DataTableSorted<TData, TValue>({
   columns,
   data,
+  noResults = "No results found.",
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = React.useState<SortingState>([])
 
@@ -77,7 +79,7 @@ export function DataTableSorted<TData, TValue>({
           ) : (
             <TableRow>
               <TableCell colSpan={columns.length} className="h-24 text-center">
-                No results.
+                {noResults}
               </TableCell>
             </TableRow>
           )}
