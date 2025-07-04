@@ -2,7 +2,7 @@
 //!
 //! Houses database queries and interactions related to booking availabilities.
 
-use crate::infrastructure::models;
+use crate::{error::RepositoryError, infrastructure::models};
 
 /// Availability Query Service struct.
 ///
@@ -23,6 +23,63 @@ impl AvailabilityQueryService {
     #[must_use]
     pub fn new(db: impl Into<sqlx::PgPool>) -> Self {
         Self { db: db.into() }
+    }
+
+    /// Returns unavailable dates in a specified range.
+    ///
+    /// # Arguments
+    /// - `from` - The start date of the range.
+    /// - `to` - The end date of the range.
+    ///
+    /// # Returns
+    /// A vector of unavailable dates within the specified range.
+    ///
+    /// # Errors
+    /// Returns an error if the database operation fails or if the date range is invalid.
+    pub async fn get_unavailable_dates_in_range(
+        &self,
+        from: chrono::NaiveDate,
+        to: chrono::NaiveDate,
+    ) -> super::Result<Vec<chrono::NaiveDate>> {
+        let records = sqlx::query!(
+            r#"
+            SELECT d::date AS date
+            FROM generate_series($1::date, $2::date, interval '1 day') d
+            WHERE NOT EXISTS (
+                SELECT 1
+                FROM time_slots ts
+                WHERE ts.student_bookable = TRUE
+                  AND EXISTS (
+                    SELECT 1
+                    FROM rooms r
+                    WHERE r.deleted_at IS NULL
+                      AND NOT EXISTS (
+                          SELECT 1 FROM bookings b
+                          WHERE b.room_id = r.id
+                            AND b.time_id = ts.id
+                            AND b.date = d
+                            AND b.status IN ('pending', 'approved', 'admin_blockout')
+                      )
+                      AND NOT EXISTS (
+                          SELECT 1 FROM temporary_locks l
+                          WHERE l.room_id = r.id
+                            AND l.time_id = ts.id
+                            AND l.date = d
+                            AND l.expires_at > NOW()
+                      )
+                  )
+            )
+            "#,
+            from,
+            to
+        )
+        .fetch_all(&self.db)
+        .await?;
+
+        records
+            .into_iter()
+            .map(|r| r.date.ok_or(RepositoryError::Internal))
+            .collect::<Result<Vec<_>, _>>()
     }
 
     /// Returns available time slots given a specific date.

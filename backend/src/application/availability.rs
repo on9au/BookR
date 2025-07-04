@@ -59,66 +59,23 @@ impl AvailabilityService {
         from: chrono::NaiveDate,
         to: chrono::NaiveDate,
     ) -> Result<Vec<chrono::NaiveDate>, AvailabilityServiceError> {
-        let max_days = self.settings_service.get().await?.max_days_in_advance;
-
-        let mut unavailable_dates = Vec::new();
-        let mut date = from;
-
         let today = chrono::Utc::now().date_naive();
+        let max_days = self.settings_service.get().await?.max_days_in_advance;
+        let max_allowed = max_days.map(|d| today + chrono::Duration::days(d));
 
-        // If there are max_days set in settings, clamp the range to today + max_days.
-        if let Some(max_days) = max_days {
-            let max_allowed = today + chrono::Duration::days(max_days);
+        let from = std::cmp::max(from, today);
+        let to = max_allowed.map_or(to, |max| std::cmp::min(to, max));
 
-            let to_clamped = std::cmp::min(to, max_allowed);
-            let from_clamped = std::cmp::max(from, today);
-
-            if from_clamped > to_clamped {
-                return Ok(vec![]); // no days in valid range
-            }
-
-            let mut date = from_clamped;
-
-            while date <= to_clamped {
-                if !self.is_date_available(date).await? {
-                    unavailable_dates.push(date);
-                }
-                date = date.succ_opt().ok_or(AvailabilityServiceError::Internal)?;
-            }
-        } else {
-            // Else, check all dates in the range from `from` to `to`.
-            while date <= to {
-                if !self.is_date_available(date).await? {
-                    unavailable_dates.push(date);
-                }
-                date = date.succ_opt().ok_or(AvailabilityServiceError::Internal)?;
-            }
+        if from > to {
+            return Ok(vec![]);
         }
 
-        Ok(unavailable_dates)
-    }
-
-    /// Is the date available?
-    ///
-    /// # Arguments
-    /// - `date` - The date to check for availability.
-    ///
-    /// # Returns
-    /// A boolean indicating whether the date is available.
-    ///
-    /// # Errors
-    /// Returns an error if the database operation fails.
-    async fn is_date_available(
-        &self,
-        date: chrono::NaiveDate,
-    ) -> Result<bool, AvailabilityServiceError> {
-        // Get available time slots from the query service.
-        let available_time_slots = self
+        let unavailable_dates = self
             .availability_query_service
-            .get_available_time_slots(date)
+            .get_unavailable_dates_in_range(from, to)
             .await?;
 
-        Ok(!available_time_slots.is_empty())
+        Ok(unavailable_dates)
     }
 
     /// Gets available time slots for a specific date.
