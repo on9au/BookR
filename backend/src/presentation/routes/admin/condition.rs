@@ -17,6 +17,8 @@ use crate::{
         condition::get_conditions,
         condition::create_condition,
         condition::get_condition_by_id,
+        condition::move_condition_up,
+        condition::move_condition_down,
         condition::delete_condition,
     ),
     components(
@@ -36,5 +38,7 @@ pub fn routes() -> Router<AppState> {
         .route("/", get(condition::get_conditions))
         .route("/", post(condition::create_condition))
         .route("/{:id}", get(condition::get_condition_by_id))
+        .route("/{:id}/up", post(condition::move_condition_up))
+        .route("/{:id}/down", post(condition::move_condition_down))
         .route("/{:id}", delete(condition::delete_condition))
 }

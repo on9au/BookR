@@ -1,6 +1,10 @@
 //! Admin Condition routes.
 
-use axum::{Json, extract::State, http::StatusCode};
+use axum::{
+    Json,
+    extract::{Path, State},
+    http::StatusCode,
+};
 
 use crate::{
     error::{AdminServiceError, AppError, ErrorResponse},
@@ -92,7 +96,7 @@ pub async fn create_condition(
 )]
 pub async fn get_condition_by_id(
     State(app_state): State<AppState>,
-    axum::extract::Path(condition_id): axum::extract::Path<i64>,
+    Path(condition_id): Path<i64>,
 ) -> Result<Json<dto::ConditionAdmin>, AppError> {
     // Fetch the condition by ID
     let condition = app_state
@@ -106,6 +110,68 @@ pub async fn get_condition_by_id(
     // Convert domain condition to DTO format
     let dto_condition: dto::ConditionAdmin = condition.into();
     Ok(Json(dto_condition))
+}
+
+#[utoipa::path(
+    post,
+    path = "/admin/conditions/{id}/up",
+    description = "Move a condition up in the sort order",
+    params(
+        ("id" = i64, Path, description = "ID of the condition to move up")
+    ),
+    responses(
+        (status = 204, description = "Condition moved up successfully"),
+        (status = 401, description = "Unauthorized", body = ErrorResponse),
+        (status = 404, description = "Condition not found", body = ErrorResponse),
+        (status = 500, description = "Internal server error")
+    ),
+    security(
+        ("session_cookie" = [])
+    ),
+    tag = "Admin - Condition"
+)]
+pub async fn move_condition_up(
+    State(app_state): State<AppState>,
+    Path(condition_id): Path<i64>,
+) -> Result<StatusCode, AppError> {
+    // Move the condition up in the sort order
+    app_state
+        .condition_admin_service
+        .move_condition_up(condition_id.into())
+        .await?;
+
+    Ok(StatusCode::NO_CONTENT)
+}
+
+#[utoipa::path(
+    post,
+    path = "/admin/conditions/{id}/down",
+    description = "Move a condition down in the sort order",
+    params(
+        ("id" = i64, Path, description = "ID of the condition to move down")
+    ),
+    responses(
+        (status = 204, description = "Condition moved down successfully"),
+        (status = 401, description = "Unauthorized", body = ErrorResponse),
+        (status = 404, description = "Condition not found", body = ErrorResponse),
+        (status = 500, description = "Internal server error")
+    ),
+    security(
+        ("session_cookie" = [])
+    ),
+    tag = "Admin - Condition"
+)]
+pub async fn move_condition_down(
+    State(app_state): State<AppState>,
+    Path(condition_id): Path<i64>,
+) -> Result<StatusCode, AppError> {
+    // Move the condition up in the sort order
+    app_state
+        .condition_admin_service
+        .move_condition_down(condition_id.into())
+        .await?;
+
+    Ok(StatusCode::NO_CONTENT)
 }
 
 #[utoipa::path(
@@ -128,7 +194,7 @@ pub async fn get_condition_by_id(
 )]
 pub async fn delete_condition(
     State(app_state): State<AppState>,
-    axum::extract::Path(condition_id): axum::extract::Path<i64>,
+    Path(condition_id): Path<i64>,
 ) -> Result<StatusCode, AppError> {
     // Delete the condition by ID
     app_state

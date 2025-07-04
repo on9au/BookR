@@ -49,6 +49,40 @@ impl ConditionAdminService {
         Ok(id)
     }
 
+    /// Move condition up in the sort order.
+    ///
+    /// # Arguments
+    /// - `condition_id` - The ID of the condition to move up.
+    ///
+    /// # Errors
+    /// Returns an error if the condition cannot be found or if the update fails.
+    pub async fn move_condition_up(
+        &self,
+        condition_id: ConditionId,
+    ) -> Result<(), AdminServiceError> {
+        self.condition_repo
+            .move_condition_up(condition_id.into())
+            .await?;
+        Ok(())
+    }
+
+    /// Move condition down in the sort order.
+    ///
+    /// # Arguments
+    /// - `condition_id` - The ID of the condition to move down.
+    ///
+    /// # Errors
+    /// Returns an error if the condition cannot be found or if the update fails.
+    pub async fn move_condition_down(
+        &self,
+        condition_id: ConditionId,
+    ) -> Result<(), AdminServiceError> {
+        self.condition_repo
+            .move_condition_down(condition_id.into())
+            .await?;
+        Ok(())
+    }
+
     /// Delete a condition by its ID.
     ///
     /// # Arguments

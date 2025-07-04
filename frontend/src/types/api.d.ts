@@ -159,6 +159,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/conditions/{id}/down": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Move a condition down in the sort order */
+        post: operations["move_condition_down"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/conditions/{id}/up": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Move a condition up in the sort order */
+        post: operations["move_condition_up"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/rooms": {
         parameters: {
             query?: never;
@@ -887,6 +921,11 @@ export interface components {
              * @description The ID of the condition.
              */
             id: number;
+            /**
+             * Format: int64
+             * @description Sort order
+             */
+            sort_order: number;
         };
         /** @description Condition DTO for students. */
         ConditionStudent: {
@@ -897,6 +936,11 @@ export interface components {
              * @description The ID of the condition.
              */
             id: number;
+            /**
+             * Format: int64
+             * @description Sort order
+             */
+            sort_order: number;
         };
         /** @description Create Booking for Student DTO */
         CreateBookingStudent: {
@@ -1626,6 +1670,98 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description Condition deleted successfully */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Condition not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    move_condition_down: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description ID of the condition to move down */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Condition moved down successfully */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Condition not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    move_condition_up: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description ID of the condition to move up */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Condition moved up successfully */
             204: {
                 headers: {
                     [name: string]: unknown;

@@ -9,6 +9,8 @@ pub struct ConditionAdmin {
     pub id: i64,
     /// The description of the condition.
     pub description: String,
+    /// Sort order
+    pub sort_order: i64,
     /// Created at timestamp.
     pub created_at: DateTime<Utc>,
 }

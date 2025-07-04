@@ -7,6 +7,7 @@ impl From<models::Condition> for domain::Condition {
         Self {
             id: model.id.into(),
             description: model.description,
+            sort_order: model.sort_order,
             created_at: model.created_at,
         }
     }
@@ -17,6 +18,7 @@ impl From<domain::Condition> for models::Condition {
         Self {
             id: condition.id.into(),
             description: condition.description,
+            sort_order: condition.sort_order,
             created_at: condition.created_at,
             deleted_at: None,
         }

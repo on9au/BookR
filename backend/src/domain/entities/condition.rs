@@ -11,6 +11,8 @@ pub struct Condition {
     pub id: ConditionId,
     /// The description of the condition
     pub description: String,
+    /// Sort order
+    pub sort_order: i64,
     /// Created at timestamp
     pub created_at: DateTime<Utc>,
 }

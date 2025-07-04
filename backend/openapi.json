@@ -666,6 +666,114 @@
         ]
       }
     },
+    "/admin/conditions/{id}/down": {
+      "post": {
+        "tags": [
+          "Admin - Condition"
+        ],
+        "description": "Move a condition down in the sort order",
+        "operationId": "move_condition_down",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "ID of the condition to move down",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Condition moved down successfully"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Condition not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
+      }
+    },
+    "/admin/conditions/{id}/up": {
+      "post": {
+        "tags": [
+          "Admin - Condition"
+        ],
+        "description": "Move a condition up in the sort order",
+        "operationId": "move_condition_up",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "ID of the condition to move up",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Condition moved up successfully"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Condition not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
+      }
+    },
     "/admin/rooms": {
       "get": {
         "tags": [
@@ -3260,6 +3368,7 @@
         "required": [
           "id",
           "description",
+          "sort_order",
           "created_at"
         ],
         "properties": {
@@ -3276,6 +3385,11 @@
             "type": "integer",
             "format": "int64",
             "description": "The ID of the condition."
+          },
+          "sort_order": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Sort order"
           }
         }
       },
@@ -3284,6 +3398,7 @@
         "description": "Condition DTO for students.",
         "required": [
           "id",
+          "sort_order",
           "description"
         ],
         "properties": {
@@ -3295,6 +3410,11 @@
             "type": "integer",
             "format": "int64",
             "description": "The ID of the condition."
+          },
+          "sort_order": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Sort order"
           }
         }
       },

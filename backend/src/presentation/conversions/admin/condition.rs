@@ -7,6 +7,7 @@ impl From<domain::Condition> for dto::ConditionAdmin {
         Self {
             id: condition.id.into(),
             description: condition.description,
+            sort_order: condition.sort_order,
             created_at: condition.created_at,
         }
     }

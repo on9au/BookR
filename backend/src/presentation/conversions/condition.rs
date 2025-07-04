@@ -7,6 +7,7 @@ impl From<domain::Condition> for dto::ConditionStudent {
         Self {
             id: condition.id.into(),
             description: condition.description,
+            sort_order: condition.sort_order,
         }
     }
 }

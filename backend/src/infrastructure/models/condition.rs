@@ -12,6 +12,8 @@ pub struct Condition {
     pub(in crate::infrastructure) id: i64,
     /// The description of the condition
     pub(in crate::infrastructure) description: String,
+    /// Sort order
+    pub(in crate::infrastructure) sort_order: i64,
     /// Created at timestamp
     pub(in crate::infrastructure) created_at: DateTime<Utc>,
     #[allow(dead_code)]
