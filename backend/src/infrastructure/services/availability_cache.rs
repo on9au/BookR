@@ -5,6 +5,11 @@
 use super::availability_query::AvailabilityQueryService;
 
 /// Availability Cache Service struct.
+///
+/// Justification: Reduce API response times from ~100ms on localhost to ~10ms.
+/// - Reduces database load by caching availability data.
+/// - Increases usability by providing quickerwith the user access to availability information.
+/// - And so that the server doesn't destroy itself with too many requests.
 #[derive(Debug, Clone)]
 pub struct AvailabilityCacheService {
     db: sqlx::PgPool,
