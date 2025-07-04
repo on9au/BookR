@@ -1,5 +1,14 @@
 //! Availability DTOs.
 
+/// Unavailable dates query parameters.
+#[derive(Debug, serde::Deserialize)]
+pub struct UnavailableDatesQuery {
+    /// The start date of the range to check for unavailable dates.
+    pub from: chrono::NaiveDate,
+    /// The end date of the range to check for unavailable dates.
+    pub to: chrono::NaiveDate,
+}
+
 /// Available time slots query parameters.
 #[derive(Debug, serde::Deserialize)]
 pub struct AvailableTimeSlotsQuery {

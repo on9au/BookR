@@ -8,7 +8,7 @@ pub struct SystemSettings {
     /// ID of the system settings
     pub id: i64,
     /// Maximum number of bookings allowed per week
-    pub max_bookings_per_week: i64,
+    pub max_bookings_per_week: Option<i64>,
     /// Maximum number of bookings allowed per day
     pub max_bookings_per_day: Option<i64>,
     /// Maximum number of days in advance a booking can be made

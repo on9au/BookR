@@ -4,12 +4,42 @@ use axum::{
     Json,
     extract::{Query, State},
 };
+use chrono::NaiveDate;
 
 use crate::{
     error::{AppError, ErrorResponse},
     presentation::dto,
     state::AppState,
 };
+
+#[utoipa::path(
+    get,
+    path = "/availability/unavailable-dates",
+    params(
+        ("from" = NaiveDate, Query, description = "Start date in chrono::NaiveDate format"),
+        ("to" = NaiveDate, Query, description = "End date in chrono::NaiveDate format")
+    ),
+    responses(
+        (status = 200, description = "List of unavailable dates", body = [NaiveDate]),
+        (status = 401, description = "Unauthorized", body = ErrorResponse),
+        (status = 500, description = "Internal server error")
+    ),
+    security(
+        ("session_cookie" = [])
+    ),
+    tag = "Availability"
+)]
+pub async fn get_unavailable_dates(
+    Query(query): Query<dto::UnavailableDatesQuery>,
+    State(app_state): State<AppState>,
+) -> Result<Json<Vec<NaiveDate>>, AppError> {
+    let unavailable_dates = app_state
+        .availability_service
+        .get_unavailable_dates_in_range(query.from, query.to)
+        .await?;
+
+    Ok(Json(unavailable_dates))
+}
 
 #[utoipa::path(
     get,

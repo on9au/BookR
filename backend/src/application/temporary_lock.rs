@@ -118,27 +118,28 @@ impl TemporaryLockService {
         }
 
         // Check if the user has reached the maximum bookings per week.
+        if let Some(max_bookings_per_week) = settings.max_bookings_per_week {
+            // Skip check and error if the maximum bookings per week is set to 0.
+            if max_bookings_per_week == 0 {
+                warn!(
+                    "User {} attempted to create a temporary lock for date {}, time {}, and room {} but the maximum bookings per week is set to 0.",
+                    user_id, date, time_id, room_id
+                );
+                return Err(TemporaryLockServiceError::WeeklyLimitExceeded);
+            }
 
-        // Skip check and error if the maximum bookings per week is set to 0.
-        if settings.max_bookings_per_week == 0 {
-            warn!(
-                "User {} attempted to create a temporary lock for date {}, time {}, and room {} but the maximum bookings per week is set to 0.",
-                user_id, date, time_id, room_id
-            );
-            return Err(TemporaryLockServiceError::WeeklyLimitExceeded);
-        }
+            let count_bookings_this_week = self
+                .booking_repo
+                .get_active_bookings_count_in_same_week(user_id.to_string(), date.into())
+                .await?;
 
-        let count_bookings_this_week = self
-            .booking_repo
-            .get_active_bookings_count_in_same_week(user_id.to_string())
-            .await?;
-
-        if count_bookings_this_week >= settings.max_bookings_per_week {
-            warn!(
-                "User {} attempted to create a temporary lock for date {}, time {}, and room {} but has reached the maximum bookings per week: {}",
-                user_id, date, time_id, room_id, count_bookings_this_week
-            );
-            return Err(TemporaryLockServiceError::WeeklyLimitExceeded);
+            if count_bookings_this_week >= max_bookings_per_week {
+                warn!(
+                    "User {} attempted to create a temporary lock for date {}, time {}, and room {} but has reached the maximum bookings per week: {}",
+                    user_id, date, time_id, room_id, count_bookings_this_week
+                );
+                return Err(TemporaryLockServiceError::WeeklyLimitExceeded);
+            }
         }
 
         // Check if the user has reached the maximum bookings per day.

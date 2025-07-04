@@ -454,6 +454,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/availability/unavailable-dates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_unavailable_dates"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/bookings": {
         parameters: {
             query?: never;
@@ -672,7 +688,7 @@ export interface components {
              * Format: int64
              * @description Maximum number of bookings allowed per week
              */
-            max_bookings_per_week: number;
+            max_bookings_per_week?: number | null;
             /**
              * Format: int64
              * @description Maximum number of days in advance a booking can be made
@@ -2910,6 +2926,47 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AvailabilityTimeSlot"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal server error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_unavailable_dates: {
+        parameters: {
+            query: {
+                /** @description Start date in chrono::NaiveDate format */
+                from: string;
+                /** @description End date in chrono::NaiveDate format */
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description List of unavailable dates */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string[];
                 };
             };
             /** @description Unauthorized */

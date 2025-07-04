@@ -193,9 +193,17 @@ pub enum AvailabilityServiceError {
     #[error("Time slot not found: {0}")]
     TimeSlotNotFound(domain::TimeId),
 
+    /// Settings service error.
+    #[error("Settings service error: {0}")]
+    Settings(#[from] SettingsServiceError),
+
     /// Database error.
     #[error(transparent)]
     Database(#[from] RepositoryError),
+
+    /// Internal error.
+    #[error("Internal server error.")]
+    Internal,
 }
 
 impl ApiError for AvailabilityServiceError {
@@ -204,7 +212,9 @@ impl ApiError for AvailabilityServiceError {
             Self::RoomNotFound(_) | Self::DateNotFound(_) | Self::TimeSlotNotFound(_) => {
                 StatusCode::NOT_FOUND
             }
+            Self::Settings(e) => e.status_code(),
             Self::Database(e) => e.status_code(),
+            Self::Internal => StatusCode::INTERNAL_SERVER_ERROR,
         }
     }
 }
@@ -322,15 +332,17 @@ pub enum TemporaryLockServiceError {
     RoomNotFound(domain::RoomId),
 
     /// Max bookings within a week's time exceeded.
-    #[error("Max bookings within a week's time exceeded")]
+    #[error(
+        "Max bookings exceeded for this week. Try cancelling an existing booking in this week."
+    )]
     WeeklyLimitExceeded,
 
     /// Max bookings within a day's time exceeded.
-    #[error("Max bookings within a day's time exceeded")]
+    #[error("Max bookings exceeded for this day. Try cancelling an existing booking for this day.")]
     DailyLimitExceeded,
 
     /// Date too far in the future.
-    #[error("Date too far in the future")]
+    #[error("Date too far in the future. Try booking a date earlier.")]
     DateTooFarInFuture,
 
     /// Conflict error. The lock conflicts with an existing booking or lock.
