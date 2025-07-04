@@ -216,6 +216,7 @@ impl ConditionRepository {
             SELECT *
             FROM conditions
             WHERE deleted_at IS NULL
+            ORDER BY sort_order ASC, created_at ASC
             LIMIT $1 OFFSET $2
             "#,
             options.limit,
