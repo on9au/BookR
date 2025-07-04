@@ -37,6 +37,7 @@ pub fn routes(
                 .nest("/bookings", admin::booking::routes())
                 .nest("/conditions", admin::condition::routes())
                 .nest("/rooms", admin::room::routes())
+                .nest("/settings", admin::settings::routes())
                 .nest("/time-slots", admin::time_slot::routes())
                 .nest("/users", admin::user::routes()),
         )

@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use chrono::{Duration, Utc};
+use chrono::Utc;
 use tracing::warn;
 
 use crate::{
@@ -11,11 +11,14 @@ use crate::{
     infrastructure::repository::{BookingRepository, TemporaryLockRepository},
 };
 
+use super::SettingsService;
+
 /// Temporary lock serice struct.
 #[derive(Debug, Clone)]
 pub struct TemporaryLockService {
     temporary_lock_repo: Arc<TemporaryLockRepository>,
     booking_repo: Arc<BookingRepository>,
+    settings_service: SettingsService,
 }
 
 impl TemporaryLockService {
@@ -24,16 +27,19 @@ impl TemporaryLockService {
     /// # Arguments
     /// - `temporary_lock_repo` - An instance of `TemporaryLockRepository` wrapped in an `Arc`.
     /// - `booking_repo` - An instance of `BookingRepository` wrapped in an `Arc`.
+    /// - `settings_service` - An instance of `SettingsService`
     ///
     /// # Returns
     /// An instance of `TemporaryLockService`.
     pub fn new(
         temporary_lock_repo: impl Into<Arc<TemporaryLockRepository>>,
         booking_repo: impl Into<Arc<BookingRepository>>,
+        settings_service: SettingsService,
     ) -> Self {
         Self {
             temporary_lock_repo: temporary_lock_repo.into(),
             booking_repo: booking_repo.into(),
+            settings_service,
         }
     }
 
@@ -100,10 +106,12 @@ impl TemporaryLockService {
             }
         }
 
-        // Create a temporary lock in the repository.
-        // TODO: add config to change lock duration when config is implemented.
-        let expires_at = Utc::now() + Duration::minutes(5);
+        // Get the duration for which the temporary lock should be valid from the settings service.
+        let settings: domain::SystemSettings = self.settings_service.get().await?;
+        let lock_duration = settings.temporary_lock_duration();
 
+        // Create a temporary lock in the repository.
+        let expires_at = Utc::now() + lock_duration;
         let lock: domain::CreateTemporaryLock = domain::CreateTemporaryLock {
             id: None,
             user_id,

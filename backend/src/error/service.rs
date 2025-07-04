@@ -37,6 +37,10 @@ pub enum AppError {
     #[error("Lock error: {0}")]
     Lock(#[from] TemporaryLockServiceError),
 
+    /// Settings service error.
+    #[error("Settings error: {0}")]
+    Settings(#[from] SettingsServiceError),
+
     /// Time slot service error.
     #[error("Time slot error: {0}")]
     TimeSlot(#[from] TimeSlotServiceError),
@@ -69,6 +73,7 @@ impl IntoResponse for AppError {
             Self::Condition(err) => (err.status_code(), err.to_string()),
             Self::Lock(err) => (err.status_code(), err.to_string()),
             Self::Room(err) => (err.status_code(), err.to_string()),
+            Self::Settings(err) => (err.status_code(), err.to_string()),
             Self::TimeSlot(err) => (err.status_code(), err.to_string()),
             Self::Unauthorized => (StatusCode::UNAUTHORIZED, Self::Unauthorized.to_string()),
             Self::Internal(_) => (
@@ -342,6 +347,10 @@ pub enum TemporaryLockServiceError {
     )]
     InvalidLock,
 
+    /// Settings service error.
+    #[error("Settings service error: {0}")]
+    Settings(#[from] SettingsServiceError),
+
     /// Database error.
     #[error(transparent)]
     Database(#[from] RepositoryError),
@@ -358,7 +367,24 @@ impl ApiError for TemporaryLockServiceError {
             | Self::Expired(_) => StatusCode::NOT_FOUND,
             Self::InvalidLock => StatusCode::BAD_REQUEST,
             Self::Database(e) => e.status_code(),
+            Self::Settings(e) => e.status_code(),
             Self::Unauthorized(_, _) => StatusCode::FORBIDDEN,
+        }
+    }
+}
+
+/// Settings service error.
+#[derive(Debug, thiserror::Error)]
+pub enum SettingsServiceError {
+    /// Database error.
+    #[error(transparent)]
+    Database(#[from] RepositoryError),
+}
+
+impl ApiError for SettingsServiceError {
+    fn status_code(&self) -> StatusCode {
+        match self {
+            Self::Database(e) => e.status_code(),
         }
     }
 }

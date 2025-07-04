@@ -6,6 +6,7 @@ pub mod booking;
 pub mod condition;
 pub mod enums;
 pub mod room;
+pub mod settings;
 pub mod temporary_lock;
 pub mod time_slot;
 pub mod user;

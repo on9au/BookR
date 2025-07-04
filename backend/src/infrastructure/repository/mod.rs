@@ -5,6 +5,7 @@
 mod booking;
 mod condition;
 mod room;
+mod settings;
 mod temporary_lock;
 mod time_slot;
 mod user;
@@ -12,6 +13,7 @@ mod user;
 pub use booking::*;
 pub use condition::*;
 pub use room::*;
+pub use settings::*;
 pub use temporary_lock::*;
 pub use time_slot::*;
 pub use user::*;

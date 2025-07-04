@@ -74,3 +74,16 @@ CREATE TABLE
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW (),
       expires_at TIMESTAMPTZ NOT NULL DEFAULT NOW () + INTERVAL '5 minutes'
 );
+
+CREATE TABLE system_settings (
+  id BIGINT PRIMARY KEY CHECK (id = 1),  -- enforce singleton
+  max_bookings_per_week BIGINT NOT NULL DEFAULT 3,
+  max_bookings_per_day BIGINT DEFAULT NULL,
+  temporary_lock_minutes BIGINT NOT NULL DEFAULT 5,
+  require_admin_approval BOOLEAN NOT NULL DEFAULT TRUE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+INSERT INTO system_settings (id, max_bookings_per_week, temporary_lock_minutes, require_admin_approval)
+VALUES (1, 3, 5, true);

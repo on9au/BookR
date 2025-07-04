@@ -11,6 +11,7 @@ mod availability;
 mod booking;
 mod condition;
 mod room;
+mod settings;
 mod temporary_lock;
 mod time_slot;
 
@@ -20,5 +21,6 @@ pub use availability::*;
 pub use booking::*;
 pub use condition::*;
 pub use room::*;
+pub use settings::*;
 pub use temporary_lock::*;
 pub use time_slot::*;

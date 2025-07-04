@@ -8,13 +8,14 @@ use crate::{
     application::{
         AuthService, AvailabilityService, BookingAdminService, BookingService,
         ConditionAdminService, ConditionService, RoomAdminService, RoomService,
-        TemporaryLockService, TimeSlotAdminService, TimeSlotService, UserAdminService,
+        SettingsAdminService, SettingsService, TemporaryLockService, TimeSlotAdminService,
+        TimeSlotService, UserAdminService,
     },
     infrastructure::{
         query_service::availability::AvailabilityQueryService,
         repository::{
-            BookingRepository, ConditionRepository, RoomRepository, TemporaryLockRepository,
-            TimeSlotRepository, UserRepository,
+            BookingRepository, ConditionRepository, RoomRepository, SettingsRepository,
+            TemporaryLockRepository, TimeSlotRepository, UserRepository,
         },
     },
 };
@@ -65,6 +66,8 @@ pub struct AppContext {
     pub condition_admin_service: ConditionAdminService,
     /// Room Admin service
     pub room_admin_service: RoomAdminService,
+    /// Settings Admin service
+    pub settings_admin_service: SettingsAdminService,
     /// Time Slot Admin service
     pub time_slot_admin_service: TimeSlotAdminService,
     /// User Admin service
@@ -81,6 +84,8 @@ pub struct AppContext {
     pub condition_service: ConditionService,
     /// Room service
     pub room_service: RoomService,
+    /// Settings service (non-admin, getter only)
+    pub settings_service: SettingsService,
     /// Temporary Lock service
     pub temporary_lock_service: TemporaryLockService,
     /// Time Slot service
@@ -103,6 +108,7 @@ impl AppContext {
         let booking_repo = BookingRepository::new(db.clone());
         let condition_repo = ConditionRepository::new(db.clone());
         let room_repo = RoomRepository::new(db.clone());
+        let settings_repo = SettingsRepository::new(db.clone());
         let temporary_lock_repo = TemporaryLockRepository::new(db.clone());
         let time_slot_repo = TimeSlotRepository::new(db.clone());
         let user_repo = UserRepository::new(db);
@@ -111,6 +117,7 @@ impl AppContext {
         let booking_admin_service = BookingAdminService::new(booking_repo.clone());
         let condition_admin_service = ConditionAdminService::new(condition_repo.clone());
         let room_admin_service = RoomAdminService::new(room_repo.clone());
+        let settings_admin_service = SettingsAdminService::new(settings_repo.clone());
         let time_slot_admin_service = TimeSlotAdminService::new(time_slot_repo.clone());
         let user_admin_service = UserAdminService::new(user_repo.clone());
         let auth_service = AuthService::new(user_repo);
@@ -123,13 +130,16 @@ impl AppContext {
             BookingService::new(booking_repo.clone(), temporary_lock_repo.clone());
         let condition_service = ConditionService::new(condition_repo);
         let room_service = RoomService::new(room_repo);
-        let temporary_lock_service = TemporaryLockService::new(temporary_lock_repo, booking_repo);
+        let settings_service = SettingsService::new(settings_repo);
+        let temporary_lock_service =
+            TemporaryLockService::new(temporary_lock_repo, booking_repo, settings_service.clone());
         let time_slot_service = TimeSlotService::new(time_slot_repo);
 
         Self {
             booking_admin_service,
             condition_admin_service,
             room_admin_service,
+            settings_admin_service,
             time_slot_admin_service,
             user_admin_service,
             auth_service,
@@ -137,6 +147,7 @@ impl AppContext {
             booking_service,
             condition_service,
             room_service,
+            settings_service,
             temporary_lock_service,
             time_slot_service,
         }

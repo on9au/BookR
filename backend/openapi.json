@@ -868,6 +868,177 @@
         ]
       }
     },
+    "/admin/settings": {
+      "get": {
+        "tags": [
+          "Admin - Settings"
+        ],
+        "description": "Get admin settings",
+        "operationId": "get_settings",
+        "responses": {
+          "200": {
+            "description": "Admin settings retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminSettings"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Settings not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Admin - Settings"
+        ],
+        "description": "Update admin settings",
+        "operationId": "update_settings",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminSettings"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Admin settings updated successfully"
+          },
+          "400": {
+            "description": "Invalid settings data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Settings not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
+      }
+    },
+    "/admin/settings/initialize": {
+      "post": {
+        "tags": [
+          "Admin - Settings"
+        ],
+        "description": "Initialize admin settings",
+        "operationId": "initialize_settings",
+        "responses": {
+          "200": {
+            "description": "Admin settings initialized successfully"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        },
+        "security": [
+          {
+            "session_cookie": []
+          }
+        ]
+      }
+    },
     "/admin/time-slots": {
       "get": {
         "tags": [
@@ -2529,6 +2700,39 @@
   },
   "components": {
     "schemas": {
+      "AdminSettings": {
+        "type": "object",
+        "description": "Admin Settings",
+        "required": [
+          "max_bookings_per_week",
+          "temporary_lock_minutes",
+          "require_admin_approval"
+        ],
+        "properties": {
+          "max_bookings_per_day": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "Maximum number of bookings allowed per day"
+          },
+          "max_bookings_per_week": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Maximum number of bookings allowed per week"
+          },
+          "require_admin_approval": {
+            "type": "boolean",
+            "description": "Whether admin approval is required for bookings"
+          },
+          "temporary_lock_minutes": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Temporary lock duration in minutes"
+          }
+        }
+      },
       "AuthCredentials": {
         "type": "object",
         "description": "Credentials which a user provides for login.",
@@ -3519,6 +3723,10 @@
     {
       "name": "Admin - Room",
       "description": "Admin room management"
+    },
+    {
+      "name": "Admin - Settings",
+      "description": "Admin settings management"
     },
     {
       "name": "Admin - Time Slot",
