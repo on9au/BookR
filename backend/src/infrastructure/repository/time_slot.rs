@@ -90,7 +90,9 @@ impl TimeSlotRepository {
         let time_slot = sqlx::query_as!(
             models::TimeSlot,
             r#"
-            SELECT * FROM time_slots WHERE id = $1
+            SELECT * 
+            FROM time_slots 
+            WHERE id = $1 AND deleted_at IS NULL
             "#,
             id
         )
@@ -122,7 +124,7 @@ impl TimeSlotRepository {
             r#"
             SELECT *
             FROM time_slots
-            WHERE id = ANY($1)
+            WHERE id = ANY($1) AND deleted_at IS NULL
             "#,
             &ids[..],
         )
@@ -165,6 +167,7 @@ impl TimeSlotRepository {
             models::TimeSlot,
             r#"
             SELECT * FROM time_slots
+            WHERE deleted_at IS NULL
             ORDER BY start_time, end_time
             LIMIT $1 OFFSET $2
             "#,
@@ -192,7 +195,7 @@ impl TimeSlotRepository {
             r#"
             UPDATE time_slots
             SET name = $1, start_time = $2, end_time = $3, student_bookable = $4
-            WHERE id = $5
+            WHERE id = $5 AND deleted_at IS NULL
             RETURNING id
             "#,
             time_slot.name,
@@ -217,7 +220,9 @@ impl TimeSlotRepository {
     pub async fn delete(&self, id: i64) -> super::Result<()> {
         let query = sqlx::query!(
             r#"
-            DELETE FROM time_slots WHERE id = $1
+            UPDATE time_slots
+            SET deleted_at = NOW()
+            WHERE id = $1 AND deleted_at IS NULL
             "#,
             id
         )

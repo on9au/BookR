@@ -14,6 +14,9 @@ pub struct Condition {
     pub(in crate::infrastructure) description: String,
     /// Created at timestamp
     pub(in crate::infrastructure) created_at: DateTime<Utc>,
+    #[allow(dead_code)]
+    /// Deleted at timestamp, if the condition is deleted
+    pub(in crate::infrastructure) deleted_at: Option<DateTime<Utc>>,
 }
 
 /// Create condition struct for creating a new condition.

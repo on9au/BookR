@@ -84,9 +84,9 @@ impl RoomRepository {
         let room = sqlx::query_as!(
             models::Room,
             r#"
-            SELECT id, name, created_at
+            SELECT *
             FROM rooms
-            WHERE id = $1
+            WHERE id = $1 AND deleted_at IS NULL
             "#,
             id,
         )
@@ -116,9 +116,9 @@ impl RoomRepository {
         let rooms = sqlx::query_as!(
             models::Room,
             r#"
-            SELECT id, name, created_at
+            SELECT *
             FROM rooms
-            WHERE id = ANY($1)
+            WHERE id = ANY($1) AND deleted_at IS NULL
             "#,
             &ids[..],
         )
@@ -157,8 +157,9 @@ impl RoomRepository {
         let rooms = sqlx::query_as!(
             models::Room,
             r#"
-            SELECT id, name, created_at
+            SELECT *
             FROM rooms
+            WHERE deleted_at IS NULL
             LIMIT $1 OFFSET $2
             "#,
             options.limit,
@@ -168,33 +169,6 @@ impl RoomRepository {
         .await?;
 
         Ok(rooms)
-    }
-
-    /// Save a room to the database.
-    ///
-    /// # Arguments
-    /// - `room` - The room object to be saved.
-    ///
-    /// # Returns
-    /// ID of the saved room if successful.
-    ///
-    /// # Errors
-    /// Returns an error if not found or the database operation fails.
-    pub async fn update_room(&self, room: models::Room) -> super::Result<i64> {
-        let query = sqlx::query!(
-            r#"
-            UPDATE rooms
-            SET name = COALESCE($1, name)
-            WHERE id = $2
-            RETURNING id
-            "#,
-            room.name,
-            room.id,
-        )
-        .fetch_optional(&self.db)
-        .await?;
-
-        query.map_or_else(|| Err(super::RepositoryError::NotFound), |rec| Ok(rec.id))
     }
 
     /// Deletes a room from the database.
@@ -207,8 +181,9 @@ impl RoomRepository {
     pub async fn delete(&self, id: i64) -> super::Result<()> {
         let query = sqlx::query!(
             r#"
-            DELETE FROM rooms
-            WHERE id = $1
+            UPDATE rooms
+            SET deleted_at = NOW()
+            WHERE id = $1 AND deleted_at IS NULL
             "#,
             id,
         )

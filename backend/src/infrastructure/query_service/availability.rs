@@ -42,7 +42,7 @@ impl AvailabilityQueryService {
         let times = sqlx::query_as!(
             models::TimeSlot,
             r#"
-            SELECT DISTINCT id, name, start_time, end_time, student_bookable, created_at, updated_at
+            SELECT DISTINCT *
             FROM time_slots
             WHERE student_bookable = TRUE
               AND EXISTS (
@@ -111,6 +111,8 @@ impl AvailabilityQueryService {
                   AND l.time_id = $2
                   AND l.expires_at > NOW()
             )
+            -- And the room is not deleted
+            AND r.deleted_at IS NULL
             ORDER BY r.name;
             "#,
             date,

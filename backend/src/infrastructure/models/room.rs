@@ -14,6 +14,9 @@ pub struct Room {
     pub(in crate::infrastructure) name: String,
     /// Created at timestamp
     pub(in crate::infrastructure) created_at: DateTime<Utc>,
+    #[allow(dead_code)]
+    /// Deleted at timestamp, if the room is deleted
+    pub(in crate::infrastructure) deleted_at: Option<DateTime<Utc>>,
 }
 
 /// Create room struct for creating a new room.

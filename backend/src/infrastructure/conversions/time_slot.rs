@@ -26,6 +26,7 @@ impl From<domain::TimeSlot> for models::TimeSlot {
             student_bookable: entity.student_bookable,
             created_at: entity.created_at,
             updated_at: entity.updated_at,
+            deleted_at: None,
         }
     }
 }

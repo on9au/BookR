@@ -84,7 +84,7 @@ impl ConditionRepository {
             r#"
             SELECT *
             FROM conditions
-            WHERE id = $1
+            WHERE id = $1 AND deleted_at IS NULL
             "#,
             id,
         )
@@ -107,6 +107,7 @@ impl ConditionRepository {
             r#"
             SELECT *
             FROM conditions
+            WHERE deleted_at IS NULL
             LIMIT $1 OFFSET $2
             "#,
             options.limit,
@@ -155,8 +156,9 @@ impl ConditionRepository {
     pub async fn delete(&self, id: i64) -> super::Result<()> {
         let query = sqlx::query!(
             r#"
-            DELETE FROM conditions
-            WHERE id = $1
+            UPDATE conditions
+            SET deleted_at = NOW()
+            WHERE id = $1 AND deleted_at IS NULL
             "#,
             id,
         )

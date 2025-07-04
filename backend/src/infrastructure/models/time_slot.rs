@@ -22,6 +22,9 @@ pub struct TimeSlot {
     pub(in crate::infrastructure) created_at: DateTime<Utc>,
     /// Updated at timestamp
     pub(in crate::infrastructure) updated_at: DateTime<Utc>,
+    #[allow(dead_code)]
+    /// Deleted at timestamp, if the time slot is deleted
+    pub(in crate::infrastructure) deleted_at: Option<DateTime<Utc>>,
 }
 
 /// Create time slot struct for creating a new time slot.

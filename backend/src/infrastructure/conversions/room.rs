@@ -18,6 +18,7 @@ impl From<domain::Room> for models::Room {
             id: room.id.into(),
             name: room.name,
             created_at: room.created_at,
+            deleted_at: None,
         }
     }
 }

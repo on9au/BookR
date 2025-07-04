@@ -18,6 +18,7 @@ impl From<domain::Condition> for models::Condition {
             id: condition.id.into(),
             description: condition.description,
             created_at: condition.created_at,
+            deleted_at: None,
         }
     }
 }
