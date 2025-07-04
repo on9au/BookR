@@ -4,6 +4,7 @@ import { Check, LoaderCircle } from "lucide-react"
 import { Button } from "../ui/button"
 import { Checkbox } from "../ui/checkbox"
 import { Label } from "../ui/label"
+import { $api } from "@/lib/api"
 
 // Booking Details Form component 
 export default function BookingDetailsForm({
@@ -29,6 +30,11 @@ export default function BookingDetailsForm({
   setAgreeConditions: (value: boolean) => void
   onSubmit: (e: React.FormEvent<HTMLFormElement>) => Promise<void>;
 }) {
+  const conditions = $api.useQuery(
+    "get",
+    "/conditions"
+  );
+
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-4">
       <Card>
@@ -95,7 +101,27 @@ export default function BookingDetailsForm({
           </CardDescription>
         </CardHeader>
         <CardContent>
-          todo
+          {
+            conditions.isLoading ? (
+              <>Loading...</>
+            ) : conditions.isError ? (
+              <div className="text-red-500">
+                {conditions.error?.error || "An error occurred while fetching conditions."}
+              </div>
+            ) : conditions.data && conditions.data.length > 0 && (
+              <div className="space-y-2">
+                {conditions.data.map((condition) => (
+                  <div key={condition.id} className="flex items-start space-x-2">
+                    <Label>{condition.description}</Label>
+                  </div>
+                ))}
+              </div>
+            ) || (
+              <div className="text-muted-foreground">
+                No conditions available at the moment.
+              </div>
+            )
+          }
         </CardContent>
         <CardFooter>
           <div className="flex space-x-2">
