@@ -30,9 +30,11 @@ type DatePickerProps = {
   id?: string
   value?: Date
   onChange?: (date: Date | undefined) => void
+  onMonthChange?: (month: Date) => void
   placeholder?: string
   locale?: string
   disabled?: Matcher | Matcher[] | undefined
+  showOutsideDays?: boolean
 }
 
 export function DatePicker({
@@ -40,9 +42,11 @@ export function DatePicker({
   id = "date",
   value,
   onChange,
+  onMonthChange,
   placeholder,
   locale = "en-AU",
   disabled,
+  showOutsideDays = true,
 }: DatePickerProps) {
   const [open, setOpen] = React.useState(false)
   const [internalDate, setInternalDate] = React.useState<Date | undefined>(value)
@@ -109,9 +113,13 @@ export function DatePicker({
               selected={internalDate}
               captionLayout="dropdown"
               month={month}
-              onMonthChange={setMonth}
+              onMonthChange={(m) => {
+                setMonth(m)
+                onMonthChange?.(m) // forward prop
+              }}
               disabled={disabled}
               onSelect={handleSelect}
+              showOutsideDays={showOutsideDays}
             />
           </PopoverContent>
         </Popover>

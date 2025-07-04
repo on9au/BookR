@@ -26,6 +26,32 @@ export default function DateTimeRoomSelect() {
 
   const createTempLock = useCreateTempLock();
 
+  const [visibleMonth, setVisibleMonth] = useState(() => new Date());
+
+  const from = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth(), 1);
+  const to = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth() + 1, 0);
+
+
+  // Get unavailable dates
+  const unavailableQuery = $api.useQuery(
+    "get",
+    "/availability/unavailable-dates",
+    {
+      params: {
+        query: {
+          from: from.toLocaleDateString("en-CA"),
+          to: to.toLocaleDateString("en-CA"),
+        },
+      },
+    },
+  )
+
+  // Usememo to transform unavailable dates into Date objects
+  const unavailableDates = useMemo(
+    () => unavailableQuery.data?.map((d) => new Date(d)) ?? [],
+    [unavailableQuery.data]
+  );
+
   // Get available time slots
   const timeQuery = $api.useQuery(
     "get",
@@ -162,8 +188,16 @@ export default function DateTimeRoomSelect() {
               label="Date"
               value={date}
               onChange={setDate}
+              onMonthChange={(m) => setVisibleMonth(m)}
+              showOutsideDays={false} // otherwise it shows the previous/next month days
               disabled={(date) =>
-                date < new Date()
+                date < new Date() ||
+                unavailableDates.some(
+                  (d) =>
+                    d.getFullYear() === date.getFullYear() &&
+                    d.getMonth() === date.getMonth() &&
+                    d.getDate() === date.getDate()
+                )
               }
             />
             {/* Time */}
