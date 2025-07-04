@@ -321,6 +321,18 @@ pub enum TemporaryLockServiceError {
     #[error("Room not found: {0}")]
     RoomNotFound(domain::RoomId),
 
+    /// Max bookings within a week's time exceeded.
+    #[error("Max bookings within a week's time exceeded")]
+    WeeklyLimitExceeded,
+
+    /// Max bookings within a day's time exceeded.
+    #[error("Max bookings within a day's time exceeded")]
+    DailyLimitExceeded,
+
+    /// Date too far in the future.
+    #[error("Date too far in the future")]
+    DateTooFarInFuture,
+
     /// Conflict error. The lock conflicts with an existing booking or lock.
     #[error("Conflict: The lock conflicts with an existing booking or lock")]
     Conflict,
@@ -368,6 +380,9 @@ impl ApiError for TemporaryLockServiceError {
             Self::InvalidLock => StatusCode::BAD_REQUEST,
             Self::Database(e) => e.status_code(),
             Self::Settings(e) => e.status_code(),
+            Self::WeeklyLimitExceeded | Self::DailyLimitExceeded | Self::DateTooFarInFuture => {
+                StatusCode::CONFLICT
+            }
             Self::Unauthorized(_, _) => StatusCode::FORBIDDEN,
         }
     }

@@ -79,6 +79,7 @@ CREATE TABLE system_settings (
   id BIGINT PRIMARY KEY CHECK (id = 1),  -- enforce singleton
   max_bookings_per_week BIGINT NOT NULL DEFAULT 3,
   max_bookings_per_day BIGINT DEFAULT NULL,
+  max_days_in_advance BIGINT DEFAULT NULL,
   temporary_lock_minutes BIGINT NOT NULL DEFAULT 5,
   require_admin_approval BOOLEAN NOT NULL DEFAULT TRUE,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),

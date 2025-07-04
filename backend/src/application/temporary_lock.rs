@@ -63,6 +63,17 @@ impl TemporaryLockService {
         time_id: domain::TimeId,
         room_id: domain::RoomId,
     ) -> Result<domain::TemporaryLock, TemporaryLockServiceError> {
+        let settings: domain::SystemSettings = self.settings_service.get().await?;
+
+        // Check if the date is too far in the future.
+        if settings.is_date_too_far_in_future(date.into()) {
+            warn!(
+                "User {} attempted to create a temporary lock for date {}, time {}, and room {} but the date is too far in the future.",
+                user_id, date, time_id, room_id
+            );
+            return Err(TemporaryLockServiceError::DateTooFarInFuture);
+        }
+
         // Check the lock repository for existing, non expired locks.
         // One return here since there can only be one lock per date, time, and room.
         let existing_locks: Vec<domain::TemporaryLock> = self
@@ -106,8 +117,55 @@ impl TemporaryLockService {
             }
         }
 
+        // Check if the user has reached the maximum bookings per week.
+
+        // Skip check and error if the maximum bookings per week is set to 0.
+        if settings.max_bookings_per_week == 0 {
+            warn!(
+                "User {} attempted to create a temporary lock for date {}, time {}, and room {} but the maximum bookings per week is set to 0.",
+                user_id, date, time_id, room_id
+            );
+            return Err(TemporaryLockServiceError::WeeklyLimitExceeded);
+        }
+
+        let count_bookings_this_week = self
+            .booking_repo
+            .get_active_bookings_count_in_same_week(user_id.to_string())
+            .await?;
+
+        if count_bookings_this_week >= settings.max_bookings_per_week {
+            warn!(
+                "User {} attempted to create a temporary lock for date {}, time {}, and room {} but has reached the maximum bookings per week: {}",
+                user_id, date, time_id, room_id, count_bookings_this_week
+            );
+            return Err(TemporaryLockServiceError::WeeklyLimitExceeded);
+        }
+
+        // Check if the user has reached the maximum bookings per day.
+        if let Some(max_bookings_per_day) = settings.max_bookings_per_day {
+            // Skip check and error if the maximum bookings per day is set to 0.
+            if max_bookings_per_day == 0 {
+                warn!(
+                    "User {} attempted to create a temporary lock for date {}, time {}, and room {} but the maximum bookings per day is set to 0.",
+                    user_id, date, time_id, room_id
+                );
+                return Err(TemporaryLockServiceError::DailyLimitExceeded);
+            }
+
+            let count_bookings_today = self
+                .booking_repo
+                .get_active_bookings_count_in_date(user_id.to_string(), date.into())
+                .await?;
+
+            if count_bookings_today >= max_bookings_per_day {
+                warn!(
+                    "User {} attempted to create a temporary lock for date {}, time {}, and room {} but has reached the maximum bookings per day: {}",
+                    user_id, date, time_id, room_id, count_bookings_today
+                );
+                return Err(TemporaryLockServiceError::DailyLimitExceeded);
+            }
+        }
         // Get the duration for which the temporary lock should be valid from the settings service.
-        let settings: domain::SystemSettings = self.settings_service.get().await?;
         let lock_duration = settings.temporary_lock_duration();
 
         // Create a temporary lock in the repository.

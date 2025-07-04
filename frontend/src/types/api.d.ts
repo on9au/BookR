@@ -639,6 +639,11 @@ export interface components {
              * @description Maximum number of bookings allowed per week
              */
             max_bookings_per_week: number;
+            /**
+             * Format: int64
+             * @description Maximum number of days in advance a booking can be made
+             */
+            max_days_in_advance?: number | null;
             /** @description Whether admin approval is required for bookings */
             require_admin_approval: boolean;
             /**

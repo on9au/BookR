@@ -306,6 +306,66 @@ impl BookingRepository {
         Ok(bookings)
     }
 
+    /// Get count of active bookings in a week's time
+    ///
+    /// # Arguments
+    /// - `user_id` - The ID of the user to check for active bookings.
+    ///
+    /// # Returns
+    /// Number of active bookings in a week's time
+    ///
+    /// # Errors
+    /// Returns an error if the database operation fails.
+    pub async fn get_active_bookings_count_in_same_week(
+        &self,
+        user_id: impl AsRef<str>,
+    ) -> super::Result<i64> {
+        let count = sqlx::query!(
+            r#"
+            SELECT COUNT(*) FROM bookings
+            WHERE user_id = $1
+            AND status IN ('pending', 'approved')
+            AND date >= date_trunc('week', CURRENT_DATE)
+            AND date < date_trunc('week', CURRENT_DATE) + INTERVAL '1 week';
+            "#,
+            user_id.as_ref()
+        )
+        .fetch_one(&self.db)
+        .await?;
+        Ok(count.count.unwrap_or(0))
+    }
+
+    /// Get count of active bookings in a specific date
+    ///
+    /// # Arguments
+    /// - `user_id` - The ID of the user to check for active bookings.
+    /// - `date` - The date to check for active bookings.
+    ///
+    /// # Returns
+    /// Number of active bookings in a specific date
+    ///
+    /// # Errors
+    /// Returns an error if the database operation fails.
+    pub async fn get_active_bookings_count_in_date(
+        &self,
+        user_id: impl AsRef<str>,
+        date: chrono::NaiveDate,
+    ) -> super::Result<i64> {
+        let count = sqlx::query!(
+            r#"
+            SELECT COUNT(*) FROM bookings
+            WHERE user_id = $1
+            AND status IN ('pending', 'approved')
+            AND date = $2;
+            "#,
+            user_id.as_ref(),
+            date
+        )
+        .fetch_one(&self.db)
+        .await?;
+        Ok(count.count.unwrap_or(0))
+    }
+
     /// Save a booking to the database.
     ///
     /// # Arguments

@@ -55,7 +55,7 @@ impl SettingsRepository {
         let rec = sqlx::query_as!(
             models::SystemSettings,
             r#"
-            SELECT id, max_bookings_per_week, max_bookings_per_day, temporary_lock_minutes, require_admin_approval, created_at, updated_at
+            SELECT *
             FROM system_settings
             WHERE id = 1
             "#
