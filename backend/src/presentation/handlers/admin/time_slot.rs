@@ -107,7 +107,7 @@ pub async fn get_time_slot_by_id(
 }
 
 #[utoipa::path(
-    put,
+    patch,
     path = "/admin/time-slots/{id}/student-bookable",
     description = "Update a time slot",
     params(

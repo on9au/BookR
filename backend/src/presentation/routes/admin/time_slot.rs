@@ -2,7 +2,7 @@
 
 use axum::{
     Router,
-    routing::{delete, get, post},
+    routing::{delete, get, patch, post},
 };
 use utoipa::OpenApi;
 
@@ -40,7 +40,7 @@ pub fn routes() -> Router<AppState> {
         .route("/", post(time_slot::create_time_slot))
         .route(
             "/{:id}/student-bookable",
-            post(time_slot::change_student_bookable),
+            patch(time_slot::change_student_bookable),
         )
         .route("/{:id}", delete(time_slot::delete_time_slot))
 }

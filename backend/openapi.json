@@ -1114,7 +1114,7 @@
       }
     },
     "/admin/time-slots/{id}/student-bookable": {
-      "put": {
+      "patch": {
         "tags": [
           "Admin - Time Slot"
         ],
