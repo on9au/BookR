@@ -26,6 +26,7 @@ pub mod domain;
 pub mod error;
 pub mod infrastructure;
 pub mod init;
+pub mod jobs;
 pub mod presentation;
 pub mod state;
 pub mod utils;

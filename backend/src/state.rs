@@ -12,10 +12,13 @@ use crate::{
         TimeSlotService, UserAdminService,
     },
     infrastructure::{
-        query_service::availability::AvailabilityQueryService,
         repository::{
             BookingRepository, ConditionRepository, RoomRepository, SettingsRepository,
             TemporaryLockRepository, TimeSlotRepository, UserRepository,
+        },
+        services::{
+            availability_cache::AvailabilityCacheService,
+            availability_query::AvailabilityQueryService,
         },
     },
 };
@@ -90,6 +93,12 @@ pub struct AppContext {
     pub temporary_lock_service: TemporaryLockService,
     /// Time Slot service
     pub time_slot_service: TimeSlotService,
+
+    // Infra Services
+    /// Availability Query Service
+    pub availability_query_service: AvailabilityQueryService,
+    /// Availability Cache Service
+    pub availability_cache_service: AvailabilityCacheService,
 }
 
 impl AppContext {
@@ -105,11 +114,14 @@ impl AppContext {
 
         // Initialize all the repositories
         let availability_query_service = AvailabilityQueryService::new(db.clone());
-        let booking_repo = BookingRepository::new(db.clone());
+        let availability_cache_service =
+            AvailabilityCacheService::new(db.clone(), availability_query_service.clone());
+        let booking_repo = BookingRepository::new(db.clone(), availability_cache_service.clone());
         let condition_repo = ConditionRepository::new(db.clone());
         let room_repo = RoomRepository::new(db.clone());
         let settings_repo = SettingsRepository::new(db.clone());
-        let temporary_lock_repo = TemporaryLockRepository::new(db.clone());
+        let temporary_lock_repo =
+            TemporaryLockRepository::new(db.clone(), availability_cache_service.clone());
         let time_slot_repo = TimeSlotRepository::new(db.clone());
         let user_repo = UserRepository::new(db);
 
@@ -125,7 +137,8 @@ impl AppContext {
         let user_admin_service = UserAdminService::new(user_repo.clone());
         let auth_service = AuthService::new(user_repo);
         let availability_service = AvailabilityService::new(
-            availability_query_service,
+            availability_query_service.clone(),
+            availability_cache_service.clone(),
             time_slot_repo.clone(),
             room_repo.clone(),
             settings_service.clone(),
@@ -156,6 +169,8 @@ impl AppContext {
             settings_service,
             temporary_lock_service,
             time_slot_service,
+            availability_query_service,
+            availability_cache_service,
         }
     }
 }

@@ -2,7 +2,10 @@
 //!
 //! Houses database queries and interactions related to the temporary locks table.
 
-use crate::{error::RepositoryError, infrastructure::models};
+use crate::{
+    error::RepositoryError,
+    infrastructure::{models, services::availability_cache::AvailabilityCacheService},
+};
 
 /// Booking repository struct.
 ///
@@ -10,6 +13,7 @@ use crate::{error::RepositoryError, infrastructure::models};
 #[derive(Debug, Clone)]
 pub struct TemporaryLockRepository {
     db: sqlx::PgPool,
+    availability_cache: AvailabilityCacheService,
 }
 
 impl TemporaryLockRepository {
@@ -17,12 +21,16 @@ impl TemporaryLockRepository {
     ///
     /// # Arguments
     /// - `db` - A reference to the database connection pool.
+    /// - `availability_cache` - An instance of `AvailabilityCacheService` for caching availability data.
     ///
     /// # Returns
     /// An instance of `TemporaryLockRepository`.
     #[must_use]
-    pub const fn new(db: sqlx::PgPool) -> Self {
-        Self { db }
+    pub const fn new(db: sqlx::PgPool, availability_cache: AvailabilityCacheService) -> Self {
+        Self {
+            db,
+            availability_cache,
+        }
     }
 
     /// Creates a new temporary lock in the database.
@@ -53,6 +61,9 @@ impl TemporaryLockRepository {
             )
             .fetch_one(&self.db)
             .await?;
+
+            self.availability_cache.update_for_date(lock.date).await?;
+
             Ok(rec.id)
         } else {
             // No id provided: auto-generate
@@ -70,6 +81,9 @@ impl TemporaryLockRepository {
             )
             .fetch_one(&self.db)
             .await?;
+
+            self.availability_cache.update_for_date(lock.date).await?;
+
             Ok(rec.id)
         }
     }

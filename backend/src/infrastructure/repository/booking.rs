@@ -2,7 +2,10 @@
 //!
 //! Houses database queries and interactions related to the bookings table.
 
-use crate::{error::RepositoryError, infrastructure::models};
+use crate::{
+    error::RepositoryError,
+    infrastructure::{models, services::availability_cache::AvailabilityCacheService},
+};
 
 use super::QueryOptions;
 
@@ -12,6 +15,7 @@ use super::QueryOptions;
 #[derive(Debug, Clone)]
 pub struct BookingRepository {
     db: sqlx::PgPool,
+    availability_cache: AvailabilityCacheService,
 }
 
 impl BookingRepository {
@@ -19,12 +23,16 @@ impl BookingRepository {
     ///
     /// # Arguments
     /// - `db` - A reference to the database connection pool.
+    /// - `availability_cache` - An instance of `AvailabilityCacheService` for managing availability cache.
     ///
     /// # Returns
     /// A new instance of `BookingsRepository`.
     #[must_use]
-    pub fn new(db: impl Into<sqlx::PgPool>) -> Self {
-        Self { db: db.into() }
+    pub fn new(db: impl Into<sqlx::PgPool>, availability_cache: AvailabilityCacheService) -> Self {
+        Self {
+            db: db.into(),
+            availability_cache,
+        }
     }
 
     /// Creates a new booking in the database.
@@ -57,6 +65,10 @@ impl BookingRepository {
             .fetch_one(&self.db)
             .await?;
 
+            self.availability_cache
+                .update_for_date(booking.date)
+                .await?;
+
             Ok(rec.id)
         } else {
             // No id provided: let DB auto-generate
@@ -75,6 +87,10 @@ impl BookingRepository {
             )
             .fetch_one(&self.db)
             .await?;
+
+            self.availability_cache
+                .update_for_date(booking.date)
+                .await?;
 
             Ok(rec.id)
         }
@@ -404,6 +420,10 @@ impl BookingRepository {
         .fetch_optional(&self.db)
         .await?;
 
+        self.availability_cache
+            .update_for_date(booking.date)
+            .await?;
+
         query.map_or_else(|| Err(RepositoryError::NotFound), |rec| Ok(rec.id))
     }
 
@@ -419,13 +439,16 @@ impl BookingRepository {
             r#"
             DELETE FROM bookings
             WHERE id = $1
+            RETURNING date
             "#,
             id
         )
-        .execute(&self.db)
+        .fetch_optional(&self.db)
         .await?;
 
-        if query.rows_affected() == 0 {
+        if let Some(rec) = query {
+            self.availability_cache.update_for_date(rec.date).await?;
+        } else {
             return Err(RepositoryError::NotFound);
         }
 

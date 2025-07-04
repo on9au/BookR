@@ -12,7 +12,7 @@ use axum_login::{
 use tracing::info;
 
 use crate::{
-    application::AuthService, config::GLOBAL_CONFIG, presentation::routes, state::AppState,
+    application::AuthService, config::GLOBAL_CONFIG, jobs, presentation::routes, state::AppState,
 };
 
 /// Initializes the backend and starts the server.
@@ -30,6 +30,9 @@ pub async fn init() -> anyhow::Result<()> {
 
     // Create the authentication service (managed via `axum-login`)
     let auth_layer = setup_auth_layer(&app_state);
+
+    // Begin cron jobs
+    jobs::spawn_all(app_state.clone()).await;
 
     // Start the server
     let addr = GLOBAL_CONFIG

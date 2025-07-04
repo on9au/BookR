@@ -89,3 +89,25 @@ CREATE TABLE system_settings (
 
 INSERT INTO system_settings (id, temporary_lock_minutes, require_admin_approval)
 VALUES (1, 5, true);
+
+-- Optimizations for perf
+
+-- Index for faster lookups or we risk 102938120948098s waits.
+-- For booking subquery
+CREATE INDEX idx_bookings_by_room_date_time_status
+ON bookings (room_id, date, time_id)
+WHERE status IN ('pending', 'approved', 'admin_blockout');
+
+-- For temporary locks
+CREATE INDEX idx_temp_locks_by_room_date_time
+ON temporary_locks (room_id, date, time_id);
+
+-- For rooms not deleted
+CREATE INDEX idx_rooms_not_deleted ON rooms (deleted_at);
+
+-- Cache table to prevent extremely costly (100ms on localhost) queries
+CREATE TABLE unavailable_dates_cache (
+  date DATE PRIMARY KEY,
+  is_fully_blocked BOOLEAN NOT NULL,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);

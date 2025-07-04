@@ -6,8 +6,11 @@ use crate::{
     domain,
     error::AvailabilityServiceError,
     infrastructure::{
-        query_service::availability::AvailabilityQueryService,
         repository::{QueryOptions, RoomRepository, TimeSlotRepository},
+        services::{
+            availability_cache::AvailabilityCacheService,
+            availability_query::AvailabilityQueryService,
+        },
     },
 };
 
@@ -17,6 +20,7 @@ use super::SettingsService;
 #[derive(Debug, Clone)]
 pub struct AvailabilityService {
     availability_query_service: Arc<AvailabilityQueryService>,
+    availability_cache_service: Arc<AvailabilityCacheService>,
     time_slot_repository: Arc<TimeSlotRepository>,
     room_repository: Arc<RoomRepository>,
     settings_service: SettingsService,
@@ -27,6 +31,7 @@ impl AvailabilityService {
     ///
     /// # Arguments
     /// - `availability_query_service` - An instance of `AvailabilityQueryService` wrapped in an `Arc`.
+    /// - `availability_cache_service` - An instance of `AvailabilityCacheService` wrapped in an `Arc`.
     /// - `time_slot_repository` - An instance of `TimeSlotRepository` wrapped in an `Arc`.
     /// - `room_repository` - An instance of `RoomRepository` wrapped in an `Arc`.
     /// - `settings_service` - An instance of `SettingsService`.
@@ -35,12 +40,14 @@ impl AvailabilityService {
     /// An instance of `AvailabilityService`.
     pub fn new(
         availability_query_service: impl Into<Arc<AvailabilityQueryService>>,
+        availability_cache_service: impl Into<Arc<AvailabilityCacheService>>,
         time_slot_repository: impl Into<Arc<TimeSlotRepository>>,
         room_repository: impl Into<Arc<RoomRepository>>,
         settings_service: SettingsService,
     ) -> Self {
         Self {
             availability_query_service: availability_query_service.into(),
+            availability_cache_service: availability_cache_service.into(),
             time_slot_repository: time_slot_repository.into(),
             room_repository: room_repository.into(),
             settings_service,
@@ -71,8 +78,8 @@ impl AvailabilityService {
         }
 
         let unavailable_dates = self
-            .availability_query_service
-            .get_unavailable_dates_in_range(from, to)
+            .availability_cache_service
+            .get_fully_blocked_dates(from, to)
             .await?;
 
         Ok(unavailable_dates)
