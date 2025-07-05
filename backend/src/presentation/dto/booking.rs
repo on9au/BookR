@@ -7,11 +7,11 @@ pub struct BookingStudent {
     /// Unique identifier for the booking as an integer
     pub id: i64,
     /// The room name
-    pub room_name: Option<String>,
+    pub room_name: String,
     /// The date of the booking
     pub date: NaiveDate,
     /// The time slot name of the booking
-    pub time_slot_name: Option<String>,
+    pub time_slot_name: String,
     /// The status of the booking
     pub status: BookingStatus,
 }
@@ -22,11 +22,11 @@ pub struct BookingDetailedStudent {
     /// Unique identifier for the booking as an integer
     pub id: i64,
     /// The room
-    pub room: Option<super::RoomStudent>, // In case it no longer exists
+    pub room: super::RoomStudent,
     /// The date of the booking
     pub date: NaiveDate,
     /// The time slot of the booking
-    pub time: Option<super::TimeSlotStudent>,
+    pub time: super::TimeSlotStudent,
     /// The status of the booking
     pub status: BookingStatus,
     /// The details of the booking

@@ -51,16 +51,21 @@ impl BlockoutSeriesCommand {
     /// A vec of `domain::BookingDate` representing the dates of the blockout series.
     pub fn to_dates(&self) -> Vec<domain::BookingDate> {
         match &self.recurrence {
+            // No recurrence, single blockout.
             BlockoutRecurrence::None => vec![self.date],
+            // Daily recurrence. Return each date depending on the interval and end date.
             BlockoutRecurrence::Daily { end_date, interval } => {
                 let mut dates: Vec<NaiveDate> = vec![];
                 let mut current: NaiveDate = self.date.into();
+
                 while current <= (*end_date).into() {
                     dates.push(current);
+                    // Increment by the interval in days.
                     current += chrono::Duration::days(i64::from(*interval));
                 }
                 dates.into_iter().map(Into::into).collect()
             }
+            // Weekly recurrence. Return each date depending on the interval, end date, and weekdays.
             BlockoutRecurrence::Weekly {
                 end_date,
                 interval,
@@ -71,16 +76,21 @@ impl BlockoutSeriesCommand {
 
                 let target_weekdays: HashSet<chrono::Weekday> = weekdays.iter().copied().collect();
 
+                // Iterate through each week starting from the current date.
                 while current <= (*end_date).into() {
+                    // Iterate for each day of the week (0 to 6).
                     for i in 0..7 {
                         let candidate = current + chrono::Duration::days(i);
+                        // Return early if we exceed the end date.
                         if candidate > (*end_date).into() {
                             break;
                         }
+                        // If the candidate date's weekday is in the target weekdays, add it to the list.
                         if target_weekdays.contains(&candidate.weekday()) {
                             dates.push(candidate);
                         }
                     }
+                    // Increment the current date by the interval in weeks.
                     current += chrono::Duration::weeks(i64::from(*interval));
                 }
 

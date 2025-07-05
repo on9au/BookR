@@ -2,26 +2,14 @@
 
 use crate::{domain, presentation::dto};
 
-impl
-    From<(
-        domain::Booking,
-        Option<&domain::Room>,
-        Option<&domain::TimeSlot>,
-    )> for dto::BookingAdmin
-{
-    fn from(
-        (booking, room, time): (
-            domain::Booking,
-            Option<&domain::Room>,
-            Option<&domain::TimeSlot>,
-        ),
-    ) -> Self {
+impl From<(domain::Booking, &domain::Room, &domain::TimeSlot)> for dto::BookingAdmin {
+    fn from((booking, room, time): (domain::Booking, &domain::Room, &domain::TimeSlot)) -> Self {
         Self {
             id: booking.id.into(),
             user_id: booking.user_id.to_string(),
-            room_name: room.map(|x| x.name.to_string()),
+            room_name: room.name.to_string(),
             date: booking.date.into(),
-            time_slot_name: time.map(|x| x.name.to_string()),
+            time_slot_name: time.name.to_string(),
             status: booking.status.into(),
             created_at: booking.created_at,
             updated_at: booking.updated_at,
@@ -33,24 +21,24 @@ impl
     From<(
         domain::Booking,
         domain::User,
-        Option<domain::Room>,
-        Option<domain::TimeSlot>,
+        domain::Room,
+        domain::TimeSlot,
     )> for dto::BookingDetailedAdmin
 {
     fn from(
         (booking, user, room, time): (
             domain::Booking,
             domain::User,
-            Option<domain::Room>,
-            Option<domain::TimeSlot>,
+            domain::Room,
+            domain::TimeSlot,
         ),
     ) -> Self {
         Self {
             id: booking.id.into(),
             user: user.into(),
-            room: room.map(Into::into),
+            room: room.into(),
             date: booking.date.into(),
-            time: time.map(Into::into),
+            time: time.into(),
             status: booking.status.into(),
             details: booking.details.into(),
             created_at: booking.created_at,

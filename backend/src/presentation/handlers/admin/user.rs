@@ -6,8 +6,9 @@ use axum::{
 };
 
 use crate::{
+    application::{AuthSession, AuthSessionExt},
     domain,
-    error::{AdminServiceError, AppError, ErrorResponse},
+    error::{AppError, ErrorResponse},
     presentation::dto,
     state::AppState,
 };
@@ -28,10 +29,13 @@ use crate::{
     tag = "Admin - User"
 )]
 pub async fn get_users(
+    auth_session: AuthSession,
     State(app_state): State<AppState>,
 ) -> Result<Json<Vec<dto::User>>, AppError> {
+    let user = auth_session.require_admin()?;
+
     // Fetch all users
-    let users = app_state.user_admin_service.get_all_users().await?;
+    let users = app_state.user_service.get_all_users(user).await?;
 
     Ok(Json(users.into_iter().map(Into::into).collect()))
 }
@@ -55,15 +59,17 @@ pub async fn get_users(
     tag = "Admin - User"
 )]
 pub async fn get_user_by_id(
+    auth_session: AuthSession,
     Path(id): Path<String>,
     State(app_state): State<AppState>,
 ) -> Result<Json<dto::User>, AppError> {
+    let current_user = auth_session.require_admin()?;
+
     // Fetch user by ID
     let user = app_state
-        .user_admin_service
-        .get_user_by_id(id.clone().into())
-        .await?
-        .ok_or(AppError::Admin(AdminServiceError::UserNotFound(id.into())))?;
+        .user_service
+        .get_user_by_id(current_user, id.clone().into())
+        .await?;
 
     Ok(Json(user.into()))
 }
@@ -87,17 +93,18 @@ pub async fn get_user_by_id(
     tag = "Admin - User"
 )]
 pub async fn create_user(
+    auth_session: AuthSession,
     State(app_state): State<AppState>,
     Json(create_user): Json<dto::CreateUserAdmin>,
 ) -> Result<Json<dto::User>, AppError> {
-    let create_user: domain::CreateUser = create_user
-        .try_into()
-        .map_err(|e| AppError::Admin(AdminServiceError::PasswordSetError(e)))?;
+    let current_user = auth_session.require_admin()?;
+
+    let create_user: domain::CreateUser = create_user.try_into().map_err(AppError::SetPassword)?;
 
     // Create a new user
     let user = app_state
-        .user_admin_service
-        .create_user(create_user)
+        .user_service
+        .create_user(current_user, create_user)
         .await?;
 
     Ok(Json(user.into()))
@@ -126,31 +133,36 @@ pub async fn create_user(
     tag = "Admin - User"
 )]
 pub async fn modify_user(
+    auth_session: AuthSession,
     Path(id): Path<String>,
     State(app_state): State<AppState>,
     Json(user): Json<dto::ModifyUserAdmin>,
 ) -> Result<(), AppError> {
-    // Get the user by ID
-    let mut current_user = app_state
-        .user_admin_service
-        .get_user_by_id(id.clone().into())
-        .await?
-        .ok_or(AppError::Admin(AdminServiceError::UserNotFound(id.into())))?;
+    let logged_in_user = auth_session.require_admin()?;
 
-    current_user.name = user.name.unwrap_or(current_user.name);
-    current_user.role = match user.role {
+    // Get the user by ID
+    let mut mutated_user = app_state
+        .user_service
+        .get_user_by_id(logged_in_user, id.clone().into())
+        .await?;
+
+    mutated_user.name = user.name.unwrap_or(mutated_user.name);
+    mutated_user.role = match user.role {
         Some(role) => role.into(),
-        None => current_user.role,
+        None => mutated_user.role,
     };
 
     if let Some(modified_password) = user.password {
-        current_user
+        mutated_user
             .set_password(modified_password)
-            .map_err(|e| AppError::Admin(AdminServiceError::PasswordSetError(e)))?;
+            .map_err(AppError::SetPassword)?;
     }
 
     // Save the updated user
-    app_state.user_admin_service.save_user(current_user).await?;
+    app_state
+        .user_service
+        .save_user(logged_in_user, mutated_user)
+        .await?;
 
     Ok(())
 }
@@ -174,11 +186,14 @@ pub async fn modify_user(
     tag = "Admin - User"
 )]
 pub async fn delete_user(
+    auth_session: AuthSession,
     Path(id): Path<String>,
     State(app_state): State<AppState>,
 ) -> Result<(), AppError> {
+    let user = auth_session.require_admin()?;
+
     // Delete a user
-    app_state.user_admin_service.delete_user(id.into()).await?;
+    app_state.user_service.delete_user(user, id.into()).await?;
 
     Ok(())
 }

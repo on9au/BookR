@@ -7,7 +7,7 @@ use axum::{
 
 use crate::{
     domain,
-    error::{AppError, ErrorResponse, RoomServiceError},
+    error::{AppError, ErrorResponse},
     presentation::dto,
     state::AppState,
 };
@@ -61,8 +61,7 @@ pub async fn get_room_by_id(
     let room: domain::Room = app_state
         .room_service
         .get_room_by_id(room_id.into())
-        .await?
-        .ok_or_else(|| AppError::Room(RoomServiceError::RoomNotFound(room_id.into())))?;
+        .await?;
 
     Ok(Json(room.into()))
 }

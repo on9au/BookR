@@ -788,11 +788,11 @@ export interface components {
              */
             id: number;
             /** @description The room name */
-            room_name?: string | null;
+            room_name: string;
             /** @description The status of the booking */
             status: components["schemas"]["BookingStatus"];
             /** @description The time slot name of the booking */
-            time_slot_name?: string | null;
+            time_slot_name: string;
             /**
              * Format: date-time
              * @description Updated at timestamp
@@ -842,10 +842,12 @@ export interface components {
              * @description Unique identifier for the booking as an integer
              */
             id: number;
-            room?: null | components["schemas"]["RoomAdmin"];
+            /** @description The room */
+            room: components["schemas"]["RoomStudent"];
             /** @description The status of the booking */
             status: components["schemas"]["BookingStatus"];
-            time?: null | components["schemas"]["TimeSlotAdmin"];
+            /** @description The time slot of the booking */
+            time: components["schemas"]["TimeSlotStudent"];
             /**
              * Format: date-time
              * @description Updated at timestamp
@@ -868,10 +870,12 @@ export interface components {
              * @description Unique identifier for the booking as an integer
              */
             id: number;
-            room?: null | components["schemas"]["RoomStudent"];
+            /** @description The room */
+            room: components["schemas"]["RoomStudent"];
             /** @description The status of the booking */
             status: components["schemas"]["BookingStatus"];
-            time?: null | components["schemas"]["TimeSlotStudent"];
+            /** @description The time slot of the booking */
+            time: components["schemas"]["TimeSlotStudent"];
         };
         /** @description Booking Details DTO */
         BookingDetails: {
@@ -917,11 +921,11 @@ export interface components {
              */
             id: number;
             /** @description The room name */
-            room_name?: string | null;
+            room_name: string;
             /** @description The status of the booking */
             status: components["schemas"]["BookingStatus"];
             /** @description The time slot name of the booking */
-            time_slot_name?: string | null;
+            time_slot_name: string;
         };
         /** @description Admin Condition DTO */
         ConditionAdmin: {
@@ -3014,6 +3018,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description Forbidden - user does not have permission to view bookings */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Internal server error */
             500: {
                 headers: {
@@ -3063,8 +3076,26 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Forbidden - booking conflict or invalid room/time */
+            /** @description Forbidden - user does not have permission to create booking */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict - booking conflict or invalid room/time */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Gone - temporary lock has expired */
+            410: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -7,8 +7,8 @@ use axum::{
 };
 
 use crate::{
-    application::AuthSession,
-    error::{AppError, ErrorResponse, TemporaryLockServiceError},
+    application::{AuthSession, AuthSessionExt},
+    error::{AppError, ErrorResponse},
     presentation::dto,
     state::AppState,
 };
@@ -38,43 +38,21 @@ pub async fn get_temporary_lock_by_id(
     Path(lock_id): Path<i64>,
     State(app_state): State<AppState>,
 ) -> Result<Json<dto::TemporaryLock>, AppError> {
-    let user_id = auth_session.user.ok_or(AppError::Unauthorized)?.id;
+    let user = auth_session.require_user()?;
 
     // Get the temporary lock by ID
     let lock = app_state
         .temporary_lock_service
-        .get_temporary_lock(lock_id.into())
-        .await?
-        .ok_or(AppError::Lock(TemporaryLockServiceError::NotFound(
-            lock_id.into(),
-        )))?;
-
-    // Check if the user has permission to access this lock
-    if lock.user_id != user_id {
-        return Err(AppError::Lock(TemporaryLockServiceError::Unauthorized(
-            user_id, lock.id,
-        )));
-    }
-
-    // Check if expired
-    if lock.has_expired() {
-        return Err(AppError::Lock(TemporaryLockServiceError::Expired(
-            lock_id.into(),
-        )));
-    }
+        .get_temporary_lock_by_id(user, lock_id.into())
+        .await?;
 
     // Get room details
-    let room = app_state
-        .room_service
-        .get_room_by_id(lock.room_id)
-        .await?
-        .ok_or(AppError::Lock(TemporaryLockServiceError::InvalidLock))?;
+    let room = app_state.room_service.get_room_by_id(lock.room_id).await?;
 
     let time_slot = app_state
         .time_slot_service
         .get_time_slot_by_id(lock.time_id)
-        .await?
-        .ok_or(AppError::Lock(TemporaryLockServiceError::InvalidLock))?;
+        .await?;
 
     // Convert to DTO
     let dto_lock: dto::TemporaryLock = (lock, room, time_slot).into();
@@ -103,13 +81,13 @@ pub async fn create_temporary_lock(
     State(app_state): State<AppState>,
     Json(payload): Json<dto::CreateTemporaryLock>,
 ) -> Result<(StatusCode, Json<dto::TemporaryLock>), AppError> {
-    let user_id = auth_session.user.ok_or(AppError::Unauthorized)?.id;
+    let user = auth_session.require_user()?;
 
     // Create the temporary lock
     let lock = app_state
         .temporary_lock_service
         .create_temporary_lock(
-            user_id,
+            user,
             payload.date.into(),
             payload.time_id.into(),
             payload.room_id.into(),
@@ -117,18 +95,13 @@ pub async fn create_temporary_lock(
         .await?;
 
     // Get room details
-    let room = app_state
-        .room_service
-        .get_room_by_id(lock.room_id)
-        .await?
-        .ok_or(AppError::Lock(TemporaryLockServiceError::InvalidLock))?;
+    let room = app_state.room_service.get_room_by_id(lock.room_id).await?;
 
     // Get time slot details
     let time_slot = app_state
         .time_slot_service
         .get_time_slot_by_id(lock.time_id)
-        .await?
-        .ok_or(AppError::Lock(TemporaryLockServiceError::InvalidLock))?;
+        .await?;
 
     // Convert to DTO
     let lock: dto::TemporaryLock = (lock, room, time_slot).into();

@@ -6,10 +6,8 @@ use std::{ops::Deref, sync::Arc};
 
 use crate::{
     application::{
-        AuthService, AvailabilityService, BookingAdminService, BookingService,
-        ConditionAdminService, ConditionService, RoomAdminService, RoomService,
-        SettingsAdminService, SettingsService, TemporaryLockService, TimeSlotAdminService,
-        TimeSlotService, UserAdminService,
+        AuthService, AvailabilityService, BookingService, ConditionService, RoomService,
+        SettingsService, TemporaryLockService, TimeSlotService, UserService,
     },
     infrastructure::{
         repository::{
@@ -62,21 +60,7 @@ impl Deref for AppState {
 /// This is wrapped in an `Arc` by [`AppState`] to prevent cloning the entire state.
 #[derive(Debug)]
 pub struct AppContext {
-    // Admin services
-    /// Booking Admin service
-    pub booking_admin_service: BookingAdminService,
-    /// Condition Admin service
-    pub condition_admin_service: ConditionAdminService,
-    /// Room Admin service
-    pub room_admin_service: RoomAdminService,
-    /// Settings Admin service
-    pub settings_admin_service: SettingsAdminService,
-    /// Time Slot Admin service
-    pub time_slot_admin_service: TimeSlotAdminService,
-    /// User Admin service
-    pub user_admin_service: UserAdminService,
-
-    // Non-admin services
+    // Application Services
     /// Authentication service
     pub auth_service: AuthService,
     /// Availability service
@@ -93,12 +77,14 @@ pub struct AppContext {
     pub temporary_lock_service: TemporaryLockService,
     /// Time Slot service
     pub time_slot_service: TimeSlotService,
+    /// User service
+    pub user_service: UserService,
 
     // Infra Services
-    /// Availability Query Service
-    pub availability_query_service: AvailabilityQueryService,
     /// Availability Cache Service
     pub availability_cache_service: AvailabilityCacheService,
+    /// Availability Query Service
+    pub availability_query_service: AvailabilityQueryService,
 }
 
 impl AppContext {
@@ -126,16 +112,10 @@ impl AppContext {
         let user_repo = UserRepository::new(db);
 
         // Initialize the settings service
-        let settings_service = SettingsService::new(settings_repo.clone());
+        let settings_service = SettingsService::new(settings_repo);
 
         // Initialize all the services
-        let booking_admin_service = BookingAdminService::new(booking_repo.clone());
-        let condition_admin_service = ConditionAdminService::new(condition_repo.clone());
-        let room_admin_service = RoomAdminService::new(room_repo.clone());
-        let settings_admin_service = SettingsAdminService::new(settings_repo);
-        let time_slot_admin_service = TimeSlotAdminService::new(time_slot_repo.clone());
-        let user_admin_service = UserAdminService::new(user_repo.clone());
-        let auth_service = AuthService::new(user_repo);
+        let auth_service = AuthService::new(user_repo.clone());
         let availability_service = AvailabilityService::new(
             availability_query_service.clone(),
             availability_cache_service.clone(),
@@ -153,14 +133,9 @@ impl AppContext {
         let temporary_lock_service =
             TemporaryLockService::new(temporary_lock_repo, booking_repo, settings_service.clone());
         let time_slot_service = TimeSlotService::new(time_slot_repo);
+        let user_service = UserService::new(user_repo);
 
         Self {
-            booking_admin_service,
-            condition_admin_service,
-            room_admin_service,
-            settings_admin_service,
-            time_slot_admin_service,
-            user_admin_service,
             auth_service,
             availability_service,
             booking_service,
@@ -169,8 +144,9 @@ impl AppContext {
             settings_service,
             temporary_lock_service,
             time_slot_service,
-            availability_query_service,
+            user_service,
             availability_cache_service,
+            availability_query_service,
         }
     }
 }

@@ -11,7 +11,7 @@ use axum::{
 use crate::{
     application::AuthSession,
     domain,
-    error::{AppError, BookingServiceError, ErrorResponse},
+    error::{AppError, ErrorResponse},
     presentation::dto,
     state::AppState,
     utils::collect_unique_ids,
@@ -24,6 +24,7 @@ use crate::{
     responses(
         (status = 200, description = "List of bookings", body = [dto::BookingStudent]),
         (status = 401, description = "Unauthorized", body = ErrorResponse),
+        (status = 403, description = "Forbidden - user does not have permission to view bookings", body = ErrorResponse),
         (status = 500, description = "Internal server error")
     ),
     security(
@@ -35,14 +36,11 @@ pub async fn get_bookings(
     State(app_state): State<AppState>,
     auth_session: AuthSession,
 ) -> Result<Json<Vec<dto::BookingStudent>>, AppError> {
-    // Get the user ID from the session
-    let user_id = auth_session.user.ok_or(AppError::Unauthorized)?;
+    // Get the user from the session
+    let user = auth_session.user.ok_or(AppError::Unauthorized)?;
 
     // Fetch bookings for the user
-    let bookings = app_state
-        .booking_service
-        .get_user_bookings(user_id.id)
-        .await?;
+    let bookings = app_state.booking_service.get_user_bookings(&user).await?;
 
     // Get all room IDs referenced in the bookings
     let room_ids: Vec<domain::RoomId> = collect_unique_ids(&bookings, |b| b.room_id);
@@ -64,11 +62,17 @@ pub async fn get_bookings(
     let dto_bookings: Vec<dto::BookingStudent> = bookings
         .into_iter()
         .map(|booking| {
-            let room = room_map.get(&booking.room_id);
-            let time = time_map.get(&booking.time_id);
-            (booking, room, time).into()
+            let room = room_map
+                .get(&booking.room_id)
+                .ok_or(AppError::RoomNotFound)?;
+
+            let time = time_map
+                .get(&booking.time_id)
+                .ok_or(AppError::TimeSlotNotFound)?;
+
+            Ok((booking, room, time).into())
         })
-        .collect();
+        .collect::<Result<Vec<_>, AppError>>()?;
 
     Ok(Json(dto_bookings))
 }
@@ -82,7 +86,9 @@ pub async fn get_bookings(
         (status = 201, description = "Booking created successfully", body = dto::BookingDetailedStudent),
         (status = 400, description = "Bad request - invalid input", body = ErrorResponse),
         (status = 401, description = "Unauthorized", body = ErrorResponse),
-        (status = 403, description = "Forbidden - booking conflict or invalid room/time", body = ErrorResponse),
+        (status = 403, description = "Forbidden - user does not have permission to create booking", body = ErrorResponse),
+        (status = 409, description = "Conflict - booking conflict or invalid room/time", body = ErrorResponse),
+        (status = 410, description = "Gone - temporary lock has expired", body = ErrorResponse),
         (status = 500, description = "Internal server error")
     ),
     security(
@@ -95,27 +101,20 @@ pub async fn create_booking(
     State(app_state): State<AppState>,
     Json(payload): Json<dto::CreateBookingStudent>,
 ) -> Result<(StatusCode, Json<dto::BookingDetailedStudent>), AppError> {
-    // Get the user ID from the session
-    let user_id = auth_session.user.ok_or(AppError::Unauthorized)?.id;
+    // Get the user from the session
+    let user = auth_session.user.ok_or(AppError::Unauthorized)?;
 
     // Create the booking
     let booking_id = app_state
         .booking_service
-        .create_booking_from_lock(
-            user_id.clone(),
-            payload.lock_id.into(),
-            payload.details.into(),
-        )
+        .create_booking_from_lock(&user, payload.lock_id.into(), payload.details.into())
         .await?;
 
     // Get the booking
     let booking = app_state
         .booking_service
-        .get_booking_by_id(user_id, booking_id)
-        .await?
-        .ok_or(AppError::Booking(BookingServiceError::BookingNotFound(
-            booking_id,
-        )))?;
+        .get_booking_by_id(&user, booking_id)
+        .await?;
 
     // Fetch room and time slot details
     let room = app_state
@@ -158,17 +157,14 @@ pub async fn get_booking(
     Path(booking_id): Path<i64>,
     State(app_state): State<AppState>,
 ) -> Result<Json<dto::BookingDetailedStudent>, AppError> {
-    // Get the user ID from the session
-    let user_id = auth_session.user.ok_or(AppError::Unauthorized)?.id;
+    // Get the user from the session
+    let user = auth_session.user.ok_or(AppError::Unauthorized)?;
 
     // Fetch the booking by ID
     let booking = app_state
         .booking_service
-        .get_booking_by_id(user_id, domain::BookingId::from(booking_id))
-        .await?
-        .ok_or(AppError::Booking(BookingServiceError::BookingNotFound(
-            booking_id.into(),
-        )))?;
+        .get_booking_by_id(&user, booking_id.into())
+        .await?;
 
     // Fetch room and time slot details
     let room = app_state
@@ -211,13 +207,13 @@ pub async fn cancel_booking(
     Path(booking_id): Path<i64>,
     State(app_state): State<AppState>,
 ) -> Result<StatusCode, AppError> {
-    // Get the user ID from the session
-    let user_id = auth_session.user.ok_or(AppError::Unauthorized)?.id;
+    // Get the user from the session
+    let user = auth_session.user.ok_or(AppError::Unauthorized)?;
 
     // Cancel the booking
     app_state
         .booking_service
-        .cancel_booking(domain::BookingId::from(booking_id), user_id)
+        .cancel_booking(&user, booking_id.into())
         .await?;
 
     Ok(StatusCode::NO_CONTENT)

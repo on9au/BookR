@@ -4,27 +4,27 @@ use std::{collections::HashMap, sync::Arc};
 
 use crate::{
     domain,
-    error::RoomServiceError,
+    error::{AppError, RepoInternalExt, RepoOptionExt, RepoResultExt},
     infrastructure::repository::{QueryOptions, RoomRepository},
 };
 
 /// Room service struct.
 #[derive(Debug, Clone)]
 pub struct RoomService {
-    room_repository: Arc<RoomRepository>,
+    room_repo: Arc<RoomRepository>,
 }
 
 impl RoomService {
     /// Creates a new instance of `RoomService`.
     ///
     /// # Arguments
-    /// - `room_repository` - An instance of `RoomRepository` wrapped in an `Arc`.
+    /// - `room_repo` - An instance of `RoomRepository` wrapped in an `Arc`.
     ///
     /// # Returns
     /// An instance of `RoomService`.
-    pub fn new(room_repository: impl Into<Arc<RoomRepository>>) -> Self {
+    pub fn new(room_repo: impl Into<Arc<RoomRepository>>) -> Self {
         Self {
-            room_repository: room_repository.into(),
+            room_repo: room_repo.into(),
         }
     }
 
@@ -35,11 +35,12 @@ impl RoomService {
     ///
     /// # Errors
     /// Returns an error if the database operation fails.
-    pub async fn get_all_rooms(&self) -> Result<Vec<domain::Room>, RoomServiceError> {
+    pub async fn get_all_rooms(&self) -> Result<Vec<domain::Room>, AppError> {
         Ok(self
-            .room_repository
+            .room_repo
             .get_all(QueryOptions::default())
-            .await?
+            .await
+            .map_repo_internal()?
             .into_iter()
             .map(Into::into)
             .collect())
@@ -55,15 +56,13 @@ impl RoomService {
     ///
     /// # Errors
     /// Returns an error if the database operation fails.
-    pub async fn get_room_by_id(
-        &self,
-        room_id: domain::RoomId,
-    ) -> Result<Option<domain::Room>, RoomServiceError> {
+    pub async fn get_room_by_id(&self, room_id: domain::RoomId) -> Result<domain::Room, AppError> {
         Ok(self
-            .room_repository
+            .room_repo
             .get_by_id(room_id.into())
-            .await?
-            .map(Into::into))
+            .await
+            .map_repo_none(AppError::RoomNotFound)?
+            .into())
     }
 
     /// Get a map of room IDs to room for a list of room IDs.
@@ -82,17 +81,74 @@ impl RoomService {
     pub async fn get_rooms_by_ids(
         &self,
         room_ids: &[domain::RoomId],
-    ) -> Result<HashMap<domain::RoomId, domain::Room>, RoomServiceError> {
+    ) -> Result<HashMap<domain::RoomId, domain::Room>, AppError> {
         let room_ids: Vec<i64> = room_ids.iter().map(Into::into).collect();
 
         let rooms = self
-            .room_repository
+            .room_repo
             .get_map_by_ids(&room_ids)
-            .await?
+            .await
+            .map_repo_internal()?
             .into_iter()
             .map(|(id, room)| (id.into(), room.into()))
             .collect();
 
         Ok(rooms)
+    }
+
+    /// Create a new room.
+    ///
+    /// Admin only
+    ///
+    /// # Arguments
+    /// - `user` - The user creating the room.
+    /// - `name` - The name of the room.
+    ///
+    /// # Returns
+    /// The ID of the created room.
+    ///
+    /// # Errors
+    /// Returns an error if the database operation fails.
+    pub async fn create_room(
+        &self,
+        user: &domain::User,
+        name: String,
+    ) -> Result<domain::RoomId, AppError> {
+        user.require_admin()?;
+
+        let room = domain::CreateRoom { id: None, name };
+        let id = self
+            .room_repo
+            .insert(room.into())
+            .await
+            .map_repo_internal()?
+            .into();
+
+        Ok(id)
+    }
+
+    /// Delete a room by its ID.
+    ///
+    /// Admin only
+    ///
+    /// # Arguments
+    /// - `user` - The user deleting the room.
+    /// - `room_id` - The ID of the room to delete.
+    ///
+    /// # Errors
+    /// Returns an error if the room cannot be found or if the deletion fails.
+    pub async fn delete_room(
+        &self,
+        user: &domain::User,
+        room_id: domain::RoomId,
+    ) -> Result<(), AppError> {
+        user.require_admin()?;
+
+        self.room_repo
+            .delete(room_id.into())
+            .await
+            .map_repo(AppError::RoomNotFound)?;
+
+        Ok(())
     }
 }

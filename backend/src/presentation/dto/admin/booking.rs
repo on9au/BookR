@@ -12,11 +12,11 @@ pub struct BookingAdmin {
     /// User ID of the booking owner
     pub user_id: String,
     /// The room name
-    pub room_name: Option<String>,
+    pub room_name: String,
     /// The date of the booking
     pub date: NaiveDate,
     /// The time slot name of the booking
-    pub time_slot_name: Option<String>,
+    pub time_slot_name: String,
     /// The status of the booking
     pub status: BookingStatus,
     /// Created at timestamp
@@ -33,11 +33,11 @@ pub struct BookingDetailedAdmin {
     /// The user of the booking owner
     pub user: dto::User,
     /// The room
-    pub room: Option<super::RoomAdmin>, // In case it no longer exists
+    pub room: dto::RoomStudent,
     /// The date of the booking
     pub date: NaiveDate,
     /// The time slot of the booking
-    pub time: Option<super::TimeSlotAdmin>,
+    pub time: dto::TimeSlotStudent,
     /// The status of the booking
     pub status: BookingStatus,
     /// The details of the booking

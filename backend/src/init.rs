@@ -58,12 +58,12 @@ pub async fn init() -> anyhow::Result<()> {
 /// # Errors
 /// Returns an error if the database connection fails.
 #[cfg(debug_assertions)] // dev only
-pub async fn dev_init() -> anyhow::Result<AppState> {
+pub async fn dev_init() -> anyhow::Result<(AppState, sqlx::PgPool)> {
     // Initialize the DB
     let db_pool = init_db().await.context("Failed to setup DB")?;
     // Initialize the application state
-    let app_state = AppState::new(db_pool);
-    Ok(app_state)
+    let app_state = AppState::new(db_pool.clone());
+    Ok((app_state, db_pool))
 }
 
 /// Initializes the database connection pool.

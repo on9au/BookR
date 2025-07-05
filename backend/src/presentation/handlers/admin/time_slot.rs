@@ -6,8 +6,9 @@ use axum::{
 };
 
 use crate::{
+    application::{AuthSession, AuthSessionExt},
     domain,
-    error::{AppError, ErrorResponse, TimeSlotServiceError},
+    error::{AppError, ErrorResponse},
     presentation::dto,
     state::AppState,
 };
@@ -28,8 +29,11 @@ use crate::{
     tag = "Admin - Time Slot"
 )]
 pub async fn get_time_slots(
+    auth_session: AuthSession,
     State(app_state): State<AppState>,
 ) -> Result<Json<Vec<dto::TimeSlotAdmin>>, AppError> {
+    auth_session.require_admin()?;
+
     // Fetch all time slots
     let time_slots = app_state.time_slot_service.get_all_time_slots().await?;
 
@@ -54,13 +58,17 @@ pub async fn get_time_slots(
     tag = "Admin - Time Slot"
 )]
 pub async fn create_time_slot(
+    auth_session: AuthSession,
     State(app_state): State<AppState>,
     Json(create_data): Json<dto::CreateTimeSlotAdmin>,
 ) -> Result<(), AppError> {
+    let user = auth_session.require_admin()?;
+
     // Create new time slot
     app_state
-        .time_slot_admin_service
+        .time_slot_service
         .create_time_slot(
+            user,
             create_data.name,
             create_data.start_time,
             create_data.end_time,
@@ -91,17 +99,17 @@ pub async fn create_time_slot(
     tag = "Admin - Time Slot"
 )]
 pub async fn get_time_slot_by_id(
+    auth_session: AuthSession,
     Path(time_id): Path<i64>,
     State(app_state): State<AppState>,
 ) -> Result<Json<dto::TimeSlotAdmin>, AppError> {
+    auth_session.require_admin()?;
+
     // Fetch room by ID
     let time_slot: domain::TimeSlot = app_state
         .time_slot_service
         .get_time_slot_by_id(time_id.into())
-        .await?
-        .ok_or_else(|| {
-            AppError::TimeSlot(TimeSlotServiceError::TimeSlotNotFound(time_id.into()))
-        })?;
+        .await?;
 
     Ok(Json(time_slot.into()))
 }
@@ -128,14 +136,17 @@ pub async fn get_time_slot_by_id(
     tag = "Admin - Time Slot"
 )]
 pub async fn change_student_bookable(
+    auth_session: AuthSession,
     Path(time_id): Path<i64>,
     State(app_state): State<AppState>,
     Json(update_data): Json<dto::TimeSlotAdminChangeStudentBookable>,
 ) -> Result<(), AppError> {
+    let user = auth_session.require_user()?;
+
     // Update time slot
     app_state
-        .time_slot_admin_service
-        .change_student_bookable_status(time_id.into(), update_data.student_bookable)
+        .time_slot_service
+        .change_student_bookable_status(user, time_id.into(), update_data.student_bookable)
         .await?;
 
     Ok(())
@@ -161,13 +172,16 @@ pub async fn change_student_bookable(
     tag = "Admin - Time Slot"
 )]
 pub async fn delete_time_slot(
+    auth_session: AuthSession,
     Path(time_id): Path<i64>,
     State(app_state): State<AppState>,
 ) -> Result<(), AppError> {
+    let user = auth_session.require_admin()?;
+
     // Delete time slot
     app_state
-        .time_slot_admin_service
-        .delete_time_slot(time_id.into())
+        .time_slot_service
+        .delete_time_slot(user, time_id.into())
         .await?;
     Ok(())
 }

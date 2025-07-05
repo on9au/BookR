@@ -4,10 +4,53 @@ use std::{collections::HashSet, sync::Arc};
 
 use axum_login::{AuthnBackend, AuthzBackend};
 
-use crate::{domain, error::AuthServiceError, infrastructure::repository::UserRepository};
+use crate::{
+    domain,
+    error::{AppError, RepoInternalExt, RepoOptionExt},
+    infrastructure::repository::UserRepository,
+};
 
 /// Type alias for the authentication session. For convenience.
 pub type AuthSession = axum_login::AuthSession<AuthService>;
+
+/// `AuthSession` extension trait, simplifying access to the user.
+/// Why not a function? Because I want to use it as a method on `AuthSession` directly.
+/// also i love chaining methods.
+pub trait AuthSessionExt {
+    /// Returns the user from the session.
+    /// Does not check roles.
+    ///
+    /// # Returns
+    /// A reference to the user if it exists, or an `AppError` if not.
+    ///
+    /// # Errors
+    /// Returns `AppError::Unauthorized` if the user is not authenticated.
+    fn require_user(&self) -> Result<&domain::User, AppError>;
+    /// Returns the user and validates admin role.
+    ///
+    /// # Returns
+    /// A reference to the user if it exists and has admin role, or an `AppError` if not.
+    ///
+    /// # Errors
+    /// `AppError::Unauthorized` if the user is not authenticated.
+    /// `AppError::Forbidden` if the user does not have admin role.
+    fn require_admin(&self) -> Result<&domain::User, AppError>;
+}
+
+impl AuthSessionExt for AuthSession {
+    fn require_user(&self) -> Result<&domain::User, AppError> {
+        self.user.as_ref().ok_or(AppError::Unauthorized)
+    }
+
+    fn require_admin(&self) -> Result<&domain::User, AppError> {
+        let user = self.require_user()?;
+        if user.role == domain::UserRole::Admin {
+            Ok(user)
+        } else {
+            Err(AppError::Forbidden)
+        }
+    }
+}
 
 /// Auth service struct.
 #[derive(Debug, Clone)]
@@ -46,17 +89,16 @@ impl AuthService {
     pub async fn register_user(
         &self,
         register_user: domain::AuthRegister,
-    ) -> Result<domain::User, AuthServiceError> {
+    ) -> Result<domain::User, AppError> {
         // Check if the user already exists
         if self
             .user_repo
             .get_by_id(&register_user.username)
-            .await?
+            .await
+            .map_repo_internal()?
             .is_some()
         {
-            return Err(AuthServiceError::UserAlreadyExists(
-                register_user.username.into(),
-            ));
+            return Err(AppError::UserAlreadyExists);
         }
 
         // Create a new user
@@ -68,12 +110,16 @@ impl AuthService {
         )?;
 
         // Save the user to the repository
-        let id = self.user_repo.insert(create_user.into()).await?;
+        let id = self
+            .user_repo
+            .insert(create_user.into())
+            .await
+            .map_repo_internal()?;
         let user: domain::User = self
             .user_repo
             .get_by_id(&id)
-            .await?
-            .ok_or_else(|| AuthServiceError::UserNotFound(id.into()))?
+            .await
+            .map_repo_none(AppError::UserNotFound)?
             .into();
 
         Ok(user)
@@ -88,7 +134,7 @@ impl AuthnBackend for AuthService {
 
     type Credentials = domain::AuthCredentials;
 
-    type Error = AuthServiceError;
+    type Error = AppError;
 
     async fn authenticate(
         &self,
@@ -97,14 +143,14 @@ impl AuthnBackend for AuthService {
         let user: domain::User = self
             .user_repo
             .get_by_id(&creds.username)
-            .await?
-            .ok_or_else(|| AuthServiceError::InvalidCredentials)?
+            .await
+            .map_repo_none(AppError::UserNotFound)?
             .into();
 
         if user.password_hash.verify(&creds.password)? {
             Ok(Some(user))
         } else {
-            Err(AuthServiceError::InvalidCredentials)
+            Err(AppError::InvalidCredentials)
         }
     }
 
@@ -114,12 +160,14 @@ impl AuthnBackend for AuthService {
     ) -> Result<Option<Self::User>, Self::Error> {
         let user_id: domain::UserId = user_id.as_str().into();
 
-        let user = self.user_repo.get_by_id(&user_id.as_str()).await?;
+        let user = self
+            .user_repo
+            .get_by_id(&user_id.as_str())
+            .await
+            .map_repo_none(AppError::UserNotFound)?
+            .into();
 
-        user.map_or_else(
-            || Err(AuthServiceError::UserNotFound(user_id)),
-            |user| Ok(Some(user.into())),
-        )
+        Ok(Some(user))
     }
 }
 

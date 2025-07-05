@@ -7,7 +7,7 @@ use axum::{
 
 use crate::{
     domain,
-    error::{AppError, ErrorResponse, TimeSlotServiceError},
+    error::{AppError, ErrorResponse},
     presentation::dto,
     state::AppState,
 };
@@ -61,10 +61,7 @@ pub async fn get_time_slot_by_id(
     let time_slot: domain::TimeSlot = app_state
         .time_slot_service
         .get_time_slot_by_id(time_id.into())
-        .await?
-        .ok_or_else(|| {
-            AppError::TimeSlot(TimeSlotServiceError::TimeSlotNotFound(time_id.into()))
-        })?;
+        .await?;
 
     Ok(Json(time_slot.into()))
 }

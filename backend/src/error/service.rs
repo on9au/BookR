@@ -1,58 +1,114 @@
-//! Service level errors.
+//! Service/App level errors.
+//!
+//! Returned by service methods, and propagated to the presentation layer.
 
 use axum::{Json, body::Body, http::StatusCode, response::IntoResponse};
 
-use crate::domain;
+use super::{
+    ApiError, BookingError, PasswordHashError, PasswordPolicyError, SetPasswordError, TimeSlotError,
+};
 
-use super::{ApiError, BookingError, PasswordHashError, RepositoryError, SetPasswordError};
-
-/// Application error. Top level error type for the service and presentation layers.
+/// Application-level error type.
+///
+/// Used in service and application layers.
 #[derive(Debug, thiserror::Error)]
 pub enum AppError {
-    /// Admin services error.
-    #[error("Admin error: {0}")]
-    Admin(#[from] AdminServiceError),
+    // Domain-level errors (transparent)
+    /// Booking domain errors.
+    #[error(transparent)]
+    Booking(#[from] BookingError),
 
-    /// Authentication service error.
-    #[error("Authentication error: {0}")]
-    Auth(#[from] AuthServiceError),
+    /// Time slot domain errors.
+    #[error(transparent)]
+    TimeSlot(#[from] TimeSlotError),
 
-    /// Availability service error.
-    #[error("Availability error: {0}")]
-    Availability(#[from] AvailabilityServiceError),
+    /// Set password domain errors.
+    #[error(transparent)]
+    SetPassword(#[from] SetPasswordError),
 
-    /// Booking service error.
-    #[error("Booking error: {0}")]
-    Booking(#[from] BookingServiceError),
+    /// Password policy domain errors.
+    #[error(transparent)]
+    PasswordPolicy(#[from] PasswordPolicyError),
 
-    /// Condition service error.
-    #[error("Condition error: {0}")]
-    Condition(#[from] ConditionServiceError),
+    /// Password hash domain errors.
+    #[error(transparent)]
+    PasswordHash(#[from] PasswordHashError),
 
-    /// Room service error.
-    #[error("Room error: {0}")]
-    Room(#[from] RoomServiceError),
+    /// Booking not found.
+    #[error("Booking not found")]
+    BookingNotFound,
 
-    /// Lock service error.
-    #[error("Lock error: {0}")]
-    Lock(#[from] TemporaryLockServiceError),
+    /// Condition not found.
+    #[error("Condition not found")]
+    ConditionNotFound,
 
-    /// Settings service error.
-    #[error("Settings error: {0}")]
-    Settings(#[from] SettingsServiceError),
+    /// Room not found.
+    #[error("Room not found")]
+    RoomNotFound,
 
-    /// Time slot service error.
-    #[error("Time slot error: {0}")]
-    TimeSlot(#[from] TimeSlotServiceError),
+    /// Settings not found.
+    #[error("Settings not found")]
+    SettingsNotFound,
 
-    /// Unauthorized error. Typically should not happen, as this is handled by the auth layer.
-    /// If this happens, it indicates a bug in `axum_login` or the application logic.
-    #[error("Unauthorized. Try logging in again.")]
+    /// Temporary Lock not found.
+    #[error("Temporary Lock not found")]
+    TemporaryLockNotFound,
+
+    /// Time slot not found.
+    #[error("Time slot not found")]
+    TimeSlotNotFound,
+
+    /// User not found.
+    #[error("User not found")]
+    UserNotFound,
+
+    /// Temporary Lock expired.
+    #[error("Temporary Lock expired")]
+    TemporaryLockExpired,
+
+    /// Temporary Lock date is too far in the future.
+    #[error("Temporary Lock is too far in the future")]
+    TemporaryLockDateTooFarInFuture,
+
+    /// Temporary Lock weekly limit exceeded.
+    #[error(
+        "You have too many bookings for this week. Please cancel some before creating new ones."
+    )]
+    TemporaryLockWeeklyLimitExceeded,
+
+    /// Temporary Lock daily limit exceeded.
+    #[error("You have too many bookings for this day. Please cancel some or try a different day.")]
+    TemporaryLockDailyLimitExceeded,
+
+    /// Temporary Lock conflicts with an existing booking or lock.
+    #[error("Temporary Lock conflicts with an existing booking or lock")]
+    TemporaryLockConflict,
+
+    /// `SQLx` database error.
+    #[error("Database error: {0}")]
+    DbError(#[from] sqlx::Error),
+
+    /// Unauthorized access error.
+    /// Use this if the user is not authenticated at all.
+    #[error("Unauthorized: You must be logged in to perform this action")]
     Unauthorized,
 
-    /// Internal error ([`anyhow::Error`]).
+    /// Forbidden access error.
+    /// Use this if the user is authenticated but does not have permission to perform the action.
+    #[error("Forbidden: You do not have permission to perform this action")]
+    Forbidden,
+
+    /// Invalid credentials error.
+    #[error("Incorrect username or password")]
+    InvalidCredentials,
+
+    /// User already exists conflict error.
+    #[error("User already exists with the same username")]
+    UserAlreadyExists,
+
+    /// Internal server error.
     #[error("Internal server error")]
-    Internal(#[from] anyhow::Error),
+    Internal(String),
 }
 
 /// Error response for the API.
@@ -66,378 +122,51 @@ pub struct ErrorResponse {
 impl IntoResponse for AppError {
     fn into_response(self) -> axum::http::Response<Body> {
         let (status, message) = match &self {
-            Self::Auth(err) => (err.status_code(), err.to_string()),
-            Self::Admin(err) => (err.status_code(), err.to_string()),
-            Self::Availability(err) => (err.status_code(), err.to_string()),
-            Self::Booking(err) => (err.status_code(), err.to_string()),
-            Self::Condition(err) => (err.status_code(), err.to_string()),
-            Self::Lock(err) => (err.status_code(), err.to_string()),
-            Self::Room(err) => (err.status_code(), err.to_string()),
-            Self::Settings(err) => (err.status_code(), err.to_string()),
-            Self::TimeSlot(err) => (err.status_code(), err.to_string()),
-            Self::Unauthorized => (StatusCode::UNAUTHORIZED, Self::Unauthorized.to_string()),
-            Self::Internal(_) => (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Self::Unauthorized.to_string(),
+            Self::Booking(e) => (e.status_code(), e.to_string()),
+            Self::TimeSlot(e) => (e.status_code(), e.to_string()),
+            Self::SetPassword(e) => (e.status_code(), e.to_string()),
+            Self::PasswordPolicy(e) => (e.status_code(), e.to_string()),
+            Self::PasswordHash(e) => (e.status_code(), e.to_string()),
+            Self::BookingNotFound => (StatusCode::NOT_FOUND, Self::BookingNotFound.to_string()),
+            Self::ConditionNotFound => (StatusCode::NOT_FOUND, Self::ConditionNotFound.to_string()),
+            Self::RoomNotFound => (StatusCode::NOT_FOUND, Self::RoomNotFound.to_string()),
+            Self::SettingsNotFound => (StatusCode::NOT_FOUND, Self::SettingsNotFound.to_string()),
+            Self::TemporaryLockNotFound => (
+                StatusCode::NOT_FOUND,
+                Self::TemporaryLockNotFound.to_string(),
             ),
+            Self::TimeSlotNotFound => (StatusCode::NOT_FOUND, Self::TimeSlotNotFound.to_string()),
+            Self::UserNotFound => (StatusCode::NOT_FOUND, Self::UserNotFound.to_string()),
+            Self::TemporaryLockExpired => {
+                (StatusCode::GONE, Self::TemporaryLockExpired.to_string())
+            }
+            Self::TemporaryLockDateTooFarInFuture => (
+                StatusCode::BAD_REQUEST,
+                Self::TemporaryLockDateTooFarInFuture.to_string(),
+            ),
+            Self::TemporaryLockWeeklyLimitExceeded => (
+                StatusCode::FORBIDDEN,
+                Self::TemporaryLockWeeklyLimitExceeded.to_string(),
+            ),
+            Self::TemporaryLockDailyLimitExceeded => (
+                StatusCode::FORBIDDEN,
+                Self::TemporaryLockDailyLimitExceeded.to_string(),
+            ),
+            Self::TemporaryLockConflict => (
+                StatusCode::CONFLICT,
+                Self::TemporaryLockConflict.to_string(),
+            ),
+            Self::DbError(e) => (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()),
+            Self::Unauthorized => (StatusCode::UNAUTHORIZED, Self::Unauthorized.to_string()),
+            Self::Forbidden => (StatusCode::FORBIDDEN, Self::Forbidden.to_string()),
+            Self::InvalidCredentials => (
+                StatusCode::UNAUTHORIZED,
+                Self::InvalidCredentials.to_string(),
+            ),
+            Self::UserAlreadyExists => (StatusCode::CONFLICT, Self::UserAlreadyExists.to_string()),
+            Self::Internal(e) => (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()),
         };
 
         (status, Json(ErrorResponse { error: message })).into_response()
-    }
-}
-
-/// Admin service error.
-#[derive(Debug, thiserror::Error)]
-pub enum AdminServiceError {
-    /// Booking not found error.
-    #[error("Booking not found: {0}")]
-    BookingNotFound(domain::BookingId),
-
-    /// User not found error.
-    #[error("User not found: {0}")]
-    UserNotFound(domain::UserId),
-
-    /// Room not found error.
-    #[error("Room not found: {0}")]
-    RoomNotFound(domain::RoomId),
-
-    /// Time slot not found error.
-    #[error("Time slot not found: {0}")]
-    TimeSlotNotFound(domain::TimeId),
-
-    /// Condition not found error.
-    #[error("Condition not found: {0}")]
-    ConditionNotFound(domain::ConditionId),
-
-    /// Database error.
-    #[error(transparent)]
-    Database(#[from] RepositoryError),
-
-    /// Booking Domain error.
-    #[error(transparent)]
-    Domain(#[from] BookingError),
-
-    /// Password Set error.
-    #[error(transparent)]
-    PasswordSetError(#[from] SetPasswordError),
-}
-
-impl ApiError for AdminServiceError {
-    fn status_code(&self) -> StatusCode {
-        match self {
-            Self::RoomNotFound(_)
-            | Self::UserNotFound(_)
-            | Self::BookingNotFound(_)
-            | Self::TimeSlotNotFound(_)
-            | Self::ConditionNotFound(_) => StatusCode::NOT_FOUND,
-            Self::Database(e) => e.status_code(),
-            Self::Domain(e) => e.status_code(),
-            Self::PasswordSetError(e) => e.status_code(),
-        }
-    }
-}
-
-/// Auth service error.
-#[derive(Debug, thiserror::Error)]
-pub enum AuthServiceError {
-    /// Invalid credentials error.
-    #[error("Invalid username or password")]
-    InvalidCredentials,
-
-    /// Database error.
-    #[error(transparent)]
-    Database(#[from] RepositoryError),
-
-    /// Password hashing error.
-    #[error(transparent)]
-    PasswordHashing(#[from] PasswordHashError),
-
-    /// User not found error.
-    #[error("User not found: {0}")]
-    UserNotFound(domain::UserId),
-
-    /// User already exists error.
-    #[error("User already exists: {0}")]
-    UserAlreadyExists(domain::UserId),
-
-    /// Password Set error.
-    #[error(transparent)]
-    PasswordSetError(#[from] SetPasswordError),
-}
-
-impl ApiError for AuthServiceError {
-    fn status_code(&self) -> StatusCode {
-        match self {
-            Self::InvalidCredentials => StatusCode::UNAUTHORIZED,
-            Self::Database(e) => e.status_code(),
-            Self::PasswordHashing(e) => e.status_code(),
-            Self::UserNotFound(_) => StatusCode::NOT_FOUND,
-            Self::UserAlreadyExists(_) => StatusCode::CONFLICT,
-            Self::PasswordSetError(e) => e.status_code(),
-        }
-    }
-}
-
-/// Availability service error.
-#[derive(Debug, thiserror::Error)]
-pub enum AvailabilityServiceError {
-    /// Room not found error.
-    #[error("Room not found: {0}")]
-    RoomNotFound(domain::RoomId),
-
-    /// Date not found error.
-    #[error("Date not found: {0}")]
-    DateNotFound(domain::BookingDate),
-
-    /// Time slot not found error.
-    #[error("Time slot not found: {0}")]
-    TimeSlotNotFound(domain::TimeId),
-
-    /// Settings service error.
-    #[error("Settings service error: {0}")]
-    Settings(#[from] SettingsServiceError),
-
-    /// Database error.
-    #[error(transparent)]
-    Database(#[from] RepositoryError),
-
-    /// Internal error.
-    #[error("Internal server error.")]
-    Internal,
-}
-
-impl ApiError for AvailabilityServiceError {
-    fn status_code(&self) -> StatusCode {
-        match self {
-            Self::RoomNotFound(_) | Self::DateNotFound(_) | Self::TimeSlotNotFound(_) => {
-                StatusCode::NOT_FOUND
-            }
-            Self::Settings(e) => e.status_code(),
-            Self::Database(e) => e.status_code(),
-            Self::Internal => StatusCode::INTERNAL_SERVER_ERROR,
-        }
-    }
-}
-
-/// Booking service error.
-#[derive(Debug, thiserror::Error)]
-pub enum BookingServiceError {
-    /// Booking not found error.
-    #[error("Booking not found: {0}")]
-    BookingNotFound(domain::BookingId),
-
-    /// Temporary lock not found error.
-    #[error("Temporary lock not found: {0}")]
-    TemporaryLockNotFound(domain::LockId),
-
-    /// The temporary lock has expired.
-    #[error("Temporary lock with ID {0} has expired")]
-    TemporaryLockExpired(domain::LockId),
-
-    /// Unauthorized. User does not own the booking.
-    ///
-    /// - `user_id`: The ID of the user trying to access the booking.
-    /// - `booking_id`: The ID of the booking being canceled.
-    // Side note, admins should use AdminService instead.
-    #[error("User {0} is not authorized to cancel booking {1}")]
-    BookingUnauthorized(domain::UserId, domain::BookingId),
-
-    /// Unauthorized. User does not own the temporary lock.
-    ///
-    /// - `user_id`: The ID of the user trying to access the booking.
-    /// - `lock_id`: The ID of the temporary lock being accessed.
-    ///
-    /// Side note, admins should use `AdminService` instead.
-    #[error("User {0} is not authorized to access lock {1}")]
-    TemporaryLockUnauthorized(domain::UserId, domain::LockId),
-
-    /// Settings service error.
-    #[error("Settings service error: {0}")]
-    Settings(#[from] SettingsServiceError),
-
-    /// Database error.
-    #[error(transparent)]
-    Database(#[from] RepositoryError),
-
-    /// Booking Domain error.
-    #[error(transparent)]
-    Domain(#[from] BookingError),
-}
-
-impl ApiError for BookingServiceError {
-    fn status_code(&self) -> StatusCode {
-        match self {
-            Self::BookingNotFound(_) | Self::TemporaryLockNotFound(_) => StatusCode::NOT_FOUND,
-            Self::TemporaryLockExpired(_) => StatusCode::GONE,
-            Self::BookingUnauthorized(_, _) | Self::TemporaryLockUnauthorized(_, _) => {
-                StatusCode::FORBIDDEN
-            }
-            Self::Settings(e) => e.status_code(),
-            Self::Database(e) => e.status_code(),
-            Self::Domain(e) => e.status_code(),
-        }
-    }
-}
-
-/// Condition service error.
-#[derive(Debug, thiserror::Error)]
-pub enum ConditionServiceError {
-    /// Condition not found error.
-    #[error("Condition not found: {0}")]
-    ConditionNotFound(domain::ConditionId),
-
-    /// Database error.
-    #[error(transparent)]
-    Database(#[from] RepositoryError),
-}
-
-impl ApiError for ConditionServiceError {
-    fn status_code(&self) -> StatusCode {
-        match self {
-            Self::ConditionNotFound(_) => StatusCode::NOT_FOUND,
-            Self::Database(e) => e.status_code(),
-        }
-    }
-}
-
-/// Room service error.
-#[derive(Debug, thiserror::Error)]
-pub enum RoomServiceError {
-    /// Room not found error.
-    #[error("Room not found: {0}")]
-    RoomNotFound(domain::RoomId),
-
-    /// Database error.
-    #[error(transparent)]
-    Database(#[from] RepositoryError),
-}
-
-impl ApiError for RoomServiceError {
-    fn status_code(&self) -> StatusCode {
-        match self {
-            Self::RoomNotFound(_) => StatusCode::NOT_FOUND,
-            Self::Database(e) => e.status_code(),
-        }
-    }
-}
-
-/// Temporary lock service error.
-#[derive(Debug, thiserror::Error)]
-pub enum TemporaryLockServiceError {
-    /// Temporary lock not found error.
-    #[error("Temporary lock not found: {0}")]
-    TemporaryLockNotFound(domain::LockId),
-
-    /// Time slot not found error.
-    #[error("Time slot not found: {0}")]
-    TimeSlotNotFound(domain::TimeId),
-
-    /// Room not found error.
-    #[error("Room not found: {0}")]
-    RoomNotFound(domain::RoomId),
-
-    /// Max bookings within a week's time exceeded.
-    #[error(
-        "Max bookings exceeded for this week. Try cancelling an existing booking in this week."
-    )]
-    WeeklyLimitExceeded,
-
-    /// Max bookings within a day's time exceeded.
-    #[error("Max bookings exceeded for this day. Try cancelling an existing booking for this day.")]
-    DailyLimitExceeded,
-
-    /// Date too far in the future.
-    #[error("Date too far in the future. Try booking a date earlier.")]
-    DateTooFarInFuture,
-
-    /// Conflict error. The lock conflicts with an existing booking or lock.
-    #[error("Conflict: The lock conflicts with an existing booking or lock")]
-    Conflict,
-
-    /// Unauthorized. User does not own the lock.
-    ///
-    /// - `user_id`: The ID of the user trying to access the booking.
-    /// - `lock_id`: The ID of the lock being accessed.
-    // Side note, admins should use AdminService instead.
-    #[error("User {0} is not authorized to access lock {1}")]
-    Unauthorized(domain::UserId, domain::LockId),
-
-    /// Lock has either expired or no longer exists in the database.
-    #[error("Lock not found or expired: {0}")]
-    NotFound(domain::LockId),
-
-    /// Lock has expired.
-    #[error("Lock with ID {0} has expired")]
-    Expired(domain::LockId),
-
-    ///  One or more fields are no longer valid. The room or time slot may have been changed/deleted.
-    #[error(
-        "One or more fields are no longer valid. The room or time slot may have been changed/deleted."
-    )]
-    InvalidLock,
-
-    /// Settings service error.
-    #[error("Settings service error: {0}")]
-    Settings(#[from] SettingsServiceError),
-
-    /// Database error.
-    #[error(transparent)]
-    Database(#[from] RepositoryError),
-}
-
-impl ApiError for TemporaryLockServiceError {
-    fn status_code(&self) -> StatusCode {
-        match self {
-            Self::Conflict => StatusCode::CONFLICT,
-            Self::NotFound(_)
-            | Self::TemporaryLockNotFound(_)
-            | Self::TimeSlotNotFound(_)
-            | Self::RoomNotFound(_)
-            | Self::Expired(_) => StatusCode::NOT_FOUND,
-            Self::InvalidLock => StatusCode::BAD_REQUEST,
-            Self::Database(e) => e.status_code(),
-            Self::Settings(e) => e.status_code(),
-            Self::WeeklyLimitExceeded | Self::DailyLimitExceeded | Self::DateTooFarInFuture => {
-                StatusCode::CONFLICT
-            }
-            Self::Unauthorized(_, _) => StatusCode::FORBIDDEN,
-        }
-    }
-}
-
-/// Settings service error.
-#[derive(Debug, thiserror::Error)]
-pub enum SettingsServiceError {
-    /// Database error.
-    #[error(transparent)]
-    Database(#[from] RepositoryError),
-}
-
-impl ApiError for SettingsServiceError {
-    fn status_code(&self) -> StatusCode {
-        match self {
-            Self::Database(e) => e.status_code(),
-        }
-    }
-}
-
-/// Time slot service error.
-#[derive(Debug, thiserror::Error)]
-pub enum TimeSlotServiceError {
-    /// Time slot not found error.
-    #[error("Time slot not found: {0}")]
-    TimeSlotNotFound(domain::TimeId),
-
-    /// Database error.
-    #[error(transparent)]
-    Database(#[from] RepositoryError),
-}
-
-impl ApiError for TimeSlotServiceError {
-    fn status_code(&self) -> StatusCode {
-        match self {
-            Self::TimeSlotNotFound(_) => StatusCode::NOT_FOUND,
-            Self::Database(e) => e.status_code(),
-        }
     }
 }

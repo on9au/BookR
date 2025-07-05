@@ -9,9 +9,9 @@ use axum::{
 };
 
 use crate::{
-    application::AuthSession,
+    application::{AuthSession, AuthSessionExt},
     domain,
-    error::{AdminServiceError, AppError, ErrorResponse},
+    error::{AppError, ErrorResponse},
     presentation::dto,
     state::AppState,
     utils::collect_unique_ids,
@@ -33,10 +33,16 @@ use crate::{
     tag = "Admin - Booking"
 )]
 pub async fn get_bookings(
+    auth_session: AuthSession,
     State(app_state): State<AppState>,
 ) -> Result<Json<Vec<dto::BookingAdmin>>, AppError> {
+    let user = auth_session.require_admin()?;
+
     // Fetch bookings
-    let bookings = app_state.booking_admin_service.get_all_bookings().await?;
+    let bookings = app_state
+        .booking_service
+        .get_all_bookings_admin(user)
+        .await?;
 
     // Get all room IDs referenced in the bookings
     let room_ids: Vec<domain::RoomId> = collect_unique_ids(&bookings, |b| b.room_id);
@@ -58,11 +64,17 @@ pub async fn get_bookings(
     let dto_bookings: Vec<dto::BookingAdmin> = bookings
         .into_iter()
         .map(|booking| {
-            let room = room_map.get(&booking.room_id);
-            let time = time_map.get(&booking.time_id);
-            (booking, room, time).into()
+            let room = room_map
+                .get(&booking.room_id)
+                .ok_or(AppError::RoomNotFound)?;
+
+            let time = time_map
+                .get(&booking.time_id)
+                .ok_or(AppError::TimeSlotNotFound)?;
+
+            Ok((booking, room, time).into())
         })
-        .collect();
+        .collect::<Result<Vec<_>, AppError>>()?;
 
     Ok(Json(dto_bookings))
 }
@@ -87,26 +99,23 @@ pub async fn get_bookings(
     tag = "Admin - Booking"
 )]
 pub async fn get_booking_by_id(
+    auth_session: AuthSession,
     Path(booking_id): Path<i64>,
     State(app_state): State<AppState>,
 ) -> Result<Json<dto::BookingDetailedAdmin>, AppError> {
+    let user = auth_session.require_admin()?;
+
     // Fetch the booking by ID
     let booking = app_state
-        .booking_admin_service
-        .get_booking_by_id(domain::BookingId::from(booking_id))
-        .await?
-        .ok_or(AppError::Admin(AdminServiceError::BookingNotFound(
-            booking_id.into(),
-        )))?;
+        .booking_service
+        .get_booking_by_id(user, booking_id.into())
+        .await?;
 
     // Fetch user details
-    let user = app_state
-        .user_admin_service
-        .get_user_by_id(booking.user_id.clone())
-        .await?
-        .ok_or(AppError::Admin(AdminServiceError::UserNotFound(
-            booking.user_id.clone(),
-        )))?;
+    let booking_user = app_state
+        .user_service
+        .get_user_by_id(user, booking.user_id.clone())
+        .await?;
 
     // Fetch room and time slot details
     let room = app_state
@@ -120,7 +129,7 @@ pub async fn get_booking_by_id(
         .await?;
 
     // Convert domain booking to detailed DTO format
-    let dto_booking: dto::BookingDetailedAdmin = (booking, user, room, time_slot).into();
+    let dto_booking: dto::BookingDetailedAdmin = (booking, booking_user, room, time_slot).into();
 
     Ok(Json(dto_booking))
 }
@@ -145,13 +154,16 @@ pub async fn get_booking_by_id(
     tag = "Admin - Booking"
 )]
 pub async fn force_cancel_booking(
+    auth_session: AuthSession,
     Path(booking_id): Path<i64>,
     State(app_state): State<AppState>,
 ) -> Result<StatusCode, AppError> {
+    let user = auth_session.require_admin()?;
+
     // Cancel the booking
     app_state
-        .booking_admin_service
-        .force_cancel_booking(booking_id.into())
+        .booking_service
+        .cancel_booking(user, booking_id.into())
         .await?;
 
     Ok(StatusCode::NO_CONTENT)
@@ -177,13 +189,16 @@ pub async fn force_cancel_booking(
     tag = "Admin - Booking"
 )]
 pub async fn approve_booking(
+    auth_session: AuthSession,
     Path(booking_id): Path<i64>,
     State(app_state): State<AppState>,
 ) -> Result<StatusCode, AppError> {
+    let user = auth_session.require_admin()?;
+
     // Approve the booking
     app_state
-        .booking_admin_service
-        .approve_booking(booking_id.into())
+        .booking_service
+        .approve_booking(user, booking_id.into())
         .await?;
 
     Ok(StatusCode::NO_CONTENT)
@@ -209,13 +224,16 @@ pub async fn approve_booking(
     tag = "Admin - Booking"
 )]
 pub async fn reject_booking(
+    auth_session: AuthSession,
     Path(booking_id): Path<i64>,
     State(app_state): State<AppState>,
 ) -> Result<StatusCode, AppError> {
+    let user = auth_session.require_admin()?;
+
     // Reject the booking
     app_state
-        .booking_admin_service
-        .reject_booking(booking_id.into())
+        .booking_service
+        .reject_booking(user, booking_id.into())
         .await?;
 
     Ok(StatusCode::NO_CONTENT)
@@ -242,11 +260,11 @@ pub async fn create_admin_blockout(
     State(app_state): State<AppState>,
     Json(payload): Json<dto::BookingBlockoutAdminCreator>,
 ) -> Result<Json<Vec<i64>>, AppError> {
-    let admin_id = auth_session.user.ok_or(AppError::Unauthorized)?.id;
+    let user = auth_session.require_admin()?;
 
     let ids = app_state
-        .booking_admin_service
-        .create_admin_blockout_series(admin_id, payload.into())
+        .booking_service
+        .create_admin_blockout_series(user, payload.into())
         .await?;
 
     Ok(Json(ids.into_iter().map(Into::into).collect()))
@@ -269,13 +287,16 @@ pub async fn create_admin_blockout(
     tag = "Admin - Booking"
 )]
 pub async fn determine_blockout_availability(
+    auth_session: AuthSession,
     State(app_state): State<AppState>,
     Json(payload): Json<dto::BookingBlockoutAdminCreator>,
 ) -> Result<Json<Vec<dto::BookingAdmin>>, AppError> {
+    let user = auth_session.require_admin()?;
+
     // Detect conflicting bookings for the provided blockout payload
     let conflicting_bookings = app_state
-        .booking_admin_service
-        .detect_conflicting_bookings(payload.into())
+        .booking_service
+        .detect_conflicting_bookings(user, payload.into())
         .await?;
 
     // Get all room IDs referenced in the bookings
@@ -298,11 +319,17 @@ pub async fn determine_blockout_availability(
     let dto_bookings: Vec<dto::BookingAdmin> = conflicting_bookings
         .into_iter()
         .map(|booking| {
-            let room = room_map.get(&booking.room_id);
-            let time = time_map.get(&booking.time_id);
-            (booking, room, time).into()
+            let room = room_map
+                .get(&booking.room_id)
+                .ok_or(AppError::RoomNotFound)?;
+
+            let time = time_map
+                .get(&booking.time_id)
+                .ok_or(AppError::TimeSlotNotFound)?;
+
+            Ok((booking, room, time).into())
         })
-        .collect();
+        .collect::<Result<Vec<_>, AppError>>()?;
 
     Ok(Json(dto_bookings))
 }

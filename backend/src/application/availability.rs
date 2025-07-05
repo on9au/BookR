@@ -4,7 +4,7 @@ use std::sync::Arc;
 
 use crate::{
     domain,
-    error::AvailabilityServiceError,
+    error::{AppError, RepoInternalExt},
     infrastructure::{
         repository::{QueryOptions, RoomRepository, TimeSlotRepository},
         services::{
@@ -65,7 +65,7 @@ impl AvailabilityService {
         &self,
         from: chrono::NaiveDate,
         to: chrono::NaiveDate,
-    ) -> Result<Vec<chrono::NaiveDate>, AvailabilityServiceError> {
+    ) -> Result<Vec<chrono::NaiveDate>, AppError> {
         let today = chrono::Utc::now().date_naive();
         let max_days = self.settings_service.get().await?.max_days_in_advance;
         let max_allowed = max_days.map(|d| today + chrono::Duration::days(d));
@@ -80,7 +80,8 @@ impl AvailabilityService {
         let unavailable_dates = self
             .availability_cache_service
             .get_fully_blocked_dates(from, to)
-            .await?;
+            .await
+            .map_repo_internal()?;
 
         Ok(unavailable_dates)
     }
@@ -98,12 +99,13 @@ impl AvailabilityService {
     pub async fn get_available_time_slots(
         &self,
         date: chrono::NaiveDate,
-    ) -> Result<Vec<(domain::TimeSlot, domain::AvailabilityStatus)>, AvailabilityServiceError> {
+    ) -> Result<Vec<(domain::TimeSlot, domain::AvailabilityStatus)>, AppError> {
         // Get available time slots from the query service.
         let available_time_slots: Vec<domain::TimeSlot> = self
             .availability_query_service
             .get_available_time_slots(date)
-            .await?
+            .await
+            .map_repo_internal()?
             .into_iter()
             .map(Into::into)
             .collect();
@@ -112,7 +114,8 @@ impl AvailabilityService {
         let available_time_slots_map: Vec<(domain::TimeSlot, domain::AvailabilityStatus)> = self
             .time_slot_repository
             .get_all(QueryOptions::new()) // Get all time slots
-            .await?
+            .await
+            .map_repo_internal()?
             .into_iter()
             .map(|time_slot| {
                 // Convert to domain type
@@ -148,12 +151,13 @@ impl AvailabilityService {
         &self,
         date: chrono::NaiveDate,
         time_slot: domain::TimeId,
-    ) -> Result<Vec<(domain::Room, domain::AvailabilityStatus)>, AvailabilityServiceError> {
+    ) -> Result<Vec<(domain::Room, domain::AvailabilityStatus)>, AppError> {
         // Get available rooms from the query service.
         let available_rooms: Vec<domain::Room> = self
             .availability_query_service
             .get_available_rooms(date, time_slot.into())
-            .await?
+            .await
+            .map_repo_internal()?
             .into_iter()
             .map(Into::into)
             .collect();
@@ -162,7 +166,8 @@ impl AvailabilityService {
         let available_rooms_map: Vec<(domain::Room, domain::AvailabilityStatus)> = self
             .room_repository
             .get_all(QueryOptions::new()) // Get all rooms
-            .await?
+            .await
+            .map_repo_internal()?
             .into_iter()
             .map(|room| {
                 // Convert to domain type

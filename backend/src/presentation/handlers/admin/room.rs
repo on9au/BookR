@@ -7,8 +7,9 @@ use axum::{
 };
 
 use crate::{
+    application::{AuthSession, AuthSessionExt},
     domain,
-    error::{AppError, ErrorResponse, RoomServiceError},
+    error::{AppError, ErrorResponse},
     presentation::dto,
     state::AppState,
 };
@@ -28,8 +29,11 @@ use crate::{
     tag = "Admin - Room"
 )]
 pub async fn get_rooms(
+    auth_session: AuthSession,
     State(app_state): State<AppState>,
 ) -> Result<Json<Vec<dto::RoomAdmin>>, AppError> {
+    auth_session.require_admin()?;
+
     // Fetch all rooms
     let rooms = app_state.room_service.get_all_rooms().await?;
 
@@ -52,21 +56,20 @@ pub async fn get_rooms(
     tag = "Admin - Room"
 )]
 pub async fn create_room(
+    auth_session: AuthSession,
     State(app_state): State<AppState>,
     Json(create_room): Json<dto::CreateRoomAdmin>,
 ) -> Result<Json<dto::RoomAdmin>, AppError> {
+    let user = auth_session.require_admin()?;
+
     // Create a new room
     let room: domain::RoomId = app_state
-        .room_admin_service
-        .create_room(create_room.name)
+        .room_service
+        .create_room(user, create_room.name)
         .await?;
 
     // Fetch the created room details
-    let room: domain::Room = app_state
-        .room_service
-        .get_room_by_id(room)
-        .await?
-        .ok_or_else(|| AppError::Room(RoomServiceError::RoomNotFound(room)))?;
+    let room: domain::Room = app_state.room_service.get_room_by_id(room).await?;
 
     Ok(Json(room.into()))
 }
@@ -90,15 +93,17 @@ pub async fn create_room(
     tag = "Admin - Room"
 )]
 pub async fn get_room_by_id(
+    auth_session: AuthSession,
     Path(room_id): Path<i64>,
     State(app_state): State<AppState>,
 ) -> Result<Json<dto::RoomAdmin>, AppError> {
+    auth_session.require_admin()?;
+
     // Fetch room by ID
     let room: domain::Room = app_state
         .room_service
         .get_room_by_id(room_id.into())
-        .await?
-        .ok_or_else(|| AppError::Room(RoomServiceError::RoomNotFound(room_id.into())))?;
+        .await?;
 
     Ok(Json(room.into()))
 }
@@ -122,13 +127,16 @@ pub async fn get_room_by_id(
     tag = "Admin - Room"
 )]
 pub async fn delete_room(
+    auth_session: AuthSession,
     Path(room_id): Path<i64>,
     State(app_state): State<AppState>,
 ) -> Result<StatusCode, AppError> {
+    let user = auth_session.require_admin()?;
+
     // Delete room by ID
     app_state
-        .room_admin_service
-        .delete_room(room_id.into())
+        .room_service
+        .delete_room(user, room_id.into())
         .await?;
 
     Ok(StatusCode::NO_CONTENT)

@@ -7,7 +7,7 @@ use tracing::warn;
 
 use crate::{
     domain,
-    error::TemporaryLockServiceError,
+    error::{AppError, RepoInternalExt, RepoOptionExt},
     infrastructure::repository::{BookingRepository, TemporaryLockRepository},
 };
 
@@ -46,7 +46,7 @@ impl TemporaryLockService {
     /// Create a temporary lock for a date, time slot, and room.
     ///
     /// # Arguments
-    /// - `user_id` - The ID of the user creating the temporary lock.
+    /// - `user` - The user who is creating the temporary lock.
     /// - `date` - The date for which to create the temporary lock.
     /// - `time_id` - The time slot for which to create the temporary lock.
     /// - `room_id` - The ID of the room for which to create the temporary lock.
@@ -58,20 +58,20 @@ impl TemporaryLockService {
     /// Returns an error if the lock conflicts with an existing booking or lock, or if the database operation fails.
     pub async fn create_temporary_lock(
         &self,
-        user_id: domain::UserId,
+        user: &domain::User,
         date: domain::BookingDate,
         time_id: domain::TimeId,
         room_id: domain::RoomId,
-    ) -> Result<domain::TemporaryLock, TemporaryLockServiceError> {
+    ) -> Result<domain::TemporaryLock, AppError> {
         let settings: domain::SystemSettings = self.settings_service.get().await?;
 
         // Check if the date is too far in the future.
         if settings.is_date_too_far_in_future(date.into()) {
             warn!(
                 "User {} attempted to create a temporary lock for date {}, time {}, and room {} but the date is too far in the future.",
-                user_id, date, time_id, room_id
+                user.id, date, time_id, room_id
             );
-            return Err(TemporaryLockServiceError::DateTooFarInFuture);
+            return Err(AppError::TemporaryLockDateTooFarInFuture);
         }
 
         // Check the lock repository for existing, non expired locks.
@@ -79,7 +79,8 @@ impl TemporaryLockService {
         let existing_locks: Vec<domain::TemporaryLock> = self
             .temporary_lock_repo
             .get_by_date_time_and_room(date.into(), time_id.into(), room_id.into())
-            .await?
+            .await
+            .map_repo_internal()?
             .into_iter()
             .map(Into::into)
             .collect();
@@ -90,9 +91,9 @@ impl TemporaryLockService {
             if !lock.has_expired() {
                 warn!(
                     "User {} attempted to create a temporary lock for date {}, time {}, and room {} but a non-expired lock already exists.",
-                    user_id, date, time_id, room_id
+                    user.id, date, time_id, room_id
                 );
-                return Err(TemporaryLockServiceError::Conflict);
+                return Err(AppError::TemporaryLockConflict);
             }
         }
 
@@ -101,7 +102,8 @@ impl TemporaryLockService {
         let existing_bookings: Vec<domain::Booking> = self
             .booking_repo
             .get_all_by_date_time_and_room(date.into(), time_id.into(), room_id.into())
-            .await?
+            .await
+            .map_repo_internal()?
             .into_iter()
             .map(Into::into)
             .collect();
@@ -111,9 +113,9 @@ impl TemporaryLockService {
             if booking.is_active() {
                 warn!(
                     "User {} attempted to create a temporary lock for date {}, time {}, and room {} but an active booking already exists: {:?}",
-                    user_id, date, time_id, room_id, booking,
+                    user.id, date, time_id, room_id, booking,
                 );
-                return Err(TemporaryLockServiceError::Conflict);
+                return Err(AppError::TemporaryLockConflict);
             }
         }
 
@@ -122,15 +124,16 @@ impl TemporaryLockService {
             if max_bookings_per_week > 0 {
                 let count_bookings_this_week = self
                     .booking_repo
-                    .get_active_bookings_count_in_same_week(user_id.to_string(), date.into())
-                    .await?;
+                    .get_active_bookings_count_in_same_week(user.id.to_string(), date.into())
+                    .await
+                    .map_repo_internal()?;
 
                 if count_bookings_this_week >= max_bookings_per_week {
                     warn!(
                         "User {} attempted to create a temporary lock for date {}, time {}, and room {} but has reached the maximum bookings per week: {}",
-                        user_id, date, time_id, room_id, count_bookings_this_week
+                        user.id, date, time_id, room_id, count_bookings_this_week
                     );
-                    return Err(TemporaryLockServiceError::WeeklyLimitExceeded);
+                    return Err(AppError::TemporaryLockWeeklyLimitExceeded);
                 }
             }
         }
@@ -139,15 +142,16 @@ impl TemporaryLockService {
             if max_bookings_per_day > 0 {
                 let count_bookings_today = self
                     .booking_repo
-                    .get_active_bookings_count_in_date(user_id.to_string(), date.into())
-                    .await?;
+                    .get_active_bookings_count_in_date(user.id.to_string(), date.into())
+                    .await
+                    .map_repo_internal()?;
 
                 if count_bookings_today >= max_bookings_per_day {
                     warn!(
                         "User {} attempted to create a temporary lock for date {}, time {}, and room {} but has reached the maximum bookings per day: {}",
-                        user_id, date, time_id, room_id, count_bookings_today
+                        user.id, date, time_id, room_id, count_bookings_today
                     );
-                    return Err(TemporaryLockServiceError::DailyLimitExceeded);
+                    return Err(AppError::TemporaryLockDailyLimitExceeded);
                 }
             }
         }
@@ -158,19 +162,27 @@ impl TemporaryLockService {
         let expires_at = Utc::now() + lock_duration;
         let lock: domain::CreateTemporaryLock = domain::CreateTemporaryLock {
             id: None,
-            user_id,
+            user_id: user.id.clone(),
             room_id,
             time_id,
             date,
             expires_at: expires_at.into(),
         };
 
-        let lock_id: domain::LockId = self.temporary_lock_repo.insert(lock.into()).await?.into();
+        // Insert the lock into the repository.
+        let lock_id: domain::LockId = self
+            .temporary_lock_repo
+            .insert(lock.into())
+            .await
+            .map_repo_internal()?
+            .into();
+
+        // Retrieve the newly created lock from the repository.
         let lock: domain::TemporaryLock = self
             .temporary_lock_repo
             .get_by_id(lock_id.into())
-            .await?
-            .ok_or_else(|| TemporaryLockServiceError::NotFound(lock_id))?
+            .await
+            .map_repo_none(AppError::TemporaryLockNotFound)?
             .into();
 
         Ok(lock)
@@ -179,21 +191,36 @@ impl TemporaryLockService {
     /// Get a temporary lock by its ID.
     ///
     /// # Arguments
+    /// - `user` - The user who is retrieving the temporary lock.
     /// - `lock_id` - The ID of the temporary lock to retrieve.
     ///
     /// # Returns
     /// The Temporary Lock object if found.
     ///
     /// # Errors
-    /// Returns an error if the database operation fails.
-    pub async fn get_temporary_lock(
+    /// Returns an error if the database operation fails or if the lock does not belong to the user.
+    pub async fn get_temporary_lock_by_id(
         &self,
+        user: &domain::User,
         lock_id: domain::LockId,
-    ) -> Result<Option<domain::TemporaryLock>, TemporaryLockServiceError> {
-        Ok(self
+    ) -> Result<domain::TemporaryLock, AppError> {
+        let lock: domain::TemporaryLock = self
             .temporary_lock_repo
             .get_by_id(lock_id.into())
-            .await?
-            .map(Into::into))
+            .await
+            .map_repo_none(AppError::TemporaryLockNotFound)?
+            .into();
+
+        // Ensure ownership of the lock.
+        if lock.user_id != user.id {
+            return Err(AppError::Forbidden);
+        }
+
+        // Check if the lock has expired.
+        if lock.has_expired() {
+            return Err(AppError::TemporaryLockExpired);
+        }
+
+        Ok(lock)
     }
 }

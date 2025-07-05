@@ -2188,6 +2188,16 @@
               }
             }
           },
+          "403": {
+            "description": "Forbidden - user does not have permission to view bookings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "500": {
             "description": "Internal server error"
           }
@@ -2246,7 +2256,27 @@
             }
           },
           "403": {
-            "description": "Forbidden - booking conflict or invalid room/time",
+            "description": "Forbidden - user does not have permission to create booking",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict - booking conflict or invalid room/time",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "Gone - temporary lock has expired",
             "content": {
               "application/json": {
                 "schema": {
@@ -3090,7 +3120,9 @@
         "required": [
           "id",
           "user_id",
+          "room_name",
           "date",
+          "time_slot_name",
           "status",
           "created_at",
           "updated_at"
@@ -3112,10 +3144,7 @@
             "description": "Unique identifier for the booking as an integer"
           },
           "room_name": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": "string",
             "description": "The room name"
           },
           "status": {
@@ -3123,10 +3152,7 @@
             "description": "The status of the booking"
           },
           "time_slot_name": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": "string",
             "description": "The time slot name of the booking"
           },
           "updated_at": {
@@ -3182,7 +3208,9 @@
         "required": [
           "id",
           "user",
+          "room",
           "date",
+          "time",
           "status",
           "details",
           "created_at",
@@ -3209,30 +3237,16 @@
             "description": "Unique identifier for the booking as an integer"
           },
           "room": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/RoomAdmin",
-                "description": "The room"
-              }
-            ]
+            "$ref": "#/components/schemas/RoomStudent",
+            "description": "The room"
           },
           "status": {
             "$ref": "#/components/schemas/BookingStatus",
             "description": "The status of the booking"
           },
           "time": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/TimeSlotAdmin",
-                "description": "The time slot of the booking"
-              }
-            ]
+            "$ref": "#/components/schemas/TimeSlotStudent",
+            "description": "The time slot of the booking"
           },
           "updated_at": {
             "type": "string",
@@ -3250,7 +3264,9 @@
         "description": "Detailed Booking DTO for specific booking information.",
         "required": [
           "id",
+          "room",
           "date",
+          "time",
           "status",
           "details"
         ],
@@ -3270,30 +3286,16 @@
             "description": "Unique identifier for the booking as an integer"
           },
           "room": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/RoomStudent",
-                "description": "The room"
-              }
-            ]
+            "$ref": "#/components/schemas/RoomStudent",
+            "description": "The room"
           },
           "status": {
             "$ref": "#/components/schemas/BookingStatus",
             "description": "The status of the booking"
           },
           "time": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/TimeSlotStudent",
-                "description": "The time slot of the booking"
-              }
-            ]
+            "$ref": "#/components/schemas/TimeSlotStudent",
+            "description": "The time slot of the booking"
           }
         }
       },
@@ -3394,7 +3396,9 @@
         "description": "Booking Student DTO.",
         "required": [
           "id",
+          "room_name",
           "date",
+          "time_slot_name",
           "status"
         ],
         "properties": {
@@ -3409,10 +3413,7 @@
             "description": "Unique identifier for the booking as an integer"
           },
           "room_name": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": "string",
             "description": "The room name"
           },
           "status": {
@@ -3420,10 +3421,7 @@
             "description": "The status of the booking"
           },
           "time_slot_name": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": "string",
             "description": "The time slot name of the booking"
           }
         }

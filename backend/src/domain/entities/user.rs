@@ -8,7 +8,7 @@ use sha2::Digest;
 
 use crate::{
     domain::{PasswordHash, PasswordPolicy, UserId, UserRole},
-    error::SetPasswordError,
+    error::{AppError, SetPasswordError},
 };
 
 /// Represents a user in the system.
@@ -57,6 +57,16 @@ impl User {
     #[must_use]
     pub fn is_admin(&self) -> bool {
         self.role == UserRole::Admin
+    }
+
+    /// Ensure the user is an admin, or return `AppError::Forbidden`.
+    #[allow(clippy::missing_errors_doc)] // error is supposed to be propagated anyways
+    pub fn require_admin(&self) -> Result<(), AppError> {
+        if self.is_admin() {
+            Ok(())
+        } else {
+            Err(AppError::Forbidden)
+        }
     }
 
     /// Set the password of a user.

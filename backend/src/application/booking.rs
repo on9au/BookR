@@ -4,8 +4,8 @@ use std::sync::Arc;
 
 use crate::{
     domain,
-    error::BookingServiceError,
-    infrastructure::repository::{BookingRepository, TemporaryLockRepository},
+    error::{AppError, RepoInternalExt, RepoOptionExt, RepoResultExt},
+    infrastructure::repository::{BookingRepository, QueryOptions, TemporaryLockRepository},
 };
 
 use super::SettingsService;
@@ -43,7 +43,7 @@ impl BookingService {
     /// Gets user's bookings by their `UserId`.
     ///
     /// # Arguments
-    /// - `user_id` - The ID of the user whose booking is to be retrieved.
+    /// - `user` -  User entity.
     ///
     /// # Returns
     /// A vec of bookings associated with the user.
@@ -52,46 +52,67 @@ impl BookingService {
     /// Returns an error if the database method fails.
     pub async fn get_user_bookings(
         &self,
-        user_id: domain::UserId,
-    ) -> Result<Vec<domain::Booking>, BookingServiceError> {
+        user: &domain::User,
+    ) -> Result<Vec<domain::Booking>, AppError> {
         Ok(self
             .booking_repo
-            .get_all_by_user_id(user_id.as_str())
-            .await?
+            .get_all_by_user_id(user.id.as_str())
+            .await
+            .map_repo_internal()?
             .into_iter()
             .map(Into::into)
             .collect::<Vec<_>>())
     }
 
+    /// ADMIN: Get all bookings
+    ///
+    /// # Returns
+    /// A vec of all bookings.
+    ///
+    /// # Errors
+    /// Returns an error if the bookings cannot be retrieved from the repository.
+    pub async fn get_all_bookings_admin(
+        &self,
+        user: &domain::User,
+    ) -> Result<Vec<domain::Booking>, AppError> {
+        if !user.is_admin() {
+            return Err(AppError::Forbidden);
+        }
+
+        let bookings = self
+            .booking_repo
+            .get_all(QueryOptions::new())
+            .await
+            .map_repo_internal()?;
+        Ok(bookings.into_iter().map(Into::into).collect())
+    }
+
     /// Get a booking by its ID.
     ///
     /// # Arguments
-    /// - `user_id` - The ID of the user who is retrieving the booking.
+    /// - `user` - The user who is attempting to retrieve the booking.
     /// - `booking_id` - The ID of the booking to be retrieved.
     ///
     /// # Returns
     /// The booking with the specified ID, if it exists.
     ///
     /// # Errors
-    /// Returns an error if the user does not own the booking, or if the database operation fails.
+    /// Returns an error if it doesn't exist, the user does not own the booking, or if the database operation fails.
     pub async fn get_booking_by_id(
         &self,
-        user_id: domain::UserId,
+        user: &domain::User,
         booking_id: domain::BookingId,
-    ) -> Result<Option<domain::Booking>, BookingServiceError> {
-        let booking: Option<domain::Booking> = self
+    ) -> Result<domain::Booking, AppError> {
+        let booking: domain::Booking = self
             .booking_repo
             .get_by_id(booking_id.into())
-            .await?
-            .map(Into::into);
+            .await
+            .map_repo_none(AppError::BookingNotFound)?
+            .into();
 
-        // Check if the booking belongs to the user if it exists.
-        if let Some(ref booking) = booking {
-            if booking.user_id != user_id {
-                return Err(BookingServiceError::BookingUnauthorized(
-                    user_id, booking_id,
-                ));
-            }
+        // Check if the booking belongs to the user if it exists or if the user is an admin.
+        if booking.user_id != user.id && !user.is_admin() {
+            return Err(AppError::Forbidden);
         }
 
         Ok(booking)
@@ -100,7 +121,7 @@ impl BookingService {
     /// Create a new booking from a temporary lock.
     ///
     /// # Arguments
-    /// - `user_id` - The ID of the user who is creating the booking.
+    /// - `user` - The user who is creating the booking.
     /// - `lock_id` - The ID of the temporary lock to be used for creating the booking.
     /// - `details` - Student booking details.
     ///
@@ -111,31 +132,32 @@ impl BookingService {
     /// Returns an error if the booking creation fails, such as if the lock has expired or if the database operation fails.
     pub async fn create_booking_from_lock(
         &self,
-        user_id: domain::UserId,
+        user: &domain::User,
         lock_id: domain::LockId,
         details: domain::BookingDetailsStudent,
-    ) -> Result<domain::BookingId, BookingServiceError> {
+    ) -> Result<domain::BookingId, AppError> {
         let settings = self.settings_service.get().await?;
 
+        // Get the temporary lock by its ID.
         let lock: domain::TemporaryLock = self
             .temporary_lock_repo
             .get_by_id(lock_id.into())
-            .await?
-            .ok_or_else(|| BookingServiceError::TemporaryLockNotFound(lock_id))?
+            .await
+            .map_repo_none(AppError::TemporaryLockNotFound)?
             .into();
 
         // Check if the user is authorized to use this temporary lock.
-        if lock.user_id != user_id {
-            return Err(BookingServiceError::TemporaryLockUnauthorized(
-                user_id, lock_id,
-            ));
+        // No, admins should not be able to access locks they did not create.
+        if lock.user_id != user.id {
+            return Err(AppError::Forbidden);
         }
 
         // Check if the temporary lock has expired.
         if lock.has_expired() {
-            return Err(BookingServiceError::TemporaryLockExpired(lock_id));
+            return Err(AppError::TemporaryLockExpired);
         }
 
+        // Convert the temporary lock into a booking.
         let mut create_booking = lock.into_booking(details);
 
         // Set the booking status based on the application settings.
@@ -147,43 +169,48 @@ impl BookingService {
             create_booking.status = domain::BookingStatus::Approved;
         }
 
+        // Insert the booking into the repository.
         let booking_id: domain::BookingId = self
             .booking_repo
             .insert(create_booking.into())
-            .await?
+            .await
+            .map_repo_internal()?
             .into();
 
         // After we know the booking was created successfully, we can delete the temporary lock.
-        self.temporary_lock_repo.delete(lock_id.into()).await?;
+        self.temporary_lock_repo
+            .delete(lock_id.into())
+            .await
+            .map_repo_internal()?;
 
         Ok(booking_id)
     }
 
     /// Cancel a booking by its ID.
     ///
+    /// Admins can cancel any booking, while users can only cancel their own bookings.
+    ///
     /// # Arguments
+    /// - `user` - The user who is attempting to cancel the booking.
     /// - `booking_id` - The ID of the booking to be canceled.
-    /// - `user_id` - The ID of the user who is canceling the booking.
     ///
     /// # Errors
     /// Returns an error if the booking cannot be found, if the user is not authorized to cancel it, or if the database operation fails.
     pub async fn cancel_booking(
         &self,
+        user: &domain::User,
         booking_id: domain::BookingId,
-        user_id: domain::UserId,
-    ) -> Result<(), BookingServiceError> {
+    ) -> Result<(), AppError> {
         let mut booking: domain::Booking = self
             .booking_repo
             .get_by_id(booking_id.into())
-            .await?
-            .ok_or_else(|| BookingServiceError::BookingNotFound(booking_id))?
+            .await
+            .map_repo_none(AppError::BookingNotFound)?
             .into();
 
         // Check if the user is authorized to cancel the booking.
-        if booking.user_id != user_id {
-            return Err(BookingServiceError::BookingUnauthorized(
-                user_id, booking_id,
-            ));
+        if booking.user_id != user.id && !user.is_admin() {
+            return Err(AppError::Forbidden);
         }
 
         // Cancel the booking.
@@ -191,8 +218,247 @@ impl BookingService {
         booking.cancel()?;
 
         // Save to DB
-        self.booking_repo.save(booking.into()).await?;
+        self.booking_repo
+            .save(booking.into())
+            .await
+            .map_repo(AppError::BookingNotFound)?;
 
         Ok(())
+    }
+
+    /// Approve a booking.
+    ///
+    /// Only admins can approve bookings.
+    ///
+    /// # Arguments
+    /// - `user` - The user who is approving the booking (typically an admin).
+    /// - `booking_id` - The ID of the booking to approve.
+    ///
+    /// # Errors
+    /// Returns an error if the booking cannot be found or if the approval fails.
+    pub async fn approve_booking(
+        &self,
+        user: &domain::User,
+        booking_id: domain::BookingId,
+    ) -> Result<(), AppError> {
+        user.require_admin()?;
+
+        let mut booking: domain::Booking = self
+            .booking_repo
+            .get_by_id(booking_id.into())
+            .await
+            .map_repo_none(AppError::BookingNotFound)?
+            .into();
+
+        booking.approve()?;
+
+        self.booking_repo
+            .save(booking.into())
+            .await
+            .map_repo(AppError::BookingNotFound)?;
+
+        Ok(())
+    }
+
+    /// Reject a booking.
+    ///
+    /// Only admins can reject bookings.
+    ///
+    /// # Arguments
+    /// - `user` - The user who is rejecting the booking (typically an admin).
+    /// - `booking_id` - The ID of the booking to reject.
+    ///
+    /// # Errors
+    /// Returns an error if the booking cannot be found or if the rejection fails.
+    pub async fn reject_booking(
+        &self,
+        user: &domain::User,
+        booking_id: domain::BookingId,
+    ) -> Result<(), AppError> {
+        user.require_admin()?;
+
+        let mut booking: domain::Booking = self
+            .booking_repo
+            .get_by_id(booking_id.into())
+            .await
+            .map_repo_none(AppError::BookingNotFound)?
+            .into();
+
+        booking.reject()?;
+
+        self.booking_repo
+            .save(booking.into())
+            .await
+            .map_repo(AppError::BookingNotFound)?;
+
+        Ok(())
+    }
+
+    /// Create an admin blockout
+    ///
+    /// Only admins can create blockouts.
+    ///
+    /// # Arguments
+    /// - `user` - The user who is creating the blockout (typically an admin).
+    /// - `date` - The date of the blockout
+    /// - `time_id` - The time slot ID of the blockout
+    /// - `room_id` - The ID of the room to block out
+    /// - `details` - Details of the blockout
+    ///
+    /// # Returns
+    /// The ID of the created blockout.
+    ///
+    /// # Errors
+    /// Returns an error if the blockout cannot be created, such as if the room or time slot does
+    /// not exist.
+    pub async fn create_admin_blockout(
+        &self,
+        user: &domain::User,
+        date: domain::BookingDate,
+        time_id: domain::TimeId,
+        room_id: domain::RoomId,
+        details: domain::BookingDetailsAdminBlockout,
+    ) -> Result<domain::BookingId, AppError> {
+        user.require_admin()?;
+
+        let blockout = domain::CreateBooking::new_admin_blockout(
+            user.id.clone(),
+            room_id,
+            date,
+            time_id,
+            details,
+        );
+
+        let id: domain::BookingId = self
+            .booking_repo
+            .insert(blockout.into())
+            .await
+            .map_repo_internal()?
+            .into();
+
+        Ok(id)
+    }
+
+    /// Determine conflicting bookings from a creation of a blockout
+    ///
+    /// Only admins can check for conflicts.
+    ///
+    /// # Arguments
+    /// - `user` - The user who is checking for conflicts (typically an admin).
+    /// - `command` - The command object containing the details of the blockout series.
+    ///
+    /// # Returns
+    /// A vec of conflicting bookings.
+    ///
+    /// # Errors
+    /// Returns an error if the repository operation fails.
+    pub async fn detect_conflicting_bookings(
+        &self,
+        user: &domain::User,
+        command: domain::BlockoutSeriesCommand,
+    ) -> Result<Vec<domain::Booking>, AppError> {
+        user.require_admin()?;
+
+        let dates = command.to_dates();
+        let mut conflicts = vec![];
+
+        // Iterate over each date in the series
+        for date in dates {
+            // Get all bookings for the specified date, time, and room
+            let bookings = self
+                .booking_repo
+                .get_all_by_date_time_and_room(
+                    date.into(),
+                    command.time_id.into(),
+                    command.room_id.into(),
+                )
+                .await
+                .map_repo_internal()?;
+
+            for booking in bookings {
+                let booking: domain::Booking = booking.into();
+                match booking.status {
+                    // Active statuses that indicate a conflict
+                    domain::BookingStatus::Pending | domain::BookingStatus::Approved => {
+                        conflicts.push(booking);
+                    }
+                    _ => {
+                        // Other statuses (e.g., Cancelled, Rejected) are ignored
+                    }
+                }
+            }
+        }
+        Ok(conflicts)
+    }
+
+    /// Create a series of admin blockouts.
+    ///
+    /// Only admins can create blockout series.
+    ///
+    /// # Warning
+    /// This method will automatically resolve conflicts by cancelling or rejecting existing bookings
+    ///
+    /// # Arguments
+    /// - `user` - The user who is creating the blockout series (typically an admin).
+    /// - `command` - The command object containing the details of the blockout series.
+    ///
+    /// # Returns
+    /// A vector of booking IDs for the created blockouts.
+    ///
+    /// # Errors
+    /// Returns an error if the blockout series cannot be created or if the repository operation fails.
+    pub async fn create_admin_blockout_series(
+        &self,
+        user: &domain::User,
+        command: domain::BlockoutSeriesCommand,
+    ) -> Result<Vec<domain::BookingId>, AppError> {
+        let dates = command.to_dates();
+        let mut ids = vec![];
+
+        for date in dates {
+            // Auto resolve the conflicts by cancelling or rejecting existing bookings first
+            let existing_bookings = self
+                .booking_repo
+                .get_all_by_date_time_and_room(
+                    date.into(),
+                    command.time_id.into(),
+                    command.room_id.into(),
+                )
+                .await
+                .map_repo_internal()?;
+
+            for booking in existing_bookings {
+                let booking: domain::Booking = booking.into();
+                match booking.status {
+                    domain::BookingStatus::Pending => {
+                        self.reject_booking(user, booking.id).await?;
+                    }
+                    domain::BookingStatus::Approved => {
+                        self.cancel_booking(user, booking.id).await?;
+                    }
+                    _ => {
+                        // Other statuses (e.g., Cancelled, Rejected) are ignored
+                    }
+                }
+            }
+
+            let blockout = domain::CreateBooking::new_admin_blockout(
+                user.id.clone(),
+                command.room_id,
+                date,
+                command.time_id,
+                command.reason.clone(),
+            );
+
+            let id: domain::BookingId = self
+                .booking_repo
+                .insert(blockout.into())
+                .await
+                .map_repo_internal()?
+                .into();
+            ids.push(id);
+        }
+
+        Ok(ids)
     }
 }

@@ -3,6 +3,7 @@
 use axum::{Json, extract::State};
 
 use crate::{
+    application::{AuthSession, AuthSessionExt},
     error::{AppError, ErrorResponse},
     presentation::dto,
     state::AppState,
@@ -23,9 +24,14 @@ use crate::{
     ),
     tag = "Admin - Settings"
 )]
-pub async fn initialize_settings(State(app_state): State<AppState>) -> Result<(), AppError> {
+pub async fn initialize_settings(
+    auth_session: AuthSession,
+    State(app_state): State<AppState>,
+) -> Result<(), AppError> {
+    let user = auth_session.require_admin()?;
+
     // Initialize system settings
-    app_state.settings_admin_service.initialize().await?;
+    app_state.settings_service.initialize(user).await?;
 
     Ok(())
 }
@@ -47,10 +53,13 @@ pub async fn initialize_settings(State(app_state): State<AppState>) -> Result<()
     tag = "Admin - Settings"
 )]
 pub async fn get_settings(
+    auth_session: AuthSession,
     State(app_state): State<AppState>,
 ) -> Result<Json<dto::AdminSettings>, AppError> {
+    auth_session.require_admin()?;
+
     // Fetch system settings
-    let settings = app_state.settings_admin_service.get().await?;
+    let settings = app_state.settings_service.get().await?;
 
     Ok(Json(settings.into()))
 }
@@ -74,13 +83,16 @@ pub async fn get_settings(
     tag = "Admin - Settings"
 )]
 pub async fn update_settings(
+    auth_session: AuthSession,
     State(app_state): State<AppState>,
     Json(update_settings): Json<dto::AdminSettings>,
 ) -> Result<(), AppError> {
+    let user = auth_session.require_admin()?;
+
     // Update system settings
     app_state
-        .settings_admin_service
-        .update(update_settings.into())
+        .settings_service
+        .update(user, update_settings.into())
         .await?;
 
     Ok(())

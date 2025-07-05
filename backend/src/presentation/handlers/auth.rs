@@ -4,7 +4,7 @@ use axum::{Json, extract::State, http::StatusCode};
 
 use crate::{
     application::AuthSession,
-    error::{AppError, AuthServiceError, ErrorResponse},
+    error::{AppError, ErrorResponse},
     presentation::dto,
     state::AppState,
 };
@@ -30,18 +30,18 @@ pub async fn login(
     // Authenticate the user
     let user = match auth_session.authenticate(payload.into()).await {
         Ok(Some(user)) => user,
-        Ok(None) => return Err(AppError::Auth(AuthServiceError::InvalidCredentials)),
-        Err(axum_login::Error::Backend(e)) => return Err(AppError::Auth(e)),
+        Ok(None) => return Err(AppError::InvalidCredentials),
+        Err(axum_login::Error::Backend(e)) => return Err(e),
         Err(axum_login::Error::Session(e)) => {
-            return Err(AppError::Internal(e.into()));
+            return Err(AppError::Internal(e.to_string()));
         }
     };
 
     // Log the user in
     match auth_session.login(&user).await {
         Ok(()) => Ok(StatusCode::OK),
-        Err(axum_login::Error::Backend(e)) => Err(AppError::Auth(e)),
-        Err(axum_login::Error::Session(e)) => Err(AppError::Internal(e.into())),
+        Err(axum_login::Error::Backend(e)) => Err(e),
+        Err(axum_login::Error::Session(e)) => Err(AppError::Internal(e.to_string())),
     }
 }
 
@@ -70,8 +70,8 @@ pub async fn register(
     // Log the user in
     match auth_session.login(&user).await {
         Ok(()) => Ok(StatusCode::CREATED),
-        Err(axum_login::Error::Backend(e)) => Err(AppError::Auth(e)),
-        Err(axum_login::Error::Session(e)) => Err(AppError::Internal(e.into())),
+        Err(axum_login::Error::Backend(e)) => Err(e),
+        Err(axum_login::Error::Session(e)) => Err(AppError::Internal(e.to_string())),
     }
 }
 
@@ -92,8 +92,8 @@ pub async fn logout(mut auth_session: AuthSession) -> Result<StatusCode, AppErro
     // Log the user out
     match auth_session.logout().await {
         Ok(_) => Ok(StatusCode::OK),
-        Err(axum_login::Error::Backend(e)) => Err(AppError::Auth(e)),
-        Err(axum_login::Error::Session(e)) => Err(AppError::Internal(e.into())),
+        Err(axum_login::Error::Backend(e)) => Err(e),
+        Err(axum_login::Error::Session(e)) => Err(AppError::Internal(e.to_string())),
     }
 }
 

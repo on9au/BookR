@@ -7,7 +7,8 @@ use axum::{
 };
 
 use crate::{
-    error::{AdminServiceError, AppError, ErrorResponse},
+    application::{AuthSession, AuthSessionExt},
+    error::{AppError, ErrorResponse},
     presentation::dto,
     state::AppState,
 };
@@ -27,8 +28,11 @@ use crate::{
     tag = "Admin - Condition"
 )]
 pub async fn get_conditions(
+    auth_session: AuthSession,
     State(app_state): State<AppState>,
 ) -> Result<Json<Vec<dto::ConditionAdmin>>, AppError> {
+    auth_session.require_admin()?;
+
     // Fetch all conditions from the service
     let conditions = app_state.condition_service.get_all_conditions().await?;
 
@@ -55,23 +59,23 @@ pub async fn get_conditions(
     tag = "Admin - Condition"
 )]
 pub async fn create_condition(
+    auth_session: AuthSession,
     State(app_state): State<AppState>,
     Json(create_condition): Json<dto::CreateConditionAdmin>,
 ) -> Result<Json<dto::ConditionAdmin>, AppError> {
+    let user = auth_session.require_admin()?;
+
     // Create a new condition using the service
     let condition_id = app_state
-        .condition_admin_service
-        .create_condition(create_condition.description)
+        .condition_service
+        .create_condition(user, create_condition.description)
         .await?;
 
     // Get the created condition
     let condition = app_state
         .condition_service
         .get_condition_by_id(condition_id)
-        .await?
-        .ok_or(AppError::Admin(AdminServiceError::ConditionNotFound(
-            condition_id,
-        )))?;
+        .await?;
 
     Ok(Json(condition.into()))
 }
@@ -95,17 +99,17 @@ pub async fn create_condition(
     tag = "Admin - Condition"
 )]
 pub async fn get_condition_by_id(
+    auth_session: AuthSession,
     State(app_state): State<AppState>,
     Path(condition_id): Path<i64>,
 ) -> Result<Json<dto::ConditionAdmin>, AppError> {
+    auth_session.require_admin()?;
+
     // Fetch the condition by ID
     let condition = app_state
         .condition_service
         .get_condition_by_id(condition_id.into())
-        .await?
-        .ok_or(AppError::Admin(AdminServiceError::ConditionNotFound(
-            condition_id.into(),
-        )))?;
+        .await?;
 
     // Convert domain condition to DTO format
     let dto_condition: dto::ConditionAdmin = condition.into();
@@ -131,13 +135,16 @@ pub async fn get_condition_by_id(
     tag = "Admin - Condition"
 )]
 pub async fn move_condition_up(
+    auth_session: AuthSession,
     State(app_state): State<AppState>,
     Path(condition_id): Path<i64>,
 ) -> Result<StatusCode, AppError> {
+    let user = auth_session.require_admin()?;
+
     // Move the condition up in the sort order
     app_state
-        .condition_admin_service
-        .move_condition_up(condition_id.into())
+        .condition_service
+        .move_condition_up(user, condition_id.into())
         .await?;
 
     Ok(StatusCode::NO_CONTENT)
@@ -162,13 +169,16 @@ pub async fn move_condition_up(
     tag = "Admin - Condition"
 )]
 pub async fn move_condition_down(
+    auth_session: AuthSession,
     State(app_state): State<AppState>,
     Path(condition_id): Path<i64>,
 ) -> Result<StatusCode, AppError> {
+    let user = auth_session.require_admin()?;
+
     // Move the condition up in the sort order
     app_state
-        .condition_admin_service
-        .move_condition_down(condition_id.into())
+        .condition_service
+        .move_condition_down(user, condition_id.into())
         .await?;
 
     Ok(StatusCode::NO_CONTENT)
@@ -193,13 +203,16 @@ pub async fn move_condition_down(
     tag = "Admin - Condition"
 )]
 pub async fn delete_condition(
+    auth_session: AuthSession,
     State(app_state): State<AppState>,
     Path(condition_id): Path<i64>,
 ) -> Result<StatusCode, AppError> {
+    let user = auth_session.require_admin()?;
+
     // Delete the condition by ID
     app_state
-        .condition_admin_service
-        .delete_condition(condition_id.into())
+        .condition_service
+        .delete_condition(user, condition_id.into())
         .await?;
 
     Ok(StatusCode::NO_CONTENT)

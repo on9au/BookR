@@ -6,7 +6,7 @@ use axum::{
 };
 
 use crate::{
-    error::{AppError, ConditionServiceError, ErrorResponse},
+    error::{AppError, ErrorResponse},
     presentation::dto,
     state::AppState,
 };
@@ -61,10 +61,7 @@ pub async fn get_condition_by_id(
     let condition = app_state
         .condition_service
         .get_condition_by_id(condition_id.into())
-        .await?
-        .ok_or(AppError::Condition(
-            ConditionServiceError::ConditionNotFound(condition_id.into()),
-        ))?;
+        .await?;
 
     // Convert domain condition to DTO format
     let dto_condition: dto::ConditionStudent = condition.into();

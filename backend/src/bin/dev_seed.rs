@@ -1,19 +1,24 @@
-use bookr_backend::{domain, state::AppState};
+use bookr_backend::{
+    domain, infrastructure::repository::UserRepository, state::AppState,
+};
 
 #[tokio::main]
 #[cfg(debug_assertions)] // dev only
 async fn main() {
     use bookr_backend::init::dev_init;
 
-    let app_state = dev_init()
+    let (app_state, db) = dev_init()
         .await
         .expect("Failed to initialize application state");
 
     // Seed the database with initial data
-    seed_database(&app_state).await;
+    seed_database(&app_state, &db).await;
 }
 
-async fn seed_database(app_state: &AppState) {
+async fn seed_database(_app_state: &AppState, db: &sqlx::PgPool) {
+    // create user repo
+    let user_repo = UserRepository::new(db.clone());
+
     let example_student_user: domain::CreateUser = domain::CreateUser::new_unvalidated(
         "student".into(),
         "Student Test".to_string(),
@@ -31,19 +36,11 @@ async fn seed_database(app_state: &AppState) {
     .unwrap();
 
     // Insert into the database, ignoring errors (but logging them)
-    if let Err(e) = app_state
-        .user_admin_service
-        .create_user(example_student_user)
-        .await
-    {
+    if let Err(e) = user_repo.insert(example_student_user.into()).await {
         eprintln!("Failed to insert student user: {}", e);
     }
 
-    if let Err(e) = app_state
-        .user_admin_service
-        .create_user(example_admin_user)
-        .await
-    {
+    if let Err(e) = user_repo.insert(example_admin_user.into()).await {
         eprintln!("Failed to insert admin user: {}", e);
     }
 }
