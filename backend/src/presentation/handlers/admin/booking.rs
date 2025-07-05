@@ -48,8 +48,10 @@ pub async fn get_bookings(
     let room_ids: Vec<domain::RoomId> = collect_unique_ids(&bookings, |b| b.room_id);
 
     // Create a hashmap of room IDs to rooms.
-    let room_map: HashMap<domain::RoomId, domain::Room> =
-        app_state.room_service.get_rooms_by_ids(&room_ids).await?;
+    let room_map: HashMap<domain::RoomId, domain::Room> = app_state
+        .room_service
+        .get_rooms_by_ids_including_deleted(&room_ids)
+        .await?;
 
     // Get all time slot IDs referenced in the bookings
     let time_ids: Vec<domain::TimeId> = collect_unique_ids(&bookings, |b| b.time_id);
@@ -57,7 +59,7 @@ pub async fn get_bookings(
     // Create a hashmap of time slot IDs to time slots.
     let time_map: HashMap<domain::TimeId, domain::TimeSlot> = app_state
         .time_slot_service
-        .get_time_slots_by_ids(&time_ids)
+        .get_time_slots_by_ids_including_deleted(&time_ids)
         .await?;
 
     // Convert domain bookings to DTOs
@@ -120,12 +122,12 @@ pub async fn get_booking_by_id(
     // Fetch room and time slot details
     let room = app_state
         .room_service
-        .get_room_by_id(booking.room_id)
+        .get_room_by_id_including_deleted(booking.room_id)
         .await?;
 
     let time_slot = app_state
         .time_slot_service
-        .get_time_slot_by_id(booking.time_id)
+        .get_time_slot_by_id_including_deleted(booking.time_id)
         .await?;
 
     // Convert domain booking to detailed DTO format

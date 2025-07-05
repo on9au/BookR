@@ -68,6 +68,28 @@ impl TimeSlotService {
             .into())
     }
 
+    /// Get a time slot by its ID, including deleted time slots.
+    ///
+    /// # Arguments
+    /// - `time_id` - The ID of the time slot to retrieve.
+    ///
+    /// # Returns
+    /// An instance of `TimeSlot` if found, including deleted time slots.
+    ///
+    /// # Errors
+    /// Returns an error if the database operation fails.
+    pub async fn get_time_slot_by_id_including_deleted(
+        &self,
+        time_id: domain::TimeId,
+    ) -> Result<domain::TimeSlot, AppError> {
+        Ok(self
+            .time_slot_repo
+            .get_by_id_including_deleted(time_id.into())
+            .await
+            .map_repo_none(AppError::TimeSlotNotFound)?
+            .into())
+    }
+
     /// Get a map of tome slot IDs to time slots for a list of time slot IDs.
     ///
     /// # Note
@@ -90,6 +112,37 @@ impl TimeSlotService {
         let time_slots = self
             .time_slot_repo
             .get_map_by_ids(&time_ids)
+            .await
+            .map_repo_internal()?
+            .into_iter()
+            .map(|(id, time_slot)| (id.into(), time_slot.into()))
+            .collect();
+
+        Ok(time_slots)
+    }
+
+    /// Get a map of tome slot IDs to time slots for a list of time slot IDs, including deleted time slots.
+    ///
+    /// # Note
+    /// If IDs are not found, they will not be included in the returned map.
+    ///
+    /// # Arguments
+    /// - `time_ids` - A slice of time slot IDs to retrieve.
+    ///
+    /// # Returns
+    /// A map of time slot IDs to time slots.
+    ///
+    /// # Errors
+    /// Returns an error if the database operation fails.
+    pub async fn get_time_slots_by_ids_including_deleted(
+        &self,
+        room_ids: &[domain::TimeId],
+    ) -> Result<HashMap<domain::TimeId, domain::TimeSlot>, AppError> {
+        let time_ids: Vec<i64> = room_ids.iter().map(Into::into).collect();
+
+        let time_slots = self
+            .time_slot_repo
+            .get_map_by_ids_including_deleted(&time_ids)
             .await
             .map_repo_internal()?
             .into_iter()

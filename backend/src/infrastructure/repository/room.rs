@@ -96,6 +96,35 @@ impl RoomRepository {
         Ok(room)
     }
 
+    /// Retrieves a room by its ID, including deleted rooms.
+    ///
+    /// # Arguments
+    /// - `id` - The ID of the room to be retrieved.
+    ///
+    /// # Returns
+    /// A result containing the room if found, or an error if not.
+    ///
+    /// # Errors
+    /// Returns an error if the database operation fails.
+    pub async fn get_by_id_including_deleted(
+        &self,
+        id: i64,
+    ) -> super::Result<Option<models::Room>> {
+        let room = sqlx::query_as!(
+            models::Room,
+            r#"
+            SELECT *
+            FROM rooms
+            WHERE id = $1
+            "#,
+            id,
+        )
+        .fetch_optional(&self.db)
+        .await?;
+
+        Ok(room)
+    }
+
     /// Retrieves multiple rooms from a list of IDs as a vec.
     ///
     /// # Note
@@ -127,6 +156,40 @@ impl RoomRepository {
         Ok(rooms)
     }
 
+    /// Retrieves multiple rooms from a list of IDs as a vec, including deleted rooms.
+    ///
+    /// # Note
+    /// If IDs are not found, they will not be included in the returned vec.
+    ///
+    /// # Arguments
+    /// - `ids` - A vector of room IDs to be retrieved.
+    ///
+    /// # Returns
+    /// A result containing a vector of room objects.
+    ///
+    /// # Errors
+    /// Returns an error if the database operation fails.
+    pub async fn get_by_ids_including_deleted(
+        &self,
+        ids: &[i64],
+    ) -> super::Result<Vec<models::Room>> {
+        if ids.is_empty() {
+            return Ok(Vec::new());
+        }
+        let rooms = sqlx::query_as!(
+            models::Room,
+            r#"
+            SELECT *
+            FROM rooms
+            WHERE id = ANY($1)
+            "#,
+            &ids[..],
+        )
+        .fetch_all(&self.db)
+        .await?;
+        Ok(rooms)
+    }
+
     /// Retrieves multiple rooms from a list of IDs as a hashmap.
     ///
     /// # Note
@@ -142,6 +205,28 @@ impl RoomRepository {
     /// Returns an error if the database operation fails.
     pub async fn get_map_by_ids(&self, ids: &[i64]) -> super::Result<HashMap<i64, models::Room>> {
         let rooms = self.get_by_ids(ids).await?;
+
+        Ok(rooms.into_iter().map(|room| (room.id, room)).collect())
+    }
+
+    /// Retrieves multiple rooms from a list of IDs as a hashmap, including deleted rooms.
+    ///
+    /// # Note
+    /// If IDs are not found, they will not be included in the returned map.
+    ///
+    /// # Arguments
+    /// - `ids` - A vector of room IDs to be retrieved.
+    ///
+    /// # Returns
+    /// A result containing a hashmap of room IDs to their corresponding room objects.
+    ///
+    /// # Errors
+    /// Returns an error if the database operation fails.
+    pub async fn get_map_by_ids_including_deleted(
+        &self,
+        ids: &[i64],
+    ) -> super::Result<HashMap<i64, models::Room>> {
+        let rooms = self.get_by_ids_including_deleted(ids).await?;
 
         Ok(rooms.into_iter().map(|room| (room.id, room)).collect())
     }

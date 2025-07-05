@@ -65,6 +65,28 @@ impl RoomService {
             .into())
     }
 
+    /// Get a room by its ID, including deleted rooms.
+    ///
+    /// # Arguments
+    /// - `room_id` - The ID of the room to retrieve.
+    ///
+    /// # Returns
+    /// An instance of `Room` if found, including deleted rooms.
+    ///
+    /// # Errors
+    /// Returns an error if the database operation fails.
+    pub async fn get_room_by_id_including_deleted(
+        &self,
+        room_id: domain::RoomId,
+    ) -> Result<domain::Room, AppError> {
+        Ok(self
+            .room_repo
+            .get_by_id_including_deleted(room_id.into())
+            .await
+            .map_repo_none(AppError::RoomNotFound)?
+            .into())
+    }
+
     /// Get a map of room IDs to room for a list of room IDs.
     ///
     /// # Note
@@ -87,6 +109,37 @@ impl RoomService {
         let rooms = self
             .room_repo
             .get_map_by_ids(&room_ids)
+            .await
+            .map_repo_internal()?
+            .into_iter()
+            .map(|(id, room)| (id.into(), room.into()))
+            .collect();
+
+        Ok(rooms)
+    }
+
+    /// Get a map of room IDs to room for a list of room IDs, including deleted rooms.
+    ///
+    /// # Note
+    /// If IDs are not found, they will not be included in the returned map.
+    ///
+    /// # Arguments
+    /// - `room_ids` - A slice of room IDs to retrieve.
+    ///
+    /// # Returns
+    /// A map of room IDs to rooms.
+    ///
+    /// # Errors
+    /// Returns an error if the database operation fails.
+    pub async fn get_rooms_by_ids_including_deleted(
+        &self,
+        room_ids: &[domain::RoomId],
+    ) -> Result<HashMap<domain::RoomId, domain::Room>, AppError> {
+        let room_ids: Vec<i64> = room_ids.iter().map(Into::into).collect();
+
+        let rooms = self
+            .room_repo
+            .get_map_by_ids_including_deleted(&room_ids)
             .await
             .map_repo_internal()?
             .into_iter()

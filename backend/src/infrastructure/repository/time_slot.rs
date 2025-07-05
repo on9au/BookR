@@ -102,6 +102,35 @@ impl TimeSlotRepository {
         Ok(time_slot)
     }
 
+    /// Retrieves a time slot by its ID, including deleted ones.
+    ///
+    /// # Arguments
+    /// - `id` - The ID of the time slot to be retrieved.
+    ///
+    /// # Returns
+    /// A result containing the time slot if found, or an error if not.
+    ///
+    /// # Errors
+    /// Returns an error if the database operation fails or if the time slot is not found.
+    pub async fn get_by_id_including_deleted(
+        &self,
+        id: i64,
+    ) -> super::Result<Option<models::TimeSlot>> {
+        let time_slot = sqlx::query_as!(
+            models::TimeSlot,
+            r#"
+            SELECT * 
+            FROM time_slots 
+            WHERE id = $1
+            "#,
+            id
+        )
+        .fetch_optional(&self.db)
+        .await?;
+
+        Ok(time_slot)
+    }
+
     /// Retrieves multiple time slots from a list of IDs as a vec.
     ///
     /// # Note
@@ -133,6 +162,40 @@ impl TimeSlotRepository {
         Ok(rooms)
     }
 
+    /// Retrieves multiple time slots from a list of IDs as a vec, including deleted ones.
+    ///
+    /// # Note
+    /// If IDs are not found, they will not be included in the returned vec.
+    ///
+    /// # Arguments
+    /// - `ids` - A vector of time slot IDs to be retrieved.
+    ///
+    /// # Returns
+    /// A result containing a vector of time slot objects.
+    ///
+    /// # Errors
+    /// Returns an error if the database operation fails.
+    pub async fn get_by_ids_including_deleted(
+        &self,
+        ids: &[i64],
+    ) -> super::Result<Vec<models::TimeSlot>> {
+        if ids.is_empty() {
+            return Ok(Vec::new());
+        }
+        let rooms = sqlx::query_as!(
+            models::TimeSlot,
+            r#"
+            SELECT *
+            FROM time_slots
+            WHERE id = ANY($1)
+            "#,
+            &ids[..],
+        )
+        .fetch_all(&self.db)
+        .await?;
+        Ok(rooms)
+    }
+
     /// Retrieves multiple time slot from a list of IDs as a hashmap.
     ///
     /// # Note
@@ -151,6 +214,28 @@ impl TimeSlotRepository {
         ids: &[i64],
     ) -> super::Result<HashMap<i64, models::TimeSlot>> {
         let rooms = self.get_by_ids(ids).await?;
+
+        Ok(rooms.into_iter().map(|room| (room.id, room)).collect())
+    }
+
+    /// Retrieves multiple time slot from a list of IDs as a hashmap, including deleted time slots.
+    ///
+    /// # Note
+    /// If IDs are not found, they will not be included in the returned map.
+    ///
+    /// # Arguments
+    /// - `ids` - A vector of time slot IDs to be retrieved.
+    ///
+    /// # Returns
+    /// A result containing a hashmap of time slot IDs to their corresponding time slot objects.
+    ///
+    /// # Errors
+    /// Returns an error if the database operation fails.
+    pub async fn get_map_by_ids_including_deleted(
+        &self,
+        ids: &[i64],
+    ) -> super::Result<HashMap<i64, models::TimeSlot>> {
+        let rooms = self.get_by_ids_including_deleted(ids).await?;
 
         Ok(rooms.into_iter().map(|room| (room.id, room)).collect())
     }
