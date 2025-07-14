@@ -98,21 +98,29 @@ impl AppContext {
     pub fn new(db: impl Into<sqlx::PgPool>) -> Self {
         let db: sqlx::PgPool = db.into();
 
+        // Initialize the settings repo and service
+        let settings_repo = SettingsRepository::new(db.clone());
+        let settings_service = SettingsService::new(settings_repo);
+
         // Initialize all the repositories
         let availability_query_service = AvailabilityQueryService::new(db.clone());
         let availability_cache_service =
             AvailabilityCacheService::new(db.clone(), availability_query_service.clone());
         let booking_repo = BookingRepository::new(db.clone(), availability_cache_service.clone());
         let condition_repo = ConditionRepository::new(db.clone());
-        let room_repo = RoomRepository::new(db.clone());
-        let settings_repo = SettingsRepository::new(db.clone());
+        let room_repo = RoomRepository::new(
+            db.clone(),
+            availability_cache_service.clone(),
+            settings_service.clone(),
+        );
         let temporary_lock_repo =
             TemporaryLockRepository::new(db.clone(), availability_cache_service.clone());
-        let time_slot_repo = TimeSlotRepository::new(db.clone());
+        let time_slot_repo = TimeSlotRepository::new(
+            db.clone(),
+            availability_cache_service.clone(),
+            settings_service.clone(),
+        );
         let user_repo = UserRepository::new(db);
-
-        // Initialize the settings service
-        let settings_service = SettingsService::new(settings_repo);
 
         // Initialize all the services
         let auth_service = AuthService::new(user_repo.clone());

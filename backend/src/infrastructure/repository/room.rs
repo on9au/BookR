@@ -4,7 +4,10 @@
 
 use std::collections::HashMap;
 
-use crate::infrastructure::models;
+use crate::{
+    application::SettingsService,
+    infrastructure::{models, services::availability_cache::AvailabilityCacheService},
+};
 
 use super::QueryOptions;
 
@@ -14,6 +17,8 @@ use super::QueryOptions;
 #[derive(Debug, Clone)]
 pub struct RoomRepository {
     db: sqlx::PgPool,
+    availability_cache_service: AvailabilityCacheService,
+    settings_service: SettingsService,
 }
 
 impl RoomRepository {
@@ -21,12 +26,22 @@ impl RoomRepository {
     ///
     /// # Arguments
     /// - `db` - A reference to the database connection pool.
+    /// - `availability_cache_service` - An instance of `AvailabilityCacheService` for managing availability cache.
+    /// - `settings_service` - An instance of `SettingsService` for managing settings.
     ///
     /// # Returns
     /// A new instance of `RoomsRepository`.
     #[must_use]
-    pub const fn new(db: sqlx::PgPool) -> Self {
-        Self { db }
+    pub fn new(
+        db: impl Into<sqlx::PgPool>,
+        availability_cache_service: AvailabilityCacheService,
+        settings_service: SettingsService,
+    ) -> Self {
+        Self {
+            db: db.into(),
+            availability_cache_service,
+            settings_service,
+        }
     }
 
     /// Creates a new room in the database.
@@ -53,6 +68,16 @@ impl RoomRepository {
             )
             .fetch_one(&self.db)
             .await?;
+
+            // Update the availability cache for the new room
+            if let Err(e) = self
+                .availability_cache_service
+                .update_range_with_settings(&self.settings_service)
+                .await
+            {
+                tracing::warn!("Cache refresh failed: {e:?}");
+            }
+
             Ok(rec.id)
         } else {
             // No id provided: auto-generate
@@ -66,6 +91,16 @@ impl RoomRepository {
             )
             .fetch_one(&self.db)
             .await?;
+
+            // Update the availability cache for the new room
+            if let Err(e) = self
+                .availability_cache_service
+                .update_range_with_settings(&self.settings_service)
+                .await
+            {
+                tracing::warn!("Cache refresh failed: {e:?}");
+            }
+
             Ok(rec.id)
         }
     }
@@ -277,6 +312,15 @@ impl RoomRepository {
 
         if query.rows_affected() == 0 {
             return Err(super::RepositoryError::NotFound);
+        }
+
+        // Update the availability cache for the new room
+        if let Err(e) = self
+            .availability_cache_service
+            .update_range_with_settings(&self.settings_service)
+            .await
+        {
+            tracing::warn!("Cache refresh failed: {e:?}");
         }
 
         Ok(())

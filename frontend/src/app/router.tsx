@@ -23,6 +23,7 @@ import AdminBookingIdPage from "./admin/bookings/booking-id";
 import AdminRoomsPage from "./admin/rooms/rooms";
 import AdminTimeSlotsPage from "./admin/time-slots/time-slots";
 import AdminSettings from "./admin/settings/settings";
+import AdminConditionsPage from "./admin/conditions/conditions";
 
 export const router = createBrowserRouter([
   {
@@ -184,7 +185,7 @@ export const router = createBrowserRouter([
             children: [
               {
                 index: true,
-                element: <div>todo!</div>
+                element: <AdminConditionsPage />,
               },
             ]
           },
