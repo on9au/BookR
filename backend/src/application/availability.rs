@@ -61,6 +61,8 @@ impl AvailabilityService {
     ///
     /// # Errors
     /// Returns an error if the database operation fails. (or on internal error like date overflow)
+    // after alpha testing, I realized that the out-of-range dates were not being included
+    // to address this, I added the logic to include all dates after `max_days_in_advance` as unavailable
     pub async fn get_unavailable_dates_in_range(
         &self,
         from: chrono::NaiveDate,

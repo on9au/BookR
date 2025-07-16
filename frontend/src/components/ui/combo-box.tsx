@@ -36,6 +36,7 @@ type ComboBoxProps = {
   placeholder?: string
   noOptionsPlaceholder?: string
   noOptionsMessage?: string
+  disabled?: boolean
 }
 
 export function ComboBox({
@@ -46,6 +47,7 @@ export function ComboBox({
   placeholder = "+ Select",
   noOptionsPlaceholder = "No options available",
   noOptionsMessage = "No results found.",
+  disabled = false,
 }: ComboBoxProps) {
   const [open, setOpen] = React.useState(false)
   const isMobile = useIsMobile()
@@ -73,7 +75,7 @@ export function ComboBox({
           variant="outline"
           className="w-full justify-start pr-10"
           onClick={() => setOpen(true)}
-          disabled={options.length === 0}
+          disabled={options.length === 0 || disabled}
         >
           {options.length === 0 ? noOptionsPlaceholder : selected ? selected.label : placeholder}
         </Button>

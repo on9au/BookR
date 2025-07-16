@@ -24,6 +24,7 @@ import AdminRoomsPage from "./admin/rooms/rooms";
 import AdminTimeSlotsPage from "./admin/time-slots/time-slots";
 import AdminSettings from "./admin/settings/settings";
 import AdminConditionsPage from "./admin/conditions/conditions";
+import AdminCreateBlockout from "./admin/bookings/new-blockout";
 
 export const router = createBrowserRouter([
   {
@@ -148,7 +149,10 @@ export const router = createBrowserRouter([
               },
               {
                 path: "new-blockout",
-                element: <div>todo!</div>
+                element: <AdminCreateBlockout />,
+                handle: {
+                  breadcrumb: "New Blockout"
+                }
               },
               {
                 path: ":bookingId",
