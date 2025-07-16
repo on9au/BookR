@@ -79,13 +79,15 @@ impl SettingsRepository {
             SET max_bookings_per_week = $1,
                 max_bookings_per_day = $2,
                 temporary_lock_minutes = $3,
-                require_admin_approval = $4,
+                max_days_in_advance = $4,
+                require_admin_approval = $5,
                 updated_at = NOW()
             WHERE id = 1
             "#,
             settings.max_bookings_per_week,
             settings.max_bookings_per_day,
             settings.temporary_lock_minutes,
+            settings.max_days_in_advance,
             settings.require_admin_approval
         )
         .execute(&self.db)
