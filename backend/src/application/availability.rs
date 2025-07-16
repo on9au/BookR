@@ -54,7 +54,7 @@ impl AvailabilityService {
         }
     }
 
-    /// Get unavailable dates up to max days in advance from settings or default to 30 days.
+    /// Get unavailable dates, including out-of-range dates.
     ///
     /// # Returns
     /// A vec of unavailable dates.
@@ -68,22 +68,37 @@ impl AvailabilityService {
     ) -> Result<Vec<chrono::NaiveDate>, AppError> {
         let today = chrono::Utc::now().date_naive();
         let max_days = self.settings_service.get().await?.max_days_in_advance;
-        let max_allowed = max_days.map(|d| today + chrono::Duration::days(d));
+        let max_allowed = max_days.and_then(|d| {
+            #[allow(clippy::cast_sign_loss)]
+            today.checked_add_days(chrono::Days::new(d as u64))
+        });
 
-        let from = std::cmp::max(from, today);
-        let to = max_allowed.map_or(to, |max| std::cmp::min(to, max));
+        // 1: collect truly "blocked" dates in the valid range
+        let valid_range_end = max_allowed.unwrap_or(to);
+        let blocked_start = std::cmp::max(from, today);
+        let blocked_end = std::cmp::min(to, valid_range_end);
 
-        if from > to {
-            return Ok(vec![]);
+        let mut unavailable = if blocked_start <= blocked_end {
+            self.availability_cache_service
+                .get_fully_blocked_dates(blocked_start, blocked_end)
+                .await
+                .map_repo_internal()?
+        } else {
+            vec![]
+        };
+
+        // 2: add all dates after max_days_in_advance as unavailable
+        if let Some(max_end) = max_allowed {
+            let mut date = max_end.succ_opt().unwrap_or(max_end);
+            while date <= to {
+                unavailable.push(date);
+                date = date
+                    .succ_opt()
+                    .ok_or(AppError::Internal("Date overflow".into()))?;
+            }
         }
 
-        let unavailable_dates = self
-            .availability_cache_service
-            .get_fully_blocked_dates(from, to)
-            .await
-            .map_repo_internal()?;
-
-        Ok(unavailable_dates)
+        Ok(unavailable)
     }
 
     /// Gets available time slots for a specific date.
