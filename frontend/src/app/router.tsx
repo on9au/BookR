@@ -193,16 +193,16 @@ export const router = createBrowserRouter([
               },
             ]
           },
-          {
-            path: "users",
-            handle: { breadcrumb: "Users" },
-            children: [
-              {
-                index: true,
-                element: <div>todo!</div>
-              },
-            ]
-          },
+          // {
+          //   path: "users",
+          //   handle: { breadcrumb: "Users" },
+          //   children: [
+          //     {
+          //       index: true,
+          //       element: <div>todo!</div>
+          //     },
+          //   ]
+          // },
           {
             path: "settings",
             handle: { breadcrumb: "Settings" },
@@ -213,16 +213,16 @@ export const router = createBrowserRouter([
               },
             ]
           },
-          {
-            path: "logs",
-            handle: { breadcrumb: "Logs" },
-            children: [
-              {
-                index: true,
-                element: <div>todo!</div>
-              },
-            ]
-          }
+          // {
+          //   path: "logs",
+          //   handle: { breadcrumb: "Logs" },
+          //   children: [
+          //     {
+          //       index: true,
+          //       element: <div>todo!</div>
+          //     },
+          //   ]
+          // }
         ]
       }
     ],
