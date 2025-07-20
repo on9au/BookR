@@ -83,11 +83,11 @@ export const router = createBrowserRouter([
           {
             path: "home",
             element: <StudentHomePage />,
-            handle: { breadcrumb: "Home" },
+            handle: { breadcrumb: "Home", title: "Home" }
           },
           {
             path: "bookings",
-            handle: { breadcrumb: "Bookings" },
+            handle: { breadcrumb: "Bookings", title: "Bookings" },
             children: [
               {
                 index: true,
@@ -95,7 +95,7 @@ export const router = createBrowserRouter([
               },
               {
                 path: "new",
-                handle: { breadcrumb: "New Booking" },
+                handle: { breadcrumb: "New Booking", title: "New Booking" },
                 children: [
                   {
                     index: true,
@@ -114,7 +114,7 @@ export const router = createBrowserRouter([
               {
                 path: ":bookingId",
                 element: <StudentBookingIdPage />,
-                handle: { breadcrumb: "Booking Details" },
+                handle: { breadcrumb: "Booking Details", title: "Booking Details" }
               }
             ]
           },
@@ -137,11 +137,11 @@ export const router = createBrowserRouter([
           {
             path: "home",
             element: <AdminHomePage />,
-            handle: { breadcrumb: "Home" },
+            handle: { breadcrumb: "Home", title: "Home" }
           },
           {
             path: "bookings",
-            handle: { breadcrumb: "Bookings" },
+            handle: { breadcrumb: "Bookings", title: "Bookings" },
             children: [
               {
                 index: true,
@@ -151,21 +151,23 @@ export const router = createBrowserRouter([
                 path: "new-blockout",
                 element: <AdminCreateBlockout />,
                 handle: {
-                  breadcrumb: "New Blockout"
+                  breadcrumb: "New Blockout",
+                  title: "New Blockout"
                 }
               },
               {
                 path: ":bookingId",
                 element: <AdminBookingIdPage />,
                 handle: {
-                  breadcrumb: "Manage Booking"
+                  breadcrumb: "Manage Booking",
+                  title: "Manage Booking"
                 }
               }
             ]
           },
           {
             path: "time-slots",
-            handle: { breadcrumb: "Time Slots" },
+            handle: { breadcrumb: "Time Slots", title: "Time Slots" },
             children: [
               {
                 index: true,
@@ -175,7 +177,7 @@ export const router = createBrowserRouter([
           },
           {
             path: "rooms",
-            handle: { breadcrumb: "Rooms" },
+            handle: { breadcrumb: "Rooms", title: "Rooms" },
             children: [
               {
                 index: true,
@@ -185,7 +187,7 @@ export const router = createBrowserRouter([
           },
           {
             path: "conditions",
-            handle: { breadcrumb: "Conditions" },
+            handle: { breadcrumb: "Conditions", title: "Conditions" },
             children: [
               {
                 index: true,
@@ -205,7 +207,7 @@ export const router = createBrowserRouter([
           // },
           {
             path: "settings",
-            handle: { breadcrumb: "Settings" },
+            handle: { breadcrumb: "Settings", title: "Settings" },
             children: [
               {
                 index: true,

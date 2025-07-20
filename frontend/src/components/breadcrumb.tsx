@@ -1,10 +1,6 @@
 import { useMatches, useNavigate } from "react-router";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "./ui/breadcrumb";
-
-// Breadcrumb handle type definition
-type BreadcrumbHandle = {
-  breadcrumb: string
-}
+import type { BreadcrumbHandle } from "@/types/route-handle";
 
 // Dynamic breadcrumb component for navigation
 // Interacts with react-router to display breadcrumbs based on the current route
