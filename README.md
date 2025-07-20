@@ -14,6 +14,7 @@ Music room booking system for the school.
     - [For Development](#for-development)
     - [For Preview Build](#for-preview-build)
     - [For Production](#for-production)
+  - [Running tests](#running-tests)
   - [Running Migrations](#running-migrations)
   - [License and Notice Generation](#license-and-notice-generation)
   - [Deployment Notes](#deployment-notes)
@@ -24,7 +25,7 @@ Music room booking system for the school.
 ## Requirements
 
 - [Rust](https://rustup.rs) (latest stable)
-- [Node.js](https://nodejs.org) (LTS v22.15.1 — use `.nvmrc` if using `nvm` or equivalent)
+- [Node.js](https://nodejs.org) (LTS v22.15.1 — use `.nvmrc` if using `nvm`, or equivalent)
 - `make` (standard on Linux/macOS; use WSL on Windows)
 - `docker` + `docker-compose`
 - Internet access (for installing dependencies and running `setup`)
@@ -49,7 +50,7 @@ This will:
 - Create a `.env` if not found (using the `.env.example` as a template)
 - Install frontend dependencies
 - Install Rust tools (`sqlx-cli`)
-- Ensure `jq`, `license-checker`, and `cargo-license` are installed
+- Ensure `jq`, `license-checker`, `cargo-license`, etc. are installed
 - Start the PostgreSQL database in Docker
 - Run the database migrations
 
@@ -91,6 +92,14 @@ This will:
 - Build the frontend in production mode
 - Build the backend in release mode
 
+## Running tests
+
+To run backend unit tests, use:
+
+```bash
+make test
+```
+
 ## Running Migrations
 
 Add a new migration:
@@ -126,6 +135,8 @@ Note that running the application will automatically generate the `NOTICE`.
 - Backend binary name: `bookr`
 - Frontend is statically built and served from `/static`
 - Docker Compose manages local PostgreSQL; Production may use an external database
+- It is recommended to use a reverse proxy (like Nginx)
+  in production for serving the frontend and handling SSL termination.
 
 ## Troubleshooting
 
@@ -139,5 +150,5 @@ not using `make setup`.
 
 ## Developer Notes
 
-- Internal documentation is provided via Rust's doc comments `///`.
-- Documentation webpage can be generated using `cargo doc --open`.
+- Internal documentation for the backend is provided via Rust's doc comments `///`.
+- Documentation webpage can be generated for the backend using `cargo doc --open`.

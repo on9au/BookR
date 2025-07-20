@@ -235,6 +235,13 @@ build: $(env) build-client sqlx-prepare generate-licenses generate-types
 	cp NOTICE $(STATIC_DIR)/NOTICE
 	cd $(BACKEND) && cargo build --release --bin $(RUST_BIN)
 
+# --- TESTS ---
+
+.PHONY: test
+test: $(env)
+	@echo "🔍 Running tests..."
+	cd $(BACKEND) && cargo test --all-features
+
 # --- CLEANUP ---
 
 .PHONY: clean
