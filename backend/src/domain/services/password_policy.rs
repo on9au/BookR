@@ -51,3 +51,58 @@ impl PasswordPolicy {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::error::PasswordPolicyError;
+
+    // const with explicit type to prevent type inference errors
+    const EMPTY_STR_ARRAY: [&str; 0] = [];
+
+    #[test]
+    fn valid_password_passes_policy() {
+        let result = PasswordPolicy::validate("TrickyP@ssw0rd123!", ["user", "email"]);
+        assert!(result.is_ok());
+    }
+
+    #[test]
+    fn weak_password_fails_policy() {
+        let result = PasswordPolicy::validate("1234", ["user", "email"]);
+        assert!(matches!(result, Err(PasswordPolicyError::TooWeak { .. })));
+    }
+
+    #[test]
+    fn password_similar_to_username_fails() {
+        let result = PasswordPolicy::validate("username123", ["username"]);
+        assert!(matches!(result, Err(PasswordPolicyError::TooWeak { .. })));
+    }
+
+    #[test]
+    fn completely_random_password_passes() {
+        let result = PasswordPolicy::validate("u8@iG*3Lp!rTf2z", EMPTY_STR_ARRAY);
+        assert!(result.is_ok());
+    }
+
+    #[test]
+    fn empty_password_panics_or_fails_safely() {
+        let result = PasswordPolicy::validate("", EMPTY_STR_ARRAY);
+        assert!(matches!(result, Err(PasswordPolicyError::TooWeak { .. })));
+    }
+
+    #[test]
+    fn error_contains_feedback_suggestions() {
+        let result = PasswordPolicy::validate("1234", EMPTY_STR_ARRAY);
+        if let Err(PasswordPolicyError::TooWeak {
+            warning,
+            suggestions,
+            ..
+        }) = result
+        {
+            assert!(warning.is_some());
+            assert!(!suggestions.is_empty());
+        } else {
+            panic!("Expected TooWeak error");
+        }
+    }
+}

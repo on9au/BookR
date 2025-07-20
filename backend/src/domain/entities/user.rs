@@ -156,3 +156,94 @@ impl CreateUser {
         })
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::domain::{PasswordHash, UserId, UserRole};
+    use crate::error::{AppError, SetPasswordError};
+    use chrono::Utc;
+
+    fn dummy_user(is_admin: bool) -> User {
+        User {
+            id: UserId::from("ABC1234".to_string()),
+            name: "John Smith".to_string(),
+            password_hash: PasswordHash::hash("Str0ngPass!").unwrap(),
+            session_hash: OnceLock::new(),
+            role: if is_admin {
+                UserRole::Admin
+            } else {
+                UserRole::Student
+            },
+            created_at: Utc::now(),
+            updated_at: Utc::now(),
+        }
+    }
+
+    #[test]
+    fn is_admin_returns_true_for_admin() {
+        let user = dummy_user(true);
+        assert!(user.is_admin());
+    }
+
+    #[test]
+    fn require_admin_fails_for_student() {
+        let user = dummy_user(false);
+        assert!(matches!(user.require_admin(), Err(AppError::Forbidden)));
+    }
+
+    #[test]
+    fn set_password_valid_password_succeeds() {
+        let mut user = dummy_user(false);
+        assert!(user.set_password("B3tterPass!0910191").is_ok());
+    }
+
+    #[test]
+    fn set_password_weak_password_fails() {
+        let mut user = dummy_user(false);
+        let result = user.set_password("1234");
+        assert!(matches!(result, Err(SetPasswordError::Policy(..))));
+    }
+
+    #[test]
+    fn session_hash_returns_consistent_digest() {
+        let user = dummy_user(false);
+        let hash1 = user.session_auth_hash();
+        let hash2 = user.session_auth_hash();
+        assert_eq!(hash1, hash2); // once-lock should cache it
+    }
+
+    #[test]
+    fn create_user_with_valid_password_succeeds() {
+        let user = CreateUser::new(
+            UserId::from("ABC0001"),
+            "Jane".into(),
+            "Stro@ngPass1",
+            UserRole::Student,
+        );
+        assert!(user.is_ok());
+    }
+
+    #[test]
+    fn create_user_with_weak_password_fails() {
+        let user = CreateUser::new(
+            UserId::from("ABC0002"),
+            "Jane".into(),
+            "123",
+            UserRole::Student,
+        );
+        assert!(matches!(user, Err(SetPasswordError::Policy(..))));
+    }
+
+    #[cfg(debug_assertions)]
+    #[test]
+    fn create_user_unvalidated_allows_weak_passwords() {
+        let user = CreateUser::new_unvalidated(
+            UserId::from("ABC0003"),
+            "Jane".into(),
+            "123",
+            UserRole::Student,
+        );
+        assert!(user.is_ok());
+    }
+}

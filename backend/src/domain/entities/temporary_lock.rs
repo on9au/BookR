@@ -5,7 +5,7 @@ use chrono::{DateTime, Utc};
 use crate::domain::{self, BookingDate, ExpiresAt, LockId, RoomId, TimeId, UserId};
 
 /// Represents a temporary lock in the system.
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct TemporaryLock {
     /// Unique identifier for the temporary lock
     pub id: LockId,
@@ -84,5 +84,85 @@ impl TemporaryLock {
             status: domain::BookingStatus::Pending, // Default status for new bookings
             details: details.into(),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::domain::{
+        BookingDate, BookingDetailsStudent, BookingStatus, ExpiresAt, RoomId, TimeId, UserId,
+    };
+    use chrono::{Duration, Utc};
+
+    /// Helper function to create a dummy temporary lock with a specific expiration time relative to now.
+    fn dummy_lock(expires_in_secs: i64) -> TemporaryLock {
+        TemporaryLock {
+            id: LockId::from(1),
+            user_id: UserId::from("test"),
+            room_id: RoomId::from(2),
+            time_id: TimeId::from(5),
+            date: BookingDate::from(Utc::now().date_naive()),
+            created_at: Utc::now(),
+            expires_at: ExpiresAt::from(Utc::now() + Duration::seconds(expires_in_secs)),
+        }
+    }
+
+    #[test]
+    fn lock_is_not_expired_initially() {
+        let lock = dummy_lock(60);
+        assert!(!lock.has_expired());
+    }
+
+    #[test]
+    fn lock_is_expired_if_time_passed() {
+        let lock = dummy_lock(-10);
+        assert!(lock.has_expired());
+    }
+
+    #[test]
+    fn locks_conflict_same_slot() {
+        // `a` and `b` have exact same properties
+        // just different LockIds
+        let a = dummy_lock(60);
+        let b = TemporaryLock {
+            id: LockId::from(2),
+            ..a.clone()
+        };
+        assert!(a.is_conflicting_with(&b));
+    }
+
+    #[test]
+    fn locks_do_not_conflict_if_different_time() {
+        let a = dummy_lock(60);
+        let mut b = dummy_lock(60);
+        b.time_id = TimeId::from(999);
+        assert!(!a.is_conflicting_with(&b));
+    }
+
+    #[test]
+    fn locks_do_not_conflict_if_one_expired() {
+        let a = dummy_lock(-60); // expired (60 seconds ago)
+        let b = dummy_lock(60);
+        assert!(!a.is_conflicting_with(&b));
+    }
+
+    #[test]
+    fn into_booking_converts_correctly() {
+        let lock = dummy_lock(60);
+        let details = BookingDetailsStudent {
+            purpose: "Test booking".into(),
+            attendees: "John Doe".into(),
+            requirements: "idk".into(),
+        };
+
+        let booking = lock.clone().into_booking(details);
+
+        assert_eq!(booking.user_id, lock.user_id);
+        assert_eq!(booking.status, BookingStatus::Pending);
+        assert!(matches!(
+            booking.details,
+            domain::BookingDetails::Student(_)
+        ));
     }
 }

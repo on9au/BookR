@@ -33,3 +33,19 @@ impl Room {
         self.name = new_name.into();
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_room_rename() {
+        let mut room = Room {
+            id: RoomId::from(1),
+            name: "Old Room".to_string(),
+            created_at: Utc::now(),
+        };
+        room.rename("New Room");
+        assert_eq!(room.name, "New Room");
+    }
+}

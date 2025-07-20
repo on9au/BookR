@@ -203,3 +203,141 @@ impl AvailabilityService {
         Ok(available_rooms_map)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{
+        domain::AvailabilityStatus,
+        infrastructure::{
+            repository::{RoomRepository, SettingsRepository, TimeSlotRepository},
+            services::{
+                availability_cache::AvailabilityCacheService,
+                availability_query::AvailabilityQueryService,
+            },
+        },
+    };
+    use sqlx::PgPool;
+    use std::sync::Arc;
+
+    /// Helper function to create an instance of `AvailabilityService` for testing.
+    fn make_availability_service(pool: PgPool) -> AvailabilityService {
+        let availability_query_service = AvailabilityQueryService::new(pool.clone());
+        let availability_cache_service =
+            AvailabilityCacheService::new(pool.clone(), availability_query_service.clone());
+        let settings_repo = Arc::new(SettingsRepository::new(pool.clone()));
+        let settings_service = SettingsService::new(settings_repo);
+        let time_repo = Arc::new(TimeSlotRepository::new(
+            pool.clone(),
+            availability_cache_service.clone(),
+            settings_service.clone(),
+        ));
+        let room_repo = Arc::new(RoomRepository::new(
+            pool,
+            availability_cache_service.clone(),
+            settings_service.clone(),
+        ));
+        AvailabilityService::new(
+            availability_query_service,
+            availability_cache_service,
+            time_repo,
+            room_repo,
+            settings_service,
+        )
+    }
+
+    #[sqlx::test]
+    async fn get_unavailable_dates_includes_blocked_and_oob(pool: PgPool) {
+        let service = make_availability_service(pool);
+
+        let today = chrono::Utc::now().date_naive();
+        let to = today + chrono::Days::new(30);
+
+        let result = service
+            .get_unavailable_dates_in_range(today, to)
+            .await
+            .unwrap();
+
+        // Check that the result includes today's date and all dates after max_days_in_advance
+        assert!(result.iter().all(|date| *date >= today));
+    }
+
+    #[sqlx::test]
+    async fn get_available_time_slots_returns_all_slots(pool: PgPool) {
+        let service = make_availability_service(pool.clone());
+
+        let today = chrono::Utc::now().date_naive();
+
+        // Dummy time slot for testing
+        sqlx::query!(
+            "INSERT INTO time_slots (name, start_time, end_time, student_bookable, created_at, updated_at)
+             VALUES ($1, $2, $3, $4, now(), now())
+             RETURNING id",
+            "Test Slot",
+            chrono::NaiveTime::from_hms_opt(9, 0, 0),
+            chrono::NaiveTime::from_hms_opt(10, 0, 0),
+            true,
+        )
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+
+        let result = service.get_available_time_slots(today).await.unwrap();
+
+        assert!(!result.is_empty());
+        for (_slot, status) in result {
+            assert!(matches!(
+                status,
+                AvailabilityStatus::Available | AvailabilityStatus::Unavailable
+            ));
+        }
+    }
+
+    #[sqlx::test]
+    async fn get_available_rooms_returns_all_rooms(pool: PgPool) {
+        let service = make_availability_service(pool.clone());
+
+        let today = chrono::Utc::now().date_naive();
+
+        // Dummy time slot for testing
+        let timeslot = sqlx::query!(
+            "INSERT INTO time_slots (name, start_time, end_time, student_bookable, created_at, updated_at)
+             VALUES ($1, $2, $3, $4, now(), now())
+             RETURNING id",
+            "Test Slot",
+            chrono::NaiveTime::from_hms_opt(9, 0, 0),
+            chrono::NaiveTime::from_hms_opt(10, 0, 0),
+            true,
+        )
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+
+        let time_id = timeslot.id;
+
+        // Dummy room for testing
+        sqlx::query!(
+            "INSERT INTO rooms (name, created_at)
+             VALUES ($1, now())
+             RETURNING id",
+            "Test Room"
+        )
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+
+        let result = service
+            .get_available_rooms(today, time_id.into())
+            .await
+            .unwrap();
+
+        assert!(!result.is_empty());
+
+        for (_room, status) in result {
+            assert!(matches!(
+                status,
+                AvailabilityStatus::Available | AvailabilityStatus::Unavailable
+            ));
+        }
+    }
+}

@@ -122,3 +122,69 @@ impl CreateTimeSlot {
         })
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::domain::TimeId;
+    use crate::error::TimeSlotError;
+    use chrono::{NaiveTime, Utc};
+
+    /// Helper function to create a sample `TimeSlot` instance
+    fn sample_time_slot() -> TimeSlot {
+        TimeSlot {
+            id: TimeId::from(1),
+            name: "Idk recess".to_string(),
+            start_time: NaiveTime::from_hms_opt(10, 0, 0).unwrap(),
+            end_time: NaiveTime::from_hms_opt(11, 0, 0).unwrap(),
+            student_bookable: true,
+            created_at: Utc::now(),
+            updated_at: Utc::now(),
+        }
+    }
+
+    #[test]
+    fn valid_update_time_range_succeeds() {
+        let mut ts = sample_time_slot();
+        let start = NaiveTime::from_hms_opt(12, 0, 0).unwrap();
+        let end = NaiveTime::from_hms_opt(13, 0, 0).unwrap();
+
+        assert!(ts.update_time_range(start, end).is_ok());
+        assert_eq!(ts.start_time(), start);
+        assert_eq!(ts.end_time(), end);
+    }
+
+    #[test]
+    fn invalid_update_time_range_fails() {
+        let mut ts = sample_time_slot();
+        let start = NaiveTime::from_hms_opt(14, 0, 0).unwrap();
+        let end = NaiveTime::from_hms_opt(13, 0, 0).unwrap();
+
+        let result = ts.update_time_range(start, end);
+        assert!(matches!(result, Err(TimeSlotError::InvalidTimeSlot)));
+    }
+
+    #[test]
+    fn time_range_returns_correct_tuple() {
+        let ts = sample_time_slot();
+        assert_eq!(ts.time_range(), (ts.start_time, ts.end_time));
+    }
+
+    #[test]
+    fn create_time_slot_with_valid_range_succeeds() {
+        let start = NaiveTime::from_hms_opt(9, 0, 0).unwrap();
+        let end = NaiveTime::from_hms_opt(10, 0, 0).unwrap();
+
+        let result = CreateTimeSlot::new(Some(TimeId::from(2)), "Morning".into(), start, end, true);
+        assert!(result.is_ok());
+    }
+
+    #[test]
+    fn create_time_slot_with_invalid_range_fails() {
+        let start = NaiveTime::from_hms_opt(11, 0, 0).unwrap();
+        let end = NaiveTime::from_hms_opt(10, 0, 0).unwrap();
+
+        let result = CreateTimeSlot::new(None, "Oops".into(), start, end, true);
+        assert!(matches!(result, Err(TimeSlotError::InvalidTimeSlot)));
+    }
+}

@@ -191,3 +191,153 @@ impl CreateBooking {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::domain::{
+        BookingDetails, BookingDetailsAdminBlockout, BookingDetailsStudent, BookingStatus, RoomId,
+        UserId,
+    };
+    use chrono::{TimeZone, Utc};
+
+    /// Creates a dummy booking with the specified status.
+    fn dummy_booking(status: BookingStatus) -> Booking {
+        Booking {
+            id: 1.into(),
+            user_id: "test".into(),
+            room_id: 1.into(),
+            date: BookingDate::from(Utc::now().date_naive()),
+            time_id: 1.into(),
+            status,
+            details: BookingDetails::Student(BookingDetailsStudent {
+                purpose: "Test".into(),
+                attendees: "Just me".into(),
+                requirements: "None".into(),
+            }),
+            created_at: Utc::now(),
+            updated_at: Utc::now(),
+        }
+    }
+
+    #[test]
+    fn approve_pending_booking_succeeds() {
+        let mut booking = dummy_booking(BookingStatus::Pending);
+        assert!(booking.approve().is_ok());
+        assert_eq!(booking.status, BookingStatus::Approved);
+    }
+
+    #[test]
+    fn approve_non_pending_booking_fails() {
+        let mut booking = dummy_booking(BookingStatus::Rejected);
+        assert!(booking.approve().is_err());
+    }
+
+    #[test]
+    fn reject_pending_booking_succeeds() {
+        let mut booking = dummy_booking(BookingStatus::Pending);
+        assert!(booking.reject().is_ok());
+        assert_eq!(booking.status, BookingStatus::Rejected);
+    }
+
+    #[test]
+    fn reject_approved_booking_fails() {
+        let mut booking = dummy_booking(BookingStatus::Approved);
+        assert!(booking.reject().is_err());
+    }
+
+    #[test]
+    fn cancel_pending_booking_succeeds() {
+        let mut booking = dummy_booking(BookingStatus::Pending);
+        assert!(booking.cancel().is_ok());
+        assert_eq!(booking.status, BookingStatus::Cancelled);
+    }
+
+    #[test]
+    fn cancel_approved_booking_succeeds() {
+        let mut booking = dummy_booking(BookingStatus::Approved);
+        assert!(booking.cancel().is_ok());
+        assert_eq!(booking.status, BookingStatus::Cancelled);
+    }
+
+    #[test]
+    fn cancel_rejected_booking_fails() {
+        let mut booking = dummy_booking(BookingStatus::Rejected);
+        assert!(booking.cancel().is_err());
+    }
+
+    #[test]
+    fn is_active_pending_returns_true() {
+        let booking = dummy_booking(BookingStatus::Pending);
+        assert!(booking.is_active());
+    }
+
+    #[test]
+    fn is_active_cancelled_returns_false() {
+        let booking = dummy_booking(BookingStatus::Cancelled);
+        assert!(!booking.is_active());
+    }
+
+    #[test]
+    fn is_today_returns_true_for_today() {
+        let today = Utc::now().date_naive();
+        let booking = dummy_booking(BookingStatus::Pending);
+        assert_eq!(booking.date.value(), today);
+        assert!(booking.is_today());
+    }
+
+    #[test]
+    fn is_past_returns_true_for_old_date() {
+        let mut booking = dummy_booking(BookingStatus::Pending);
+        booking.date = BookingDate::from(
+            Utc.with_ymd_and_hms(2000, 1, 1, 0, 0, 0)
+                .unwrap()
+                .date_naive(),
+        );
+        assert!(booking.is_past());
+    }
+
+    #[test]
+    fn create_admin_blockout_sets_expected_fields() {
+        let booking = CreateBooking::new_admin_blockout(
+            "test".into(),
+            2.into(),
+            BookingDate::from(Utc::now().date_naive()),
+            5.into(),
+            BookingDetailsAdminBlockout {
+                reason: "Assembly or smth idk".into(),
+            },
+        );
+
+        assert_eq!(booking.user_id, UserId::from("test"));
+        assert_eq!(booking.room_id, RoomId::from(2));
+        assert_eq!(booking.status, BookingStatus::AdminBlockout);
+        assert!(matches!(booking.details, BookingDetails::AdminBlockout(_)));
+    }
+
+    #[test]
+    fn create_student_booking_from_temp_lock() {
+        let lock = TemporaryLock {
+            id: 1.into(),
+            user_id: "test".into(),
+            room_id: 2.into(),
+            time_id: 4.into(),
+            date: BookingDate::from(Utc::now().date_naive()),
+            created_at: Utc::now(),
+            expires_at: Utc::now().into(),
+        };
+
+        let booking = CreateBooking::new_student_booking(
+            lock.clone(),
+            BookingDetailsStudent {
+                purpose: "Practice".into(),
+                attendees: "Me and my mates".into(),
+                requirements: "None".into(),
+            },
+        );
+
+        assert_eq!(booking.user_id, lock.user_id);
+        assert_eq!(booking.status, BookingStatus::Pending);
+        assert!(matches!(booking.details, BookingDetails::Student(_)));
+    }
+}

@@ -54,3 +54,42 @@ impl SystemSettings {
         )
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Helper function to create a sample `SystemSettings` instance
+    fn sample_settings() -> SystemSettings {
+        SystemSettings {
+            max_bookings_per_week: Some(10),
+            max_bookings_per_day: Some(2),
+            temporary_lock_minutes: 30,   // 30 minutes lock duration
+            max_days_in_advance: Some(7), // Max 7 days in advance
+            require_admin_approval: false,
+            created_at: Utc::now(),
+            updated_at: Utc::now(),
+        }
+    }
+
+    #[test]
+    fn test_temporary_lock_duration() {
+        let settings = sample_settings();
+
+        assert_eq!(
+            settings.temporary_lock_duration(),
+            chrono::Duration::minutes(30)
+        );
+    }
+
+    #[test]
+    fn test_is_date_too_far_in_future() {
+        let settings = sample_settings();
+
+        let today = Utc::now().date_naive();
+        assert!(!settings.is_date_too_far_in_future(today));
+
+        let future_date = today + chrono::Duration::days(8); // Greater than max_days_in_advance
+        assert!(settings.is_date_too_far_in_future(future_date));
+    }
+}

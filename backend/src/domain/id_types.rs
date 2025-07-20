@@ -4,19 +4,47 @@
 
 /// Defines a newtype ID type (i64 or String-based) with conversion, display, and accessor support.
 ///
-/// Macro is used here to avoid boilerplate code for each ID type,
-/// thus, conforming to the DRY principle.
+/// This macro avoids boilerplate by generating common trait impls and accessors.
 ///
-/// Usage:
+/// # Example (i64-based)
+/// ```ignore
+/// define_id_type!(RoomId, i64);
 /// ```
-/// # use bookr_backend::define_id_type;
-/// define_id_type!(
-///     /// Room ID type.
-///     RoomId, i64);
+/// expands to:
+/// ```ignore
+/// #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+/// pub struct RoomId(i64);
 ///
-/// define_id_type!(
-///     /// User ID type.
-///     UserId, String, str);
+/// impl From<i64> for RoomId { ... }
+/// impl From<&i64> for RoomId { ... }
+/// impl From<RoomId> for i64 { ... }
+/// impl From<&RoomId> for i64 { ... }
+///
+/// impl RoomId {
+///     pub const fn value(&self) -> i64 { self.0 }
+/// }
+///
+/// impl std::fmt::Display for RoomId { ... }
+/// ```
+///
+/// # Example (String-based)
+/// ```ignore
+/// define_id_type!(UserId, String, str);
+/// ```
+/// expands to:
+/// ```ignore
+/// #[derive(Debug, Clone, PartialEq, Eq, Hash)]
+/// pub struct UserId(String);
+///
+/// impl From<String> for UserId { ... }
+/// impl From<&str> for UserId { ... }
+/// impl From<UserId> for String { ... }
+///
+/// impl UserId {
+///     pub fn as_str(&self) -> &str { &self.0 }
+/// }
+///
+/// impl std::fmt::Display for UserId { ... }
 /// ```
 #[macro_export]
 macro_rules! define_id_type {

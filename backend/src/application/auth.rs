@@ -185,3 +185,109 @@ impl AuthzBackend for AuthService {
         Ok(hashset)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::domain::{AuthCredentials, AuthRegister, UserRole};
+    use crate::infrastructure::repository::UserRepository;
+    use sqlx::PgPool;
+
+    #[sqlx::test]
+    async fn register_user_successfully_creates_user(pool: PgPool) {
+        let repo = UserRepository::new(pool.clone());
+        let service = AuthService::new(repo);
+
+        let register = AuthRegister {
+            username: "testuser".into(),
+            name: "Test User".into(),
+            password: "StrongPassword123!".into(),
+        };
+
+        let user = service.register_user(register).await.unwrap();
+        assert_eq!(user.id.as_str(), "testuser");
+        assert_eq!(user.name, "Test User");
+        assert_eq!(user.role, UserRole::Student);
+    }
+
+    #[sqlx::test]
+    async fn register_user_fails_if_duplicate(pool: PgPool) {
+        let repo = UserRepository::new(pool.clone());
+        let service = AuthService::new(repo);
+
+        let register = AuthRegister {
+            username: "dupeuser".into(),
+            name: "Test User".into(),
+            password: "StrongPassword123!".into(),
+        };
+
+        service.register_user(register.clone()).await.unwrap();
+        let result = service.register_user(register).await;
+        assert!(matches!(result, Err(AppError::UserAlreadyExists)));
+    }
+
+    #[sqlx::test]
+    async fn authenticate_user_with_correct_credentials(pool: PgPool) {
+        let repo = UserRepository::new(pool.clone());
+        let service = AuthService::new(repo);
+
+        let register = AuthRegister {
+            username: "loginuser".into(),
+            name: "Login Test".into(),
+            password: "SecurePass!123".into(),
+        };
+
+        service.register_user(register.clone()).await.unwrap();
+
+        let creds = AuthCredentials {
+            username: "loginuser".into(),
+            password: "SecurePass!123".into(),
+        };
+
+        let user = service.authenticate(creds).await.unwrap().unwrap();
+        assert_eq!(user.name, "Login Test");
+    }
+
+    #[sqlx::test]
+    async fn authenticate_user_with_wrong_password_fails(pool: PgPool) {
+        let repo = UserRepository::new(pool.clone());
+        let service = AuthService::new(repo);
+
+        let register = AuthRegister {
+            username: "wrongpass".into(),
+            name: "Wrong Pass".into(),
+            password: "CorrectPassword1!".into(),
+        };
+
+        service.register_user(register.clone()).await.unwrap();
+
+        let creds = AuthCredentials {
+            username: "wrongpass".into(),
+            password: "WrongPassword".into(),
+        };
+
+        let result = service.authenticate(creds).await;
+        assert!(matches!(result, Err(AppError::InvalidCredentials)));
+    }
+
+    #[sqlx::test]
+    async fn get_user_by_id_returns_correct_user(pool: PgPool) {
+        let repo = UserRepository::new(pool.clone());
+        let service = AuthService::new(repo);
+
+        let register = AuthRegister {
+            username: "getuser".into(),
+            name: "Get User".into(),
+            password: "Password123!120398120938103850fadfjaj;".into(),
+        };
+
+        service.register_user(register.clone()).await.unwrap();
+
+        let user = service
+            .get_user(&"getuser".to_string())
+            .await
+            .unwrap()
+            .unwrap();
+        assert_eq!(user.id.as_str(), "getuser");
+    }
+}
