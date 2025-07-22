@@ -379,7 +379,9 @@ impl BookingService {
                 let booking: domain::Booking = booking.into();
                 match booking.status {
                     // Active statuses that indicate a conflict
-                    domain::BookingStatus::Pending | domain::BookingStatus::Approved => {
+                    domain::BookingStatus::Pending
+                    | domain::BookingStatus::Approved
+                    | domain::BookingStatus::AdminBlockout => {
                         conflicts.push(booking);
                     }
                     _ => {
@@ -434,6 +436,9 @@ impl BookingService {
                         self.reject_booking(user, booking.id).await?;
                     }
                     domain::BookingStatus::Approved => {
+                        self.cancel_booking(user, booking.id).await?;
+                    }
+                    domain::BookingStatus::AdminBlockout => {
                         self.cancel_booking(user, booking.id).await?;
                     }
                     _ => {
