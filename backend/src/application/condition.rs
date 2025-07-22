@@ -174,3 +174,131 @@ impl ConditionService {
         Ok(())
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use crate::{
+        application::ConditionService,
+        domain::{ConditionId, User, UserId, UserRole},
+        infrastructure::repository::ConditionRepository,
+    };
+    use sqlx::PgPool;
+    use std::sync::{Arc, OnceLock};
+
+    /// Helper function to create a new instance of `ConditionService` with a given database pool.
+    fn make_service(pool: PgPool) -> ConditionService {
+        let repo = Arc::new(ConditionRepository::new(pool));
+        ConditionService::new(repo)
+    }
+
+    /// Helper function to create a dummy admin user.
+    fn make_admin_user() -> User {
+        User {
+            id: UserId::from("ADMIN1"),
+            name: "Admin User".to_string(),
+            password_hash: "dummy_hash".into(),
+            role: UserRole::Admin,
+            session_hash: OnceLock::default(),
+            created_at: chrono::Utc::now(),
+            updated_at: chrono::Utc::now(),
+        }
+    }
+
+    /// Helper function to create a dummy student user.
+    fn make_student_user() -> User {
+        User {
+            id: UserId::from("USER1"),
+            name: "Student User".to_string(),
+            password_hash: "dummy_hash".into(),
+            role: UserRole::Student,
+            session_hash: OnceLock::default(),
+            created_at: chrono::Utc::now(),
+            updated_at: chrono::Utc::now(),
+        }
+    }
+
+    #[sqlx::test]
+    async fn create_and_get_condition(pool: PgPool) {
+        let service = make_service(pool);
+        let admin = make_admin_user();
+
+        let description = "Must not eat the piano".to_string();
+        let id = service
+            .create_condition(&admin, description.clone())
+            .await
+            .unwrap();
+
+        let fetched = service.get_condition_by_id(id).await.unwrap();
+        assert_eq!(fetched.description, description);
+    }
+
+    #[sqlx::test]
+    async fn create_condition_fails_for_non_admin(pool: PgPool) {
+        let service = make_service(pool);
+        let student = make_student_user();
+
+        let result = service
+            .create_condition(&student, "No screaming".into())
+            .await;
+        assert!(matches!(result, Err(crate::error::AppError::Forbidden)));
+    }
+
+    #[sqlx::test]
+    async fn get_all_conditions_returns_ordered(pool: PgPool) {
+        let service = make_service(pool.clone());
+        let admin = make_admin_user();
+
+        let _ = service
+            .create_condition(&admin, "Cond A".into())
+            .await
+            .unwrap();
+        let _ = service
+            .create_condition(&admin, "Cond B".into())
+            .await
+            .unwrap();
+
+        let all = service.get_all_conditions().await.unwrap();
+        assert!(all.len() >= 2);
+        assert!(all[0].sort_order <= all[1].sort_order);
+    }
+
+    #[sqlx::test]
+    async fn move_condition_up_and_down(pool: PgPool) {
+        let service = make_service(pool);
+        let admin = make_admin_user();
+
+        let id1 = service.create_condition(&admin, "C1".into()).await.unwrap();
+        let id2 = service.create_condition(&admin, "C2".into()).await.unwrap();
+
+        // Move second up, should swap with first
+        service.move_condition_up(&admin, id2).await.unwrap();
+
+        let all = service.get_all_conditions().await.unwrap();
+        let ids: Vec<ConditionId> = all.into_iter().map(|c| c.id).collect();
+        assert_eq!(ids, vec![id2, id1]);
+
+        // Move it back down
+        service.move_condition_down(&admin, id2).await.unwrap();
+        let all = service.get_all_conditions().await.unwrap();
+        let ids: Vec<ConditionId> = all.into_iter().map(|c| c.id).collect();
+        assert_eq!(ids, vec![id1, id2]);
+    }
+
+    #[sqlx::test]
+    async fn delete_condition_works(pool: PgPool) {
+        let service = make_service(pool);
+        let admin = make_admin_user();
+
+        let id = service
+            .create_condition(&admin, "Delete me".into())
+            .await
+            .unwrap();
+        service.delete_condition(&admin, id).await.unwrap();
+
+        let result = service.get_condition_by_id(id).await;
+        assert!(matches!(
+            result,
+            Err(crate::error::AppError::ConditionNotFound)
+        ));
+    }
+}

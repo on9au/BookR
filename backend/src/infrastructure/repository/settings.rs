@@ -27,23 +27,6 @@ impl SettingsRepository {
         Self { db }
     }
 
-    /// Initialize the system settings in the database if it does not exist.
-    ///
-    /// # Errors
-    /// Returns an error if the database operation fails.
-    pub async fn initialize(&self) -> super::Result<()> {
-        sqlx::query!(
-            r#"
-            INSERT INTO system_settings (max_bookings_per_week, max_bookings_per_day, temporary_lock_minutes, require_admin_approval)
-            VALUES (10, 5, 15, false)
-            ON CONFLICT DO NOTHING
-            "#
-        )
-        .execute(&self.db)
-        .await?;
-        Ok(())
-    }
-
     /// Get the system settings from the database.
     ///
     /// # Returns

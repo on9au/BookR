@@ -2,7 +2,7 @@
 
 use axum::{
     Router,
-    routing::{get, post, put},
+    routing::{get, put},
 };
 use utoipa::OpenApi;
 
@@ -15,7 +15,6 @@ use crate::{
 #[openapi(
     paths(
         settings::get_settings,
-        settings::initialize_settings,
         settings::update_settings,
     ),
     components(
@@ -32,6 +31,5 @@ pub struct AdminSettingsApiDoc;
 pub fn routes() -> Router<AppState> {
     Router::new()
         .route("/", get(settings::get_settings))
-        .route("/initialize", post(settings::initialize_settings))
         .route("/", put(settings::update_settings))
 }

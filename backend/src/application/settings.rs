@@ -8,7 +8,7 @@ use std::sync::Arc;
 
 use crate::{
     domain,
-    error::{AppError, RepoInternalExt, RepoResultExt},
+    error::{AppError, RepoResultExt},
     infrastructure::repository::SettingsRepository,
 };
 
@@ -50,23 +50,6 @@ impl SettingsService {
             .into())
     }
 
-    /// Initialize the system settings in the database if it does not exist.
-    ///
-    /// Admin only
-    ///
-    /// # Arguments
-    /// - `user` - The user who is initializing the settings.
-    ///
-    /// # Errors
-    /// Returns an error if the database operation fails.
-    pub async fn initialize(&self, user: &domain::User) -> Result<(), AppError> {
-        user.require_admin()?;
-
-        self.settings_repo.initialize().await.map_repo_internal()?;
-
-        Ok(())
-    }
-
     /// Update the system settings in the database.
     ///
     /// Admin only
@@ -90,5 +73,87 @@ impl SettingsService {
             .map_repo(AppError::SettingsNotFound)?;
 
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::sync::{Arc, OnceLock};
+
+    use crate::{
+        application::SettingsService,
+        domain::{self, ModifySettingsCommand, User, UserId, UserRole},
+        error::AppError,
+        infrastructure::repository::SettingsRepository,
+    };
+    use sqlx::PgPool;
+
+    fn make_admin_user() -> User {
+        User {
+            id: UserId::from("ADMIN"),
+            name: "Admin".to_string(),
+            role: UserRole::Admin,
+            password_hash: "dummy".into(),
+            session_hash: OnceLock::default(),
+            created_at: chrono::Utc::now(),
+            updated_at: chrono::Utc::now(),
+        }
+    }
+
+    fn make_student_user() -> User {
+        User {
+            id: UserId::from("STUDENT"),
+            name: "Student".to_string(),
+            role: UserRole::Student,
+            password_hash: "dummy".into(),
+            session_hash: OnceLock::default(),
+            created_at: chrono::Utc::now(),
+            updated_at: chrono::Utc::now(),
+        }
+    }
+
+    fn make_service(pool: PgPool) -> SettingsService {
+        let repo = Arc::new(SettingsRepository::new(pool));
+        SettingsService::new(repo)
+    }
+
+    #[sqlx::test]
+    async fn admin_can_update_settings(pool: PgPool) {
+        let service = make_service(pool);
+        let admin = make_admin_user();
+
+        let cmd = domain::ModifySettingsCommand {
+            max_days_in_advance: Some(5),
+            require_admin_approval: true,
+            max_bookings_per_week: Some(10),
+            max_bookings_per_day: Some(3),
+            temporary_lock_minutes: 20,
+        };
+
+        service.update(&admin, cmd).await.unwrap();
+
+        let updated = service.get().await.unwrap();
+        assert_eq!(updated.max_days_in_advance, Some(5));
+        assert!(updated.require_admin_approval);
+        assert_eq!(updated.max_bookings_per_week, Some(10));
+        assert_eq!(updated.max_bookings_per_day, Some(3));
+        assert_eq!(updated.temporary_lock_minutes, 20);
+    }
+
+    #[sqlx::test]
+    async fn non_admin_cannot_update_settings(pool: PgPool) {
+        let service = make_service(pool);
+        let student = make_student_user();
+
+        let cmd = ModifySettingsCommand {
+            max_days_in_advance: Some(999),
+            require_admin_approval: false,
+            max_bookings_per_week: Some(10),
+            max_bookings_per_day: Some(3),
+            temporary_lock_minutes: 20,
+        };
+
+        let result = service.update(&student, cmd).await;
+        assert!(matches!(result, Err(AppError::Forbidden)));
     }
 }

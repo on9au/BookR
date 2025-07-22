@@ -205,3 +205,135 @@ impl RoomService {
         Ok(())
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use std::sync::{Arc, OnceLock};
+
+    use crate::{
+        application::{RoomService, SettingsService},
+        domain::{RoomId, User, UserId, UserRole},
+        error::AppError,
+        infrastructure::{
+            repository::{RoomRepository, SettingsRepository},
+            services::{
+                availability_cache::AvailabilityCacheService,
+                availability_query::AvailabilityQueryService,
+            },
+        },
+    };
+    use sqlx::PgPool;
+
+    fn make_admin_user() -> User {
+        User {
+            id: UserId::from("ADMIN"),
+            name: "Admin".to_string(),
+            role: UserRole::Admin,
+            password_hash: "dummy".into(),
+            session_hash: OnceLock::default(),
+            created_at: chrono::Utc::now(),
+            updated_at: chrono::Utc::now(),
+        }
+    }
+
+    fn make_student_user() -> User {
+        User {
+            id: UserId::from("STUDENT"),
+            name: "Student".to_string(),
+            role: UserRole::Student,
+            password_hash: "dummy".into(),
+            session_hash: OnceLock::default(),
+            created_at: chrono::Utc::now(),
+            updated_at: chrono::Utc::now(),
+        }
+    }
+
+    fn make_service(pool: PgPool) -> RoomService {
+        let settings_repo = Arc::new(SettingsRepository::new(pool.clone()));
+        let availability_query = AvailabilityQueryService::new(pool.clone());
+        let availability_cache = AvailabilityCacheService::new(pool.clone(), availability_query);
+        let settings_service = SettingsService::new(settings_repo);
+        let repo = Arc::new(RoomRepository::new(
+            pool,
+            availability_cache,
+            settings_service,
+        ));
+        RoomService::new(repo)
+    }
+
+    #[sqlx::test]
+    async fn create_and_fetch_room(pool: PgPool) {
+        let service = make_service(pool);
+        let admin = make_admin_user();
+
+        let id = service.create_room(&admin, "Room A".into()).await.unwrap();
+
+        let room = service.get_room_by_id(id).await.unwrap();
+        assert_eq!(room.name, "Room A");
+
+        let all = service.get_all_rooms().await.unwrap();
+        assert!(all.iter().any(|r| r.id == id));
+    }
+
+    #[sqlx::test]
+    async fn create_room_fails_for_non_admin(pool: PgPool) {
+        let service = make_service(pool);
+        let student = make_student_user();
+
+        let result = service.create_room(&student, "Forbidden Room".into()).await;
+        assert!(matches!(result, Err(AppError::Forbidden)));
+    }
+
+    #[sqlx::test]
+    async fn delete_room_and_fetch_including_deleted(pool: PgPool) {
+        let service = make_service(pool);
+        let admin = make_admin_user();
+
+        let id = service
+            .create_room(&admin, "Temporary Room".into())
+            .await
+            .unwrap();
+        service.delete_room(&admin, id).await.unwrap();
+
+        let included = service.get_room_by_id_including_deleted(id).await.unwrap();
+        assert_eq!(included.name, "Temporary Room");
+
+        let by_id = service.get_room_by_id(id).await;
+        assert!(matches!(by_id, Err(AppError::RoomNotFound)));
+    }
+
+    #[sqlx::test]
+    async fn get_rooms_by_ids_excludes_missing(pool: PgPool) {
+        let service = make_service(pool.clone());
+        let admin = make_admin_user();
+
+        let id1 = service.create_room(&admin, "Room1".into()).await.unwrap();
+        let id2 = service.create_room(&admin, "Room2".into()).await.unwrap();
+        let fake_id = RoomId::from(9999_i64);
+
+        let result = service
+            .get_rooms_by_ids(&[id1, id2, fake_id])
+            .await
+            .unwrap();
+
+        assert_eq!(result.len(), 2);
+        assert!(result.contains_key(&id1));
+        assert!(result.contains_key(&id2));
+        assert!(!result.contains_key(&fake_id));
+    }
+
+    #[sqlx::test]
+    async fn delete_room_fails_for_student(pool: PgPool) {
+        let service = make_service(pool);
+        let admin = make_admin_user();
+        let student = make_student_user();
+
+        let id = service
+            .create_room(&admin, "Privileged".into())
+            .await
+            .unwrap();
+        let result = service.delete_room(&student, id).await;
+
+        assert!(matches!(result, Err(AppError::Forbidden)));
+    }
+}

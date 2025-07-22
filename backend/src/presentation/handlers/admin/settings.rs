@@ -10,33 +10,6 @@ use crate::{
 };
 
 #[utoipa::path(
-    post,
-    path = "/admin/settings/initialize",
-    description = "Initialize admin settings",
-    responses(
-        (status = 200, description = "Admin settings initialized successfully"),
-        (status = 401, description = "Unauthorized", body = ErrorResponse),
-        (status = 403, description = "Forbidden", body = ErrorResponse),
-        (status = 500, description = "Internal server error")
-    ),
-    security(
-        ("session_cookie" = [])
-    ),
-    tag = "Admin - Settings"
-)]
-pub async fn initialize_settings(
-    auth_session: AuthSession,
-    State(app_state): State<AppState>,
-) -> Result<(), AppError> {
-    let user = auth_session.require_admin()?;
-
-    // Initialize system settings
-    app_state.settings_service.initialize(user).await?;
-
-    Ok(())
-}
-
-#[utoipa::path(
     get,
     path = "/admin/settings",
     description = "Get admin settings",

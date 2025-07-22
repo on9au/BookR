@@ -224,3 +224,341 @@ impl TemporaryLockService {
         Ok(lock)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use sqlx::PgPool;
+    use std::sync::Arc;
+
+    use crate::{
+        application::{SettingsService, TemporaryLockService},
+        domain,
+        error::AppError,
+        infrastructure::{
+            repository::{
+                BookingRepository, RoomRepository, SettingsRepository, TemporaryLockRepository,
+                TimeSlotRepository, UserRepository,
+            },
+            services::{
+                availability_cache::AvailabilityCacheService,
+                availability_query::AvailabilityQueryService,
+            },
+        },
+    };
+
+    async fn make_user(user_repo: UserRepository, id: domain::UserId) -> domain::User {
+        let user = domain::CreateUser {
+            id: id.clone(),
+            name: "Test User".to_string(),
+            role: domain::UserRole::Student,
+            password_hash: "placeholder".into(),
+        };
+
+        // Insert the user into the database.
+        user_repo
+            .insert(user.into())
+            .await
+            .expect("Failed to insert test user");
+
+        // Retrieve the user from the database.
+        user_repo
+            .get_by_id(&id.to_string())
+            .await
+            .expect("Failed to retrieve test user")
+            .expect("Test user not found")
+            .into()
+    }
+
+    async fn make_service(
+        pool: PgPool,
+    ) -> (
+        TemporaryLockService,
+        UserRepository,
+        domain::RoomId,
+        domain::TimeId,
+    ) {
+        let settings_service =
+            SettingsService::new(Arc::new(SettingsRepository::new(pool.clone())));
+
+        let availability_query = AvailabilityQueryService::new(pool.clone());
+        let availability_cache = AvailabilityCacheService::new(pool.clone(), availability_query);
+
+        let room_repo = Arc::new(RoomRepository::new(
+            pool.clone(),
+            availability_cache.clone(),
+            settings_service.clone(),
+        ));
+        let time_repo = Arc::new(TimeSlotRepository::new(
+            pool.clone(),
+            availability_cache.clone(),
+            settings_service.clone(),
+        ));
+        let booking_repo = Arc::new(BookingRepository::new(
+            pool.clone(),
+            availability_cache.clone(),
+        ));
+        let lock_repo = Arc::new(TemporaryLockRepository::new(
+            pool.clone(),
+            availability_cache,
+        ));
+
+        let user_repo = UserRepository::new(pool.clone());
+
+        let room_id = room_repo
+            .insert(
+                domain::CreateRoom {
+                    id: None,
+                    name: "Room A".into(),
+                }
+                .into(),
+            )
+            .await
+            .unwrap()
+            .into();
+
+        let time_id = time_repo
+            .insert(
+                domain::CreateTimeSlot {
+                    id: None,
+                    name: "test time slot".into(),
+                    start_time: chrono::NaiveTime::from_hms_opt(9, 0, 0).unwrap(),
+                    end_time: chrono::NaiveTime::from_hms_opt(10, 0, 0).unwrap(),
+                    student_bookable: true,
+                }
+                .into(),
+            )
+            .await
+            .unwrap()
+            .into();
+
+        let service = TemporaryLockService::new(lock_repo, booking_repo, settings_service);
+
+        (service, user_repo, room_id, time_id)
+    }
+
+    #[sqlx::test]
+    async fn create_and_retrieve_temporary_lock(pool: PgPool) {
+        let (service, user_repo, room_id, time_id) = make_service(pool).await;
+        let user = make_user(user_repo.clone(), "TEST001".into()).await;
+        let date = chrono::Utc::now().date_naive();
+
+        // create
+        let lock = service
+            .create_temporary_lock(&user, date.into(), time_id, room_id)
+            .await
+            .unwrap();
+
+        assert_eq!(lock.user_id, user.id);
+        assert_eq!(lock.date, domain::BookingDate::from(date));
+        assert_eq!(lock.room_id, room_id);
+        assert_eq!(lock.time_id, time_id);
+        assert!(!lock.has_expired());
+
+        // retrieve
+        let retrieved = service
+            .get_temporary_lock_by_id(&user, lock.id)
+            .await
+            .unwrap();
+
+        assert_eq!(retrieved.id, lock.id);
+    }
+
+    #[sqlx::test]
+    async fn cannot_access_other_users_lock(pool: PgPool) {
+        let (service, user_repo, room_id, time_id) = make_service(pool).await;
+        let user1 = make_user(user_repo.clone(), "USER001".into()).await;
+        let user2 = make_user(user_repo.clone(), "USER002".into()).await;
+        let date = chrono::Utc::now().date_naive();
+
+        let lock = service
+            .create_temporary_lock(&user1, date.into(), time_id, room_id)
+            .await
+            .unwrap();
+
+        let result = service.get_temporary_lock_by_id(&user2, lock.id).await;
+
+        assert!(matches!(result, Err(crate::error::AppError::Forbidden)));
+    }
+
+    #[sqlx::test]
+    async fn cannot_retrieve_expired_lock(pool: PgPool) {
+        let (service, user_repo, room_id, time_id) = make_service(pool).await;
+        let user = make_user(user_repo.clone(), "EXPIRED".into()).await;
+        let date = chrono::Utc::now().date_naive();
+
+        // Insert manually expired lock
+
+        let lock_repo = Arc::clone(&service.temporary_lock_repo);
+        let expired_at = chrono::Utc::now() - chrono::Duration::minutes(1);
+
+        let id: domain::LockId = lock_repo
+            .insert(
+                domain::CreateTemporaryLock {
+                    id: None,
+                    user_id: user.id.clone(),
+                    room_id,
+                    time_id,
+                    date: date.into(),
+                    expires_at: expired_at.into(),
+                }
+                .into(),
+            )
+            .await
+            .unwrap()
+            .into();
+
+        let result = service.get_temporary_lock_by_id(&user, id).await;
+        assert!(matches!(result, Err(AppError::TemporaryLockExpired)));
+    }
+
+    #[sqlx::test]
+    async fn cannot_create_if_nonexpired_lock_exists(pool: PgPool) {
+        let (service, user_repo, room_id, time_id) = make_service(pool).await;
+        let user = make_user(user_repo.clone(), "LOCKCONFLICT".into()).await;
+        let date = chrono::Utc::now().date_naive();
+
+        // Create valid lock
+        service
+            .create_temporary_lock(&user, date.into(), time_id, room_id)
+            .await
+            .unwrap();
+
+        // Create again (conflict)
+        let result = service
+            .create_temporary_lock(&user, date.into(), time_id, room_id)
+            .await;
+
+        assert!(matches!(result, Err(AppError::TemporaryLockConflict)));
+    }
+
+    #[sqlx::test]
+    async fn cannot_create_if_active_booking_exists(pool: PgPool) {
+        use crate::domain::BookingStatus;
+
+        let (service, user_repo, room_id, time_id) = make_service(pool).await;
+        let user = make_user(user_repo.clone(), "BOOKCONFLICT".into()).await;
+        let date = chrono::Utc::now().date_naive();
+
+        // Create a booking manually with approved status
+        let booking_repo = Arc::clone(&service.booking_repo);
+        booking_repo
+            .insert(
+                domain::CreateBooking {
+                    id: None,
+                    user_id: user.id.clone(),
+                    room_id,
+                    time_id,
+                    date: date.into(),
+                    status: BookingStatus::Approved,
+                    details: domain::BookingDetails::Student(domain::BookingDetailsStudent {
+                        purpose: "test".into(),
+                        attendees: "test".into(),
+                        requirements: "test".into(),
+                    }),
+                }
+                .into(),
+            )
+            .await
+            .unwrap();
+
+        let result = service
+            .create_temporary_lock(&user, date.into(), time_id, room_id)
+            .await;
+
+        assert!(matches!(result, Err(AppError::TemporaryLockConflict)));
+    }
+
+    #[sqlx::test]
+    async fn cannot_create_if_weekly_quota_exceeded(pool: PgPool) {
+        let (service, user_repo, room_id, time_id) = make_service(pool.clone()).await;
+        let user = make_user(user_repo.clone(), "WEEKQUOTA".into()).await;
+        let today = chrono::Utc::now().date_naive();
+
+        let settings_repo = SettingsRepository::new(pool);
+        settings_repo
+            .save(
+                crate::domain::ModifySettingsCommand {
+                    max_bookings_per_week: Some(0),
+                    max_bookings_per_day: Some(0),
+                    temporary_lock_minutes: 0,
+                    max_days_in_advance: Some(0),
+                    require_admin_approval: true,
+                }
+                .into(),
+            )
+            .await
+            .unwrap();
+
+        let result = service
+            .create_temporary_lock(&user, today.into(), time_id, room_id)
+            .await;
+
+        assert!(matches!(
+            result,
+            Err(AppError::TemporaryLockWeeklyLimitExceeded)
+        ));
+    }
+
+    #[sqlx::test]
+    async fn cannot_create_if_daily_quota_exceeded(pool: PgPool) {
+        let (service, user_repo, room_id, time_id) = make_service(pool.clone()).await;
+        let user = make_user(user_repo.clone(), "DAYQUOTA".into()).await;
+        let today = chrono::Utc::now().date_naive();
+
+        let settings_repo = SettingsRepository::new(pool);
+        settings_repo
+            .save(
+                crate::domain::ModifySettingsCommand {
+                    max_bookings_per_week: Some(0),
+                    max_bookings_per_day: Some(0),
+                    temporary_lock_minutes: 0,
+                    max_days_in_advance: Some(0),
+                    require_admin_approval: true,
+                }
+                .into(),
+            )
+            .await
+            .unwrap();
+
+        let result = service
+            .create_temporary_lock(&user, today.into(), time_id, room_id)
+            .await;
+
+        assert!(matches!(
+            result,
+            Err(AppError::TemporaryLockDailyLimitExceeded)
+        ));
+    }
+
+    #[sqlx::test]
+    async fn cannot_create_if_date_too_far(pool: PgPool) {
+        let (service, user_repo, room_id, time_id) = make_service(pool.clone()).await;
+        let user = make_user(user_repo.clone(), "FARFUTURE".into()).await;
+
+        let settings_repo = SettingsRepository::new(pool);
+        settings_repo
+            .save(
+                crate::domain::ModifySettingsCommand {
+                    max_bookings_per_week: Some(0),
+                    max_bookings_per_day: Some(0),
+                    temporary_lock_minutes: 0,
+                    max_days_in_advance: Some(0),
+                    require_admin_approval: true,
+                }
+                .into(),
+            )
+            .await
+            .unwrap();
+
+        let too_far = chrono::Utc::now().date_naive().succ_opt().unwrap();
+
+        let result = service
+            .create_temporary_lock(&user, too_far.into(), time_id, room_id)
+            .await;
+
+        assert!(matches!(
+            result,
+            Err(AppError::TemporaryLockDateTooFarInFuture)
+        ));
+    }
+}

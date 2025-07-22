@@ -1105,48 +1105,6 @@
         ]
       }
     },
-    "/admin/settings/initialize": {
-      "post": {
-        "tags": [
-          "Admin - Settings"
-        ],
-        "description": "Initialize admin settings",
-        "operationId": "initialize_settings",
-        "responses": {
-          "200": {
-            "description": "Admin settings initialized successfully"
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error"
-          }
-        },
-        "security": [
-          {
-            "session_cookie": []
-          }
-        ]
-      }
-    },
     "/admin/time-slots": {
       "get": {
         "tags": [
