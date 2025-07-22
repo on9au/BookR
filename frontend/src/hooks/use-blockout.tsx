@@ -10,6 +10,7 @@ export function useCreateBlockout() {
     onSuccess: () => {
       // Invalidate the bookings cache
       queryClient.invalidateQueries({ queryKey: ["get", "/bookings"] });
+      queryClient.invalidateQueries({ queryKey: ["get", "/admin/bookings"] });
 
       toast.success("Blockout created successfully.");
 
