@@ -542,10 +542,10 @@ mod tests {
         settings_repo
             .save(
                 crate::domain::ModifySettingsCommand {
-                    max_bookings_per_week: Some(0),
-                    max_bookings_per_day: Some(0),
-                    temporary_lock_minutes: 0,
-                    max_days_in_advance: Some(0),
+                    max_bookings_per_week: Some(1),
+                    max_bookings_per_day: Some(1),
+                    temporary_lock_minutes: 1,
+                    max_days_in_advance: Some(1),
                     require_admin_approval: true,
                 }
                 .into(),
@@ -553,8 +553,12 @@ mod tests {
             .await
             .unwrap();
 
-        let result = service
+        let _first = service
             .create_temporary_lock(&user, today.into(), time_id, room_id)
+            .await;
+
+        let result = service
+            .create_temporary_lock(&user, today.succ_opt().unwrap().into(), time_id, room_id)
             .await;
 
         assert!(matches!(
@@ -573,10 +577,10 @@ mod tests {
         settings_repo
             .save(
                 crate::domain::ModifySettingsCommand {
-                    max_bookings_per_week: Some(0),
-                    max_bookings_per_day: Some(0),
-                    temporary_lock_minutes: 0,
-                    max_days_in_advance: Some(0),
+                    max_bookings_per_week: Some(1),
+                    max_bookings_per_day: Some(1),
+                    temporary_lock_minutes: 1,
+                    max_days_in_advance: Some(1),
                     require_admin_approval: true,
                 }
                 .into(),
@@ -584,8 +588,12 @@ mod tests {
             .await
             .unwrap();
 
-        let result = service
+        let _first = service
             .create_temporary_lock(&user, today.into(), time_id, room_id)
+            .await;
+
+        let result = service
+            .create_temporary_lock(&user, today.succ_opt().unwrap().into(), time_id, room_id)
             .await;
 
         assert!(matches!(
@@ -603,10 +611,10 @@ mod tests {
         settings_repo
             .save(
                 crate::domain::ModifySettingsCommand {
-                    max_bookings_per_week: Some(0),
-                    max_bookings_per_day: Some(0),
-                    temporary_lock_minutes: 0,
-                    max_days_in_advance: Some(0),
+                    max_bookings_per_week: Some(1),
+                    max_bookings_per_day: Some(1),
+                    temporary_lock_minutes: 1,
+                    max_days_in_advance: Some(1),
                     require_admin_approval: true,
                 }
                 .into(),
@@ -614,7 +622,13 @@ mod tests {
             .await
             .unwrap();
 
-        let too_far = chrono::Utc::now().date_naive().succ_opt().unwrap();
+        // 2 days in future
+        let too_far = chrono::Utc::now()
+            .date_naive()
+            .succ_opt()
+            .unwrap()
+            .succ_opt()
+            .unwrap();
 
         let result = service
             .create_temporary_lock(&user, too_far.into(), time_id, room_id)
