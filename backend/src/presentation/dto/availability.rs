@@ -28,6 +28,7 @@ pub struct AvailableRoomsQuery {
 
 /// Time slot availability status.
 #[derive(Debug, serde::Serialize, utoipa::ToSchema)]
+#[serde(rename_all = "camelCase")]
 pub struct AvailabilityTimeSlot {
     /// The time slot.
     pub time_slot: super::TimeSlotStudent,
@@ -37,6 +38,7 @@ pub struct AvailabilityTimeSlot {
 
 /// Room availability status.
 #[derive(Debug, serde::Serialize, utoipa::ToSchema)]
+#[serde(rename_all = "camelCase")]
 pub struct AvailabilityRoom {
     /// The room.
     pub room: super::RoomStudent,
@@ -46,6 +48,7 @@ pub struct AvailabilityRoom {
 
 /// Availability status enum DTO.
 #[derive(Debug, serde::Serialize, utoipa::ToSchema)]
+#[serde(rename_all = "camelCase")]
 #[allow(missing_docs)]
 pub enum AvailabilityStatus {
     Available,

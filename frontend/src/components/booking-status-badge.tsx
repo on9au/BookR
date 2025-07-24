@@ -8,7 +8,7 @@ type ApiBookingStatus = components["schemas"]["BookingStatus"];
 // renders a badge depending on the booking status
 export default function BookingStatusBadge({ status }: { status: ApiBookingStatus }) {
   switch (status) {
-    case "Pending":
+    case "pending":
       return (
         <Badge
           variant="secondary"
@@ -18,7 +18,7 @@ export default function BookingStatusBadge({ status }: { status: ApiBookingStatu
           Pending
         </Badge>
       )
-    case "Approved":
+    case "approved":
       return (
         <Badge
           variant="secondary"
@@ -28,7 +28,7 @@ export default function BookingStatusBadge({ status }: { status: ApiBookingStatu
           Approved
         </Badge>
       )
-    case "Rejected":
+    case "rejected":
       return (
         <Badge
           variant="secondary"
@@ -38,7 +38,7 @@ export default function BookingStatusBadge({ status }: { status: ApiBookingStatu
           Rejected
         </Badge>
       )
-    case "Cancelled":
+    case "cancelled":
       return (
         <Badge
           variant="secondary"
@@ -48,7 +48,7 @@ export default function BookingStatusBadge({ status }: { status: ApiBookingStatu
           Cancelled
         </Badge>
       )
-    case "AdminBlockout":
+    case "adminBlockout":
       return (
         <Badge
           variant="secondary"

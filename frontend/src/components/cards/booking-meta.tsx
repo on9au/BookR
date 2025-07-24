@@ -74,14 +74,14 @@ export default function BookingMetaCard({
             <div>
               <div className="text-muted-foreground">Created at:</div>
               <div className="font-medium">
-                {new Date((booking as ApiBookingDetailedAdmin).created_at || "").toLocaleString("en-AU")}
+                {new Date((booking as ApiBookingDetailedAdmin).createdAt || "").toLocaleString("en-AU")}
               </div>
             </div>
 
             <div>
               <div className="text-muted-foreground">Updated at:</div>
               <div className="font-medium">
-                {new Date((booking as ApiBookingDetailedAdmin).updated_at || "").toLocaleString("en-AU")}
+                {new Date((booking as ApiBookingDetailedAdmin).updatedAt || "").toLocaleString("en-AU")}
               </div>
             </div>
           </>

@@ -2912,11 +2912,11 @@
         "type": "object",
         "description": "Admin Settings",
         "required": [
-          "temporary_lock_minutes",
-          "require_admin_approval"
+          "temporaryLockMinutes",
+          "requireAdminApproval"
         ],
         "properties": {
-          "max_bookings_per_day": {
+          "maxBookingsPerDay": {
             "type": [
               "integer",
               "null"
@@ -2924,7 +2924,7 @@
             "format": "int64",
             "description": "Maximum number of bookings allowed per day"
           },
-          "max_bookings_per_week": {
+          "maxBookingsPerWeek": {
             "type": [
               "integer",
               "null"
@@ -2932,7 +2932,7 @@
             "format": "int64",
             "description": "Maximum number of bookings allowed per week"
           },
-          "max_days_in_advance": {
+          "maxDaysInAdvance": {
             "type": [
               "integer",
               "null"
@@ -2940,11 +2940,11 @@
             "format": "int64",
             "description": "Maximum number of days in advance a booking can be made"
           },
-          "require_admin_approval": {
+          "requireAdminApproval": {
             "type": "boolean",
             "description": "Whether admin approval is required for bookings"
           },
-          "temporary_lock_minutes": {
+          "temporaryLockMinutes": {
             "type": "integer",
             "format": "int64",
             "description": "Temporary lock duration in minutes"
@@ -3014,15 +3014,15 @@
         "type": "string",
         "description": "Availability status enum DTO.",
         "enum": [
-          "Available",
-          "Unavailable"
+          "available",
+          "unavailable"
         ]
       },
       "AvailabilityTimeSlot": {
         "type": "object",
         "description": "Time slot availability status.",
         "required": [
-          "time_slot",
+          "timeSlot",
           "available"
         ],
         "properties": {
@@ -3030,7 +3030,7 @@
             "$ref": "#/components/schemas/AvailabilityStatus",
             "description": "The availability status of the time slot."
           },
-          "time_slot": {
+          "timeSlot": {
             "$ref": "#/components/schemas/TimeSlotStudent",
             "description": "The time slot."
           }
@@ -3125,16 +3125,16 @@
         "description": "Booking Admin DTO.",
         "required": [
           "id",
-          "user_id",
-          "room_name",
+          "userId",
+          "roomName",
           "date",
-          "time_slot_name",
+          "timeSlotName",
           "status",
-          "created_at",
-          "updated_at"
+          "createdAt",
+          "updatedAt"
         ],
         "properties": {
-          "created_at": {
+          "createdAt": {
             "type": "string",
             "format": "date-time",
             "description": "Created at timestamp"
@@ -3149,7 +3149,7 @@
             "format": "int64",
             "description": "Unique identifier for the booking as an integer"
           },
-          "room_name": {
+          "roomName": {
             "type": "string",
             "description": "The room name"
           },
@@ -3157,16 +3157,16 @@
             "$ref": "#/components/schemas/BookingStatus",
             "description": "The status of the booking"
           },
-          "time_slot_name": {
+          "timeSlotName": {
             "type": "string",
             "description": "The time slot name of the booking"
           },
-          "updated_at": {
+          "updatedAt": {
             "type": "string",
             "format": "date-time",
             "description": "Updated at timestamp"
           },
-          "user_id": {
+          "userId": {
             "type": "string",
             "description": "User ID of the booking owner"
           }
@@ -3177,8 +3177,8 @@
         "description": "Admin Booking Blockout Creator DTO",
         "required": [
           "date",
-          "time_id",
-          "room_id",
+          "timeId",
+          "roomId",
           "recurrence",
           "reason"
         ],
@@ -3196,12 +3196,12 @@
             "$ref": "#/components/schemas/BlockoutRecurrence",
             "description": "The recurrence setting for the blockout"
           },
-          "room_id": {
+          "roomId": {
             "type": "integer",
             "format": "int64",
             "description": "The room for the booking blockout"
           },
-          "time_id": {
+          "timeId": {
             "type": "integer",
             "format": "int64",
             "description": "The time slot of the booking blockout"
@@ -3219,11 +3219,11 @@
           "time",
           "status",
           "details",
-          "created_at",
-          "updated_at"
+          "createdAt",
+          "updatedAt"
         ],
         "properties": {
-          "created_at": {
+          "createdAt": {
             "type": "string",
             "format": "date-time",
             "description": "Created at timestamp"
@@ -3254,7 +3254,7 @@
             "$ref": "#/components/schemas/TimeSlotStudent",
             "description": "The time slot of the booking"
           },
-          "updated_at": {
+          "updatedAt": {
             "type": "string",
             "format": "date-time",
             "description": "Updated at timestamp"
@@ -3322,7 +3322,7 @@
               "type": {
                 "type": "string",
                 "enum": [
-                  "Student"
+                  "student"
                 ]
               }
             }
@@ -3342,7 +3342,7 @@
               "type": {
                 "type": "string",
                 "enum": [
-                  "AdminBlockout"
+                  "adminBlockout"
                 ]
               }
             }
@@ -3390,11 +3390,11 @@
         "type": "string",
         "description": "Booking Status enum DTO",
         "enum": [
-          "Pending",
-          "Approved",
-          "Rejected",
-          "Cancelled",
-          "AdminBlockout"
+          "pending",
+          "approved",
+          "rejected",
+          "cancelled",
+          "adminBlockout"
         ]
       },
       "BookingStudent": {
@@ -3402,9 +3402,9 @@
         "description": "Booking Student DTO.",
         "required": [
           "id",
-          "room_name",
+          "roomName",
           "date",
-          "time_slot_name",
+          "timeSlotName",
           "status"
         ],
         "properties": {
@@ -3418,7 +3418,7 @@
             "format": "int64",
             "description": "Unique identifier for the booking as an integer"
           },
-          "room_name": {
+          "roomName": {
             "type": "string",
             "description": "The room name"
           },
@@ -3426,7 +3426,7 @@
             "$ref": "#/components/schemas/BookingStatus",
             "description": "The status of the booking"
           },
-          "time_slot_name": {
+          "timeSlotName": {
             "type": "string",
             "description": "The time slot name of the booking"
           }
@@ -3438,11 +3438,11 @@
         "required": [
           "id",
           "description",
-          "sort_order",
-          "created_at"
+          "sortOrder",
+          "createdAt"
         ],
         "properties": {
-          "created_at": {
+          "createdAt": {
             "type": "string",
             "format": "date-time",
             "description": "Created at timestamp."
@@ -3456,7 +3456,7 @@
             "format": "int64",
             "description": "The ID of the condition."
           },
-          "sort_order": {
+          "sortOrder": {
             "type": "integer",
             "format": "int64",
             "description": "Sort order"
@@ -3468,7 +3468,7 @@
         "description": "Condition DTO for students.",
         "required": [
           "id",
-          "sort_order",
+          "sortOrder",
           "description"
         ],
         "properties": {
@@ -3481,7 +3481,7 @@
             "format": "int64",
             "description": "The ID of the condition."
           },
-          "sort_order": {
+          "sortOrder": {
             "type": "integer",
             "format": "int64",
             "description": "Sort order"
@@ -3492,7 +3492,7 @@
         "type": "object",
         "description": "Create Booking for Student DTO",
         "required": [
-          "lock_id",
+          "lockId",
           "details"
         ],
         "properties": {
@@ -3500,7 +3500,7 @@
             "$ref": "#/components/schemas/BookingDetailsStudent",
             "description": "The booking details"
           },
-          "lock_id": {
+          "lockId": {
             "type": "integer",
             "format": "int64",
             "description": "The ID of the temporary lock"
@@ -3537,8 +3537,8 @@
         "type": "object",
         "description": "Create temporary lock DTO for creating a new temporary lock.",
         "required": [
-          "room_id",
-          "time_id",
+          "roomId",
+          "timeId",
           "date"
         ],
         "properties": {
@@ -3547,12 +3547,12 @@
             "format": "date",
             "description": "The date of the temporary lock"
           },
-          "room_id": {
+          "roomId": {
             "type": "integer",
             "format": "int64",
             "description": "The room ID associated with the temporary lock"
           },
-          "time_id": {
+          "timeId": {
             "type": "integer",
             "format": "int64",
             "description": "The time slot ID associated with the temporary lock"
@@ -3564,12 +3564,12 @@
         "description": "Create Time Slot Admin DTO",
         "required": [
           "name",
-          "start_time",
-          "end_time",
-          "student_bookable"
+          "startTime",
+          "endTime",
+          "studentBookable"
         ],
         "properties": {
-          "end_time": {
+          "endTime": {
             "type": "string",
             "description": "The end time of the time slot"
           },
@@ -3577,11 +3577,11 @@
             "type": "string",
             "description": "The name of the time slot to be created"
           },
-          "start_time": {
+          "startTime": {
             "type": "string",
             "description": "The start time of the time slot"
           },
-          "student_bookable": {
+          "studentBookable": {
             "type": "boolean",
             "description": "Whether students can book this time slot"
           }
@@ -3677,10 +3677,10 @@
         "required": [
           "id",
           "name",
-          "created_at"
+          "createdAt"
         ],
         "properties": {
-          "created_at": {
+          "createdAt": {
             "type": "string",
             "format": "date-time",
             "description": "Creation timestamp of the room"
@@ -3721,9 +3721,9 @@
         "required": [
           "id",
           "room",
-          "time_slot",
+          "timeSlot",
           "date",
-          "expires_at"
+          "expiresAt"
         ],
         "properties": {
           "date": {
@@ -3731,7 +3731,7 @@
             "format": "date",
             "description": "The date of the temporary lock"
           },
-          "expires_at": {
+          "expiresAt": {
             "type": "string",
             "format": "date-time",
             "description": "Expiration timestamp for the temporary lock"
@@ -3745,7 +3745,7 @@
             "$ref": "#/components/schemas/RoomStudent",
             "description": "The room associated with the temporary lock"
           },
-          "time_slot": {
+          "timeSlot": {
             "$ref": "#/components/schemas/TimeSlotStudent",
             "description": "The time slot associated with the temporary lock"
           }
@@ -3757,19 +3757,19 @@
         "required": [
           "id",
           "name",
-          "start_time",
-          "end_time",
-          "student_bookable",
-          "created_at",
-          "updated_at"
+          "startTime",
+          "endTime",
+          "studentBookable",
+          "createdAt",
+          "updatedAt"
         ],
         "properties": {
-          "created_at": {
+          "createdAt": {
             "type": "string",
             "format": "date-time",
             "description": "Created at timestamp"
           },
-          "end_time": {
+          "endTime": {
             "type": "string",
             "description": "The end time of the time slot"
           },
@@ -3782,15 +3782,15 @@
             "type": "string",
             "description": "The name of the time slot"
           },
-          "start_time": {
+          "startTime": {
             "type": "string",
             "description": "The start time of the time slot"
           },
-          "student_bookable": {
+          "studentBookable": {
             "type": "boolean",
             "description": "Whether students can book this time slot"
           },
-          "updated_at": {
+          "updatedAt": {
             "type": "string",
             "format": "date-time",
             "description": "Updated at timestamp"
@@ -3801,10 +3801,10 @@
         "type": "object",
         "description": "Admin Time Slot Change student bookable status DTO",
         "required": [
-          "student_bookable"
+          "studentBookable"
         ],
         "properties": {
-          "student_bookable": {
+          "studentBookable": {
             "type": "boolean",
             "description": "Whether the time slot is bookable by students"
           }
@@ -3816,12 +3816,12 @@
         "required": [
           "id",
           "name",
-          "start_time",
-          "end_time",
-          "student_bookable"
+          "startTime",
+          "endTime",
+          "studentBookable"
         ],
         "properties": {
-          "end_time": {
+          "endTime": {
             "type": "string",
             "description": "The end time of the time slot"
           },
@@ -3834,11 +3834,11 @@
             "type": "string",
             "description": "The name of the time slot"
           },
-          "start_time": {
+          "startTime": {
             "type": "string",
             "description": "The start time of the time slot"
           },
-          "student_bookable": {
+          "studentBookable": {
             "type": "boolean",
             "description": "Whether students can book this time slot"
           }
@@ -3851,11 +3851,11 @@
           "id",
           "name",
           "role",
-          "created_at",
-          "updated_at"
+          "createdAt",
+          "updatedAt"
         ],
         "properties": {
-          "created_at": {
+          "createdAt": {
             "type": "string",
             "format": "date-time",
             "description": "Created at timestamp"
@@ -3872,7 +3872,7 @@
             "$ref": "#/components/schemas/UserRole",
             "description": "A student's role in the system"
           },
-          "updated_at": {
+          "updatedAt": {
             "type": "string",
             "format": "date-time",
             "description": "Updated at timestamp"
@@ -3883,21 +3883,21 @@
         "type": "string",
         "description": "User role enum DTO.",
         "enum": [
-          "Student",
-          "Admin"
+          "student",
+          "admin"
         ]
       },
       "WeekdayDto": {
         "type": "string",
         "description": "Weekday DTO for serialization and deserialization",
         "enum": [
-          "Mon",
-          "Tue",
-          "Wed",
-          "Thu",
-          "Fri",
-          "Sat",
-          "Sun"
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat",
+          "sun"
         ]
       }
     },

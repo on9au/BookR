@@ -17,7 +17,7 @@ export function BookingButtonsStudent({
 }) {
   const [showCancelAlert, setShowCancelAlert] = useState(false);
 
-  if (booking.status === "Pending" || booking.status === "Approved") {
+  if (booking.status === "pending" || booking.status === "approved") {
     return (
       <>
         <Button variant="destructive" onClick={() => setShowCancelAlert(true)}>
@@ -66,7 +66,7 @@ export function BookingButtonsAdmin({
 }) {
   const [showDeleteAlert, setShowDeleteAlert] = useState(false);
 
-  if (booking.status === "Approved") {
+  if (booking.status === "approved") {
     return (
       <>
         <Button variant="destructive" onClick={onCancelBooking}>
@@ -77,7 +77,7 @@ export function BookingButtonsAdmin({
     );
   }
 
-  if (booking.status === "Pending") {
+  if (booking.status === "pending") {
     return (
       <div className="flex gap-2 justify-center">
         <Button
@@ -99,7 +99,7 @@ export function BookingButtonsAdmin({
     );
   }
 
-  if (booking.status === "AdminBlockout") {
+  if (booking.status === "adminBlockout") {
     return (
       <>
         <Button variant="destructive" onClick={() => setShowDeleteAlert(true)}>

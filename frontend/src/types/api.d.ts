@@ -666,24 +666,24 @@ export interface components {
              * Format: int64
              * @description Maximum number of bookings allowed per day
              */
-            max_bookings_per_day?: number | null;
+            maxBookingsPerDay?: number | null;
             /**
              * Format: int64
              * @description Maximum number of bookings allowed per week
              */
-            max_bookings_per_week?: number | null;
+            maxBookingsPerWeek?: number | null;
             /**
              * Format: int64
              * @description Maximum number of days in advance a booking can be made
              */
-            max_days_in_advance?: number | null;
+            maxDaysInAdvance?: number | null;
             /** @description Whether admin approval is required for bookings */
-            require_admin_approval: boolean;
+            requireAdminApproval: boolean;
             /**
              * Format: int64
              * @description Temporary lock duration in minutes
              */
-            temporary_lock_minutes: number;
+            temporaryLockMinutes: number;
         };
         /** @description Credentials which a user provides for login. */
         AuthCredentials: {
@@ -712,13 +712,13 @@ export interface components {
          * @description Availability status enum DTO.
          * @enum {string}
          */
-        AvailabilityStatus: "Available" | "Unavailable";
+        AvailabilityStatus: "available" | "unavailable";
         /** @description Time slot availability status. */
         AvailabilityTimeSlot: {
             /** @description The availability status of the time slot. */
             available: components["schemas"]["AvailabilityStatus"];
             /** @description The time slot. */
-            time_slot: components["schemas"]["TimeSlotStudent"];
+            timeSlot: components["schemas"]["TimeSlotStudent"];
         };
         /** @description Admin Booking Blockout Recurrence Enum */
         BlockoutRecurrence: {
@@ -759,7 +759,7 @@ export interface components {
              * Format: date-time
              * @description Created at timestamp
              */
-            created_at: string;
+            createdAt: string;
             /**
              * Format: date
              * @description The date of the booking
@@ -771,18 +771,18 @@ export interface components {
              */
             id: number;
             /** @description The room name */
-            room_name: string;
+            roomName: string;
             /** @description The status of the booking */
             status: components["schemas"]["BookingStatus"];
             /** @description The time slot name of the booking */
-            time_slot_name: string;
+            timeSlotName: string;
             /**
              * Format: date-time
              * @description Updated at timestamp
              */
-            updated_at: string;
+            updatedAt: string;
             /** @description User ID of the booking owner */
-            user_id: string;
+            userId: string;
         };
         /** @description Admin Booking Blockout Creator DTO */
         BookingBlockoutAdminCreator: {
@@ -799,12 +799,12 @@ export interface components {
              * Format: int64
              * @description The room for the booking blockout
              */
-            room_id: number;
+            roomId: number;
             /**
              * Format: int64
              * @description The time slot of the booking blockout
              */
-            time_id: number;
+            timeId: number;
         };
         /** @description Detailed Admin Booking DTO for specific booking information. */
         BookingDetailedAdmin: {
@@ -812,7 +812,7 @@ export interface components {
              * Format: date-time
              * @description Created at timestamp
              */
-            created_at: string;
+            createdAt: string;
             /**
              * Format: date
              * @description The date of the booking
@@ -835,7 +835,7 @@ export interface components {
              * Format: date-time
              * @description Updated at timestamp
              */
-            updated_at: string;
+            updatedAt: string;
             /** @description The user of the booking owner */
             user: components["schemas"]["User"];
         };
@@ -865,12 +865,12 @@ export interface components {
             /** @description Details for student bookings */
             data: components["schemas"]["BookingDetailsStudent"];
             /** @enum {string} */
-            type: "Student";
+            type: "student";
         } | {
             /** @description Details for admin blockout bookings */
             data: components["schemas"]["BookingDetailsAdminBlockout"];
             /** @enum {string} */
-            type: "AdminBlockout";
+            type: "adminBlockout";
         };
         /** @description Admin blockout bookings. Only applies for `AdminBlockout` status. */
         BookingDetailsAdminBlockout: {
@@ -890,7 +890,7 @@ export interface components {
          * @description Booking Status enum DTO
          * @enum {string}
          */
-        BookingStatus: "Pending" | "Approved" | "Rejected" | "Cancelled" | "AdminBlockout";
+        BookingStatus: "pending" | "approved" | "rejected" | "cancelled" | "adminBlockout";
         /** @description Booking Student DTO. */
         BookingStudent: {
             /**
@@ -904,11 +904,11 @@ export interface components {
              */
             id: number;
             /** @description The room name */
-            room_name: string;
+            roomName: string;
             /** @description The status of the booking */
             status: components["schemas"]["BookingStatus"];
             /** @description The time slot name of the booking */
-            time_slot_name: string;
+            timeSlotName: string;
         };
         /** @description Admin Condition DTO */
         ConditionAdmin: {
@@ -916,7 +916,7 @@ export interface components {
              * Format: date-time
              * @description Created at timestamp.
              */
-            created_at: string;
+            createdAt: string;
             /** @description The description of the condition. */
             description: string;
             /**
@@ -928,7 +928,7 @@ export interface components {
              * Format: int64
              * @description Sort order
              */
-            sort_order: number;
+            sortOrder: number;
         };
         /** @description Condition DTO for students. */
         ConditionStudent: {
@@ -943,7 +943,7 @@ export interface components {
              * Format: int64
              * @description Sort order
              */
-            sort_order: number;
+            sortOrder: number;
         };
         /** @description Create Booking for Student DTO */
         CreateBookingStudent: {
@@ -953,7 +953,7 @@ export interface components {
              * Format: int64
              * @description The ID of the temporary lock
              */
-            lock_id: number;
+            lockId: number;
         };
         /** @description Admin Create Condition DTO */
         CreateConditionAdmin: {
@@ -976,23 +976,23 @@ export interface components {
              * Format: int64
              * @description The room ID associated with the temporary lock
              */
-            room_id: number;
+            roomId: number;
             /**
              * Format: int64
              * @description The time slot ID associated with the temporary lock
              */
-            time_id: number;
+            timeId: number;
         };
         /** @description Create Time Slot Admin DTO */
         CreateTimeSlotAdmin: {
             /** @description The end time of the time slot */
-            end_time: string;
+            endTime: string;
             /** @description The name of the time slot to be created */
             name: string;
             /** @description The start time of the time slot */
-            start_time: string;
+            startTime: string;
             /** @description Whether students can book this time slot */
-            student_bookable: boolean;
+            studentBookable: boolean;
         };
         /** @description User Create DTO for Admins */
         CreateUserAdmin: {
@@ -1033,7 +1033,7 @@ export interface components {
              * Format: date-time
              * @description Creation timestamp of the room
              */
-            created_at: string;
+            createdAt: string;
             /**
              * Format: int64
              * @description Unique identifier for the room as an integer
@@ -1063,7 +1063,7 @@ export interface components {
              * Format: date-time
              * @description Expiration timestamp for the temporary lock
              */
-            expires_at: string;
+            expiresAt: string;
             /**
              * Format: int64
              * @description Unique identifier for the temporary lock
@@ -1072,7 +1072,7 @@ export interface components {
             /** @description The room associated with the temporary lock */
             room: components["schemas"]["RoomStudent"];
             /** @description The time slot associated with the temporary lock */
-            time_slot: components["schemas"]["TimeSlotStudent"];
+            timeSlot: components["schemas"]["TimeSlotStudent"];
         };
         /** @description Admin Time Slot DTO */
         TimeSlotAdmin: {
@@ -1080,9 +1080,9 @@ export interface components {
              * Format: date-time
              * @description Created at timestamp
              */
-            created_at: string;
+            createdAt: string;
             /** @description The end time of the time slot */
-            end_time: string;
+            endTime: string;
             /**
              * Format: int64
              * @description Unique identifier for the time slot as an integer
@@ -1091,24 +1091,24 @@ export interface components {
             /** @description The name of the time slot */
             name: string;
             /** @description The start time of the time slot */
-            start_time: string;
+            startTime: string;
             /** @description Whether students can book this time slot */
-            student_bookable: boolean;
+            studentBookable: boolean;
             /**
              * Format: date-time
              * @description Updated at timestamp
              */
-            updated_at: string;
+            updatedAt: string;
         };
         /** @description Admin Time Slot Change student bookable status DTO */
         TimeSlotAdminChangeStudentBookable: {
             /** @description Whether the time slot is bookable by students */
-            student_bookable: boolean;
+            studentBookable: boolean;
         };
         /** @description Time Slot DTO */
         TimeSlotStudent: {
             /** @description The end time of the time slot */
-            end_time: string;
+            endTime: string;
             /**
              * Format: int64
              * @description Unique identifier for the time slot as an integer
@@ -1117,9 +1117,9 @@ export interface components {
             /** @description The name of the time slot */
             name: string;
             /** @description The start time of the time slot */
-            start_time: string;
+            startTime: string;
             /** @description Whether students can book this time slot */
-            student_bookable: boolean;
+            studentBookable: boolean;
         };
         /** @description User session DTO. */
         User: {
@@ -1127,7 +1127,7 @@ export interface components {
              * Format: date-time
              * @description Created at timestamp
              */
-            created_at: string;
+            createdAt: string;
             /** @description Unique identifier for the user.
              *     String format to follow the school's user ID format.
              *
@@ -1141,18 +1141,18 @@ export interface components {
              * Format: date-time
              * @description Updated at timestamp
              */
-            updated_at: string;
+            updatedAt: string;
         };
         /**
          * @description User role enum DTO.
          * @enum {string}
          */
-        UserRole: "Student" | "Admin";
+        UserRole: "student" | "admin";
         /**
          * @description Weekday DTO for serialization and deserialization
          * @enum {string}
          */
-        WeekdayDto: "Mon" | "Tue" | "Wed" | "Thu" | "Fri" | "Sat" | "Sun";
+        WeekdayDto: "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun";
     };
     responses: never;
     parameters: never;

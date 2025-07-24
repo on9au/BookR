@@ -6,6 +6,7 @@ use crate::presentation::dto::{self, BookingDetails, BookingDetailsAdminBlockout
 
 /// Booking Admin DTO.
 #[derive(Debug, serde::Serialize, utoipa::ToSchema)]
+#[serde(rename_all = "camelCase")]
 pub struct BookingAdmin {
     /// Unique identifier for the booking as an integer
     pub id: i64,
@@ -27,6 +28,7 @@ pub struct BookingAdmin {
 
 /// Detailed Admin Booking DTO for specific booking information.
 #[derive(Debug, serde::Serialize, utoipa::ToSchema)]
+#[serde(rename_all = "camelCase")]
 pub struct BookingDetailedAdmin {
     /// Unique identifier for the booking as an integer
     pub id: i64,
@@ -50,6 +52,7 @@ pub struct BookingDetailedAdmin {
 
 /// Admin Booking Blockout Creator DTO
 #[derive(Debug, serde::Deserialize, utoipa::ToSchema)]
+#[serde(rename_all = "camelCase")]
 pub struct BookingBlockoutAdminCreator {
     /// The date of the booking blockout
     pub date: NaiveDate,
@@ -65,7 +68,7 @@ pub struct BookingBlockoutAdminCreator {
 
 /// Admin Booking Blockout Recurrence Enum
 #[derive(Debug, serde::Deserialize, utoipa::ToSchema)]
-#[serde(tag = "type", rename_all = "lowercase")]
+#[serde(tag = "type", rename_all = "camelCase")]
 pub enum BlockoutRecurrence {
     /// No recurrence, single blockout
     None,
@@ -89,6 +92,7 @@ pub enum BlockoutRecurrence {
 
 /// Weekday DTO for serialization and deserialization
 #[derive(Debug, Clone, Copy, serde::Deserialize, PartialEq, Eq, utoipa::ToSchema, Hash)]
+#[serde(rename_all = "camelCase")]
 #[allow(missing_docs)] // self explanatory
 pub enum WeekdayDto {
     Mon,

@@ -4,6 +4,7 @@ use chrono::NaiveTime;
 
 /// Time Slot DTO
 #[derive(Debug, serde::Serialize, utoipa::ToSchema)]
+#[serde(rename_all = "camelCase")]
 pub struct TimeSlotStudent {
     /// Unique identifier for the time slot as an integer
     pub id: i64,

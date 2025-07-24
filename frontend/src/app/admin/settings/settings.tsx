@@ -13,21 +13,21 @@ export default function AdminSettings() {
   const updateSettings = useUpdateSettings();
 
   const [form, setForm] = useState({
-    max_bookings_per_week: 0 as number | null | undefined,
-    max_bookings_per_day: 0 as number | null | undefined,
-    max_days_in_advance: 0 as number | null | undefined,
-    temporary_lock_minutes: 0,
-    require_admin_approval: false,
+    maxBookingsPerWeek: 0 as number | null | undefined,
+    maxBookingsPerDay: 0 as number | null | undefined,
+    maxDaysInAdvance: 0 as number | null | undefined,
+    temporaryLockMinutes: 0,
+    requireAdminApproval: false,
   });
 
   useEffect(() => {
     if (settings.data) {
       setForm({
-        max_bookings_per_week: settings.data.max_bookings_per_week,
-        max_bookings_per_day: settings.data.max_bookings_per_day,
-        max_days_in_advance: settings.data.max_days_in_advance,
-        temporary_lock_minutes: settings.data.temporary_lock_minutes,
-        require_admin_approval: settings.data.require_admin_approval,
+        maxBookingsPerWeek: settings.data.maxBookingsPerWeek,
+        maxBookingsPerDay: settings.data.maxBookingsPerDay,
+        maxDaysInAdvance: settings.data.maxDaysInAdvance,
+        temporaryLockMinutes: settings.data.temporaryLockMinutes,
+        requireAdminApproval: settings.data.requireAdminApproval,
       });
     }
   }, [settings.data]);
@@ -36,11 +36,11 @@ export default function AdminSettings() {
     e.preventDefault();
     updateSettings.mutate({
       body: {
-        max_bookings_per_week: form.max_bookings_per_week ?? 0,
-        max_bookings_per_day: form.max_bookings_per_day === 0 ? null : form.max_bookings_per_day,
-        max_days_in_advance: form.max_days_in_advance === 0 ? null : form.max_days_in_advance,
-        temporary_lock_minutes: form.temporary_lock_minutes,
-        require_admin_approval: form.require_admin_approval,
+        maxBookingsPerWeek: form.maxBookingsPerWeek ?? 0,
+        maxBookingsPerDay: form.maxBookingsPerDay === 0 ? null : form.maxBookingsPerDay,
+        maxDaysInAdvance: form.maxDaysInAdvance === 0 ? null : form.maxDaysInAdvance,
+        temporaryLockMinutes: form.temporaryLockMinutes,
+        requireAdminApproval: form.requireAdminApproval,
       },
     });
   };
@@ -58,10 +58,10 @@ export default function AdminSettings() {
             </label>
             <Input
               type="number"
-              value={form.max_bookings_per_week ?? "0"}
+              value={form.maxBookingsPerWeek ?? "0"}
               className="mt-1"
               required
-              onChange={(e) => setForm({ ...form, max_bookings_per_week: parseInt(e.target.value) })}
+              onChange={(e) => setForm({ ...form, maxBookingsPerWeek: parseInt(e.target.value) })}
             />
             <p className="text-sm text-muted-foreground">Maximum number of bookings a user can make in the same calendar week (Mon–Sun). Set to 0 to disable this limit.</p>
           </div>
@@ -72,9 +72,9 @@ export default function AdminSettings() {
             </label>
             <Input
               type="number"
-              value={form.max_bookings_per_day ?? "0"}
+              value={form.maxBookingsPerDay ?? "0"}
               className="mt-1"
-              onChange={(e) => setForm({ ...form, max_bookings_per_day: parseInt(e.target.value) })}
+              onChange={(e) => setForm({ ...form, maxBookingsPerDay: parseInt(e.target.value) })}
             />
             <p className="text-sm text-muted-foreground">Limit the number of bookings per day per user. Set to 0 to disable this limit.</p>
           </div>
@@ -85,8 +85,8 @@ export default function AdminSettings() {
             </label>
             <Input
               type="number"
-              value={form.max_days_in_advance ?? "0"}
-              onChange={(e) => setForm({ ...form, max_days_in_advance: parseInt(e.target.value) })}
+              value={form.maxDaysInAdvance ?? "0"}
+              onChange={(e) => setForm({ ...form, maxDaysInAdvance: parseInt(e.target.value) })}
             />
             <p className="text-sm text-muted-foreground">How far in advance users can make a booking. Set to 0 to allow unlimited future dates.</p>
           </div>
@@ -97,9 +97,9 @@ export default function AdminSettings() {
             </label>
             <Input
               type="number"
-              value={form.temporary_lock_minutes}
+              value={form.temporaryLockMinutes}
               required
-              onChange={(e) => setForm({ ...form, temporary_lock_minutes: parseInt(e.target.value) })}
+              onChange={(e) => setForm({ ...form, temporaryLockMinutes: parseInt(e.target.value) })}
             />
             <p className="text-sm text-muted-foreground">How long a time slot is held after a user locks in a date, time, and room.</p>
           </div>
@@ -107,8 +107,8 @@ export default function AdminSettings() {
           <div className="flex flex-col gap-2">
             <div className="flex items-center gap-2">
               <Switch
-                checked={form.require_admin_approval}
-                onCheckedChange={(v) => setForm({ ...form, require_admin_approval: v })}
+                checked={form.requireAdminApproval}
+                onCheckedChange={(v) => setForm({ ...form, requireAdminApproval: v })}
               />
               <Label>Require admin approval</Label>
             </div>

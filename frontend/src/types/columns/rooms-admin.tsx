@@ -28,8 +28,8 @@ export function roomAdminColumns(
       },
     },
     {
-      accessorKey: "created_at",
-      cell: ({ row }) => new Date(row.getValue("created_at")).toLocaleDateString(),
+      accessorKey: "createdAt",
+      cell: ({ row }) => new Date(row.getValue("createdAt")).toLocaleDateString(),
       header: ({ column }) => {
         return (
           <DataTableColumnHeader column={column} title="Created At" />

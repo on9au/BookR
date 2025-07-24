@@ -46,9 +46,9 @@ export function ConflictWarningDialog({
             >
               <CardContent>
                 <div>ID: {conflict.id}</div>
-                <div>User: {conflict.user_id}</div>
-                <div>{conflict.date} @ {conflict.time_slot_name}</div>
-                <div>Room: {conflict.room_name}</div>
+                <div>User: {conflict.userId}</div>
+                <div>{conflict.date} @ {conflict.timeSlotName}</div>
+                <div>Room: {conflict.roomName}</div>
                 <BookingStatusBadge status={conflict.status} />
               </CardContent>
             </Card>

@@ -4,6 +4,7 @@ use chrono::{DateTime, NaiveTime, Utc};
 
 /// Admin Time Slot DTO
 #[derive(Debug, serde::Serialize, utoipa::ToSchema)]
+#[serde(rename_all = "camelCase")]
 pub struct TimeSlotAdmin {
     /// Unique identifier for the time slot as an integer
     pub id: i64,
@@ -23,6 +24,7 @@ pub struct TimeSlotAdmin {
 
 /// Admin Time Slot Change student bookable status DTO
 #[derive(Debug, serde::Deserialize, utoipa::ToSchema)]
+#[serde(rename_all = "camelCase")]
 pub struct TimeSlotAdminChangeStudentBookable {
     /// Whether the time slot is bookable by students
     pub student_bookable: bool,
@@ -30,6 +32,7 @@ pub struct TimeSlotAdminChangeStudentBookable {
 
 /// Create Time Slot Admin DTO
 #[derive(Debug, serde::Deserialize, utoipa::ToSchema)]
+#[serde(rename_all = "camelCase")]
 pub struct CreateTimeSlotAdmin {
     /// The name of the time slot to be created
     pub name: String,

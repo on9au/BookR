@@ -26,7 +26,7 @@ export const bookingAdminColumns: ColumnDef<components["schemas"]["BookingAdmin"
     },
   },
   {
-    accessorKey: "user_id",
+    accessorKey: "userId",
     header: ({ column }) => {
       return (
         <DataTableColumnHeader column={column} title="User ID" />
@@ -34,7 +34,7 @@ export const bookingAdminColumns: ColumnDef<components["schemas"]["BookingAdmin"
     },
   },
   {
-    accessorKey: "time_slot_name",
+    accessorKey: "timeSlotName",
     header: ({ column }) => {
       return (
         <DataTableColumnHeader column={column} title="Time Slot" />
@@ -42,7 +42,7 @@ export const bookingAdminColumns: ColumnDef<components["schemas"]["BookingAdmin"
     },
   },
   {
-    accessorKey: "room_name",
+    accessorKey: "roomName",
     header: ({ column }) => {
       return (
         <DataTableColumnHeader column={column} title="Room" />
@@ -64,22 +64,22 @@ export const bookingAdminColumns: ColumnDef<components["schemas"]["BookingAdmin"
     }
   },
   {
-    accessorKey: "created_at",
+    accessorKey: "createdAt",
     header: ({ column }) => {
       return (
         <DataTableColumnHeader column={column} title="Created At" />
       )
     },
-    cell: ({ row }) => new Date(row.getValue("created_at")).toLocaleString(),
+    cell: ({ row }) => new Date(row.getValue("createdAt")).toLocaleString(),
   },
   {
-    accessorKey: "updated_at",
+    accessorKey: "updatedAt",
     header: ({ column }) => {
       return (
         <DataTableColumnHeader column={column} title="Updated At" />
       )
     },
-    cell: ({ row }) => new Date(row.getValue("updated_at")).toLocaleString(),
+    cell: ({ row }) => new Date(row.getValue("updatedAt")).toLocaleString(),
   },
   {
     id: "actions",

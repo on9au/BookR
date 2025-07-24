@@ -34,7 +34,7 @@ export default function AllTimeSlots() {
         }
       },
       body: {
-        student_bookable: bookable
+        studentBookable: bookable
       }
     })
   }

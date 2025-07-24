@@ -41,7 +41,7 @@ export default function DetailForm() {
 
     createBooking.mutate({
       body: {
-        lock_id: parseInt(lockId),
+        lockId: parseInt(lockId),
         details: {
           purpose,
           attendees,

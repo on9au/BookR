@@ -76,7 +76,7 @@ export function NavUser() {
               </div>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
-            {session.user.role === "Admin" && (
+            {session.user.role === "admin" && (
               <>
                 <DropdownMenuGroup>
                   <DropdownMenuItem asChild>

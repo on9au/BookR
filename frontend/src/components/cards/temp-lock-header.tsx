@@ -52,11 +52,11 @@ export function TempLockDetailsHeader({ lock }: { lock: ApiTemporaryLock }) {
             <Tooltip>
               <TooltipTrigger className="flex items-center gap-2">
                 <Clock className="size-4 mr-1" />
-                {lock.time_slot.name}
+                {lock.timeSlot.name}
               </TooltipTrigger>
               <TooltipContent>
                 <p>
-                  {lock.time_slot.start_time} to {lock.time_slot.end_time}
+                  {lock.timeSlot.startTime} to {lock.timeSlot.endTime}
                 </p>
               </TooltipContent>
             </Tooltip>
@@ -71,7 +71,7 @@ export function TempLockDetailsHeader({ lock }: { lock: ApiTemporaryLock }) {
           <span className="flex gap-2 text-sm items-center font-medium px-2.5 cursor-default">
             <Timer className="size-4 mr-1" />
             <CountdownTimer
-              endTimeUtc={lock.expires_at}
+              endTimeUtc={lock.expiresAt}
               className="font-mono"
               zeroClassName="font-mono text-destructive font-bold animate-pulse"
               threshold={60000} // 1 min

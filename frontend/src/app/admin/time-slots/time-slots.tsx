@@ -42,9 +42,9 @@ function NewTimeSlotDialog() {
     createTimeSlot.mutate({
       body: {
         name,
-        start_time: startTime,
-        end_time: endTime,
-        student_bookable: studentBookingEnabled
+        startTime: startTime,
+        endTime: endTime,
+        studentBookable: studentBookingEnabled
       }
     });
   };

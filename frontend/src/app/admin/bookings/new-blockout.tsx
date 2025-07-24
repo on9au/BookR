@@ -23,7 +23,7 @@ const repeatTypeOptions = allRepeatOptions.map((option) => ({
   label: option.charAt(0).toUpperCase() + option.slice(1),
 }));
 
-const weekdays: ApiWeekday[] = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const weekdays: ApiWeekday[] = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 
 // Admin Create Blockout page
 export default function AdminCreateBlockout() {
@@ -60,8 +60,8 @@ export default function AdminCreateBlockout() {
           end_date: repeatUntilStr ?? "",
           weekdays: repeatDays,
         },
-        room_id: room?.id ?? 0,
-        time_id: time?.id ?? 0,
+        roomId: room?.id ?? 0,
+        timeId: time?.id ?? 0,
       },
     },
     {
@@ -128,8 +128,8 @@ export default function AdminCreateBlockout() {
       date: dateStr ?? "",
       reason: { reason },
       recurrence,
-      room_id: room?.id ?? 0,
-      time_id: time?.id ?? 0,
+      roomId: room?.id ?? 0,
+      timeId: time?.id ?? 0,
     };
 
     const { data, error } = await blockoutConflictsQuery.refetch();
@@ -214,8 +214,8 @@ export default function AdminCreateBlockout() {
                 end_date: repeatUntilStr ?? "",
                 weekdays: repeatDays,
               },
-              room_id: room?.id ?? 0,
-              time_id: time?.id ?? 0,
+              roomId: room?.id ?? 0,
+              timeId: time?.id ?? 0,
             },
           });
         }}

@@ -38,11 +38,11 @@ export function BlockoutDateTimeRoomSection({
       setTime({
         id: parseInt(selected.value),
         name: selected.label,
-        start_time: "",
-        end_time: "",
-        student_bookable: true,
-        created_at: "",
-        updated_at: "",
+        startTime: "",
+        endTime: "",
+        studentBookable: true,
+        createdAt: "",
+        updatedAt: "",
       });
     } else setTime(undefined);
   };
@@ -53,7 +53,7 @@ export function BlockoutDateTimeRoomSection({
       setRoom({
         id: parseInt(selected.value),
         name: selected.label,
-        created_at: "",
+        createdAt: "",
       });
     } else setRoom(undefined);
   };

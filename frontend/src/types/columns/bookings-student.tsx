@@ -18,7 +18,7 @@ export const bookingStudentColumns: ColumnDef<components["schemas"]["BookingStud
     }
   },
   {
-    accessorKey: "time_slot_name",
+    accessorKey: "timeSlotName",
     header: ({ column }) => {
       return (
         <DataTableColumnHeader column={column} title="Time" />
@@ -26,7 +26,7 @@ export const bookingStudentColumns: ColumnDef<components["schemas"]["BookingStud
     }
   },
   {
-    accessorKey: "room_name",
+    accessorKey: "roomName",
     header: ({ column }) => {
       return (
         <DataTableColumnHeader column={column} title="Room" />

@@ -4,6 +4,7 @@ use crate::presentation::dto::UserRole;
 
 /// User Modify DTO for Admins
 #[derive(Debug, serde::Deserialize, utoipa::ToSchema)]
+#[serde(rename_all = "camelCase")]
 pub struct ModifyUserAdmin {
     /// A student's full name
     pub name: Option<String>,
@@ -15,6 +16,7 @@ pub struct ModifyUserAdmin {
 
 /// User Create DTO for Admins
 #[derive(Debug, serde::Deserialize, utoipa::ToSchema)]
+#[serde(rename_all = "camelCase")]
 pub struct CreateUserAdmin {
     /// Unique identifier for the user.
     /// String format to follow the school's user ID format.

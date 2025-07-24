@@ -18,9 +18,9 @@ export default function RequireNoAuth({ children }: { children: React.ReactNode 
 
   // If user is found, redirect to student or admin dashboard depending on role.
   if (user) {
-    if (user.role === "Student") {
+    if (user.role === "student") {
       return <Navigate to="/student/home" />
-    } else if (user.role === "Admin") {
+    } else if (user.role === "admin") {
       return <Navigate to="/admin/home" />
     }
   }

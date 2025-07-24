@@ -125,7 +125,7 @@ export const router = createBrowserRouter([
       {
         path: "/admin",
         element: (
-          <RequireRole role="Admin">
+          <RequireRole role="admin">
             <AdminLayout />
           </RequireRole>
         ),

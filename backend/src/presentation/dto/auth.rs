@@ -4,6 +4,7 @@ use chrono::{DateTime, Utc};
 
 /// Credentials which a user provides for login.
 #[derive(Debug, serde::Deserialize, utoipa::ToSchema)]
+#[serde(rename_all = "camelCase")]
 pub struct AuthCredentials {
     /// Username for login.
     pub username: String,
@@ -13,6 +14,7 @@ pub struct AuthCredentials {
 
 /// Register DTO for user registration.
 #[derive(Debug, serde::Deserialize, utoipa::ToSchema)]
+#[serde(rename_all = "camelCase")]
 pub struct AuthRegister {
     /// Username for registration.
     pub username: String,
@@ -24,6 +26,7 @@ pub struct AuthRegister {
 
 /// User session DTO.
 #[derive(Debug, serde::Serialize, utoipa::ToSchema)]
+#[serde(rename_all = "camelCase")]
 pub struct User {
     /// Unique identifier for the user.
     /// String format to follow the school's user ID format.
@@ -44,6 +47,7 @@ pub struct User {
 #[derive(
     Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize, utoipa::ToSchema,
 )]
+#[serde(rename_all = "camelCase")]
 pub enum UserRole {
     /// Represents a student user
     /// with limited access to the system.

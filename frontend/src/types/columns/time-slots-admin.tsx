@@ -30,7 +30,7 @@ export function timeSlotAdminColumns(
       },
     },
     {
-      accessorKey: "start_time",
+      accessorKey: "startTime",
       header: ({ column }) => {
         return (
           <DataTableColumnHeader column={column} title="Start Time" />
@@ -38,7 +38,7 @@ export function timeSlotAdminColumns(
       },
     },
     {
-      accessorKey: "end_time",
+      accessorKey: "endTime",
       header: ({ column }) => {
         return (
           <DataTableColumnHeader column={column} title="End Time" />
@@ -46,9 +46,9 @@ export function timeSlotAdminColumns(
       },
     },
     {
-      accessorKey: "student_bookable",
+      accessorKey: "studentBookable",
       cell: ({ row }) => {
-        const isBookable = row.getValue("student_bookable") as boolean;
+        const isBookable = row.getValue("studentBookable") as boolean;
         return (
           <div className="flex items-center">
             <Checkbox
@@ -65,8 +65,8 @@ export function timeSlotAdminColumns(
       },
     },
     {
-      accessorKey: "created_at",
-      cell: ({ row }) => new Date(row.getValue("created_at")).toLocaleDateString(),
+      accessorKey: "createdAt",
+      cell: ({ row }) => new Date(row.getValue("createdAt")).toLocaleDateString(),
       header: ({ column }) => {
         return (
           <DataTableColumnHeader column={column} title="Created At" />
@@ -74,8 +74,8 @@ export function timeSlotAdminColumns(
       },
     },
     {
-      accessorKey: "updated_at",
-      cell: ({ row }) => new Date(row.getValue("updated_at")).toLocaleDateString(),
+      accessorKey: "updatedAt",
+      cell: ({ row }) => new Date(row.getValue("updatedAt")).toLocaleDateString(),
       header: ({ column }) => {
         return (
           <DataTableColumnHeader column={column} title="Updated At" />
@@ -97,7 +97,7 @@ export function timeSlotAdminColumns(
             <DropdownMenuContent align="end">
               <DropdownMenuItem onClick={(e) => {
                 e.preventDefault();
-                const newBookableStatus = !room.student_bookable;
+                const newBookableStatus = !room.studentBookable;
                 onChangeStudentBookable(room.id, newBookableStatus);
               }}>
                 Toggle Student Bookable

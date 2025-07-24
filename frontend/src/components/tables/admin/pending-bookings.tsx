@@ -50,7 +50,7 @@ export default function PendingBookings() {
       ) : (
         <DataTableSortedPaginated
           columns={bookingAdminColumns}
-          data={data.filter((x) => x.status === "Pending")}
+          data={data.filter((x) => x.status === "pending")}
           pageIndex={pageIndex}
           pageSize={pageSize}
           pageCount={Math.ceil(data.length / pageSize)}

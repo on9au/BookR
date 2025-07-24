@@ -3,6 +3,7 @@ use chrono::NaiveDate;
 
 /// Booking Student DTO.
 #[derive(Debug, serde::Serialize, utoipa::ToSchema)]
+#[serde(rename_all = "camelCase")]
 pub struct BookingStudent {
     /// Unique identifier for the booking as an integer
     pub id: i64,
@@ -18,6 +19,7 @@ pub struct BookingStudent {
 
 /// Detailed Booking DTO for specific booking information.
 #[derive(Debug, serde::Serialize, utoipa::ToSchema)]
+#[serde(rename_all = "camelCase")]
 pub struct BookingDetailedStudent {
     /// Unique identifier for the booking as an integer
     pub id: i64,
@@ -35,6 +37,7 @@ pub struct BookingDetailedStudent {
 
 /// Booking Status enum DTO
 #[derive(Debug, serde::Serialize, utoipa::ToSchema)]
+#[serde(rename_all = "camelCase")]
 pub enum BookingStatus {
     /// Booking is pending approval
     Pending,
@@ -50,6 +53,7 @@ pub enum BookingStatus {
 
 /// Booking Details DTO
 #[derive(Debug, serde::Serialize, utoipa::ToSchema)]
+#[serde(rename_all = "camelCase")]
 #[serde(tag = "type", content = "data")]
 pub enum BookingDetails {
     /// Details for student bookings
@@ -60,6 +64,7 @@ pub enum BookingDetails {
 
 /// Student bookings. Only applies for all status except `AdminBlockout`.
 #[derive(Debug, serde::Serialize, serde::Deserialize, utoipa::ToSchema)]
+#[serde(rename_all = "camelCase")]
 pub struct BookingDetailsStudent {
     /// Purpose of the booking
     pub purpose: String,
@@ -71,6 +76,7 @@ pub struct BookingDetailsStudent {
 
 /// Admin blockout bookings. Only applies for `AdminBlockout` status.
 #[derive(Debug, serde::Serialize, serde::Deserialize, utoipa::ToSchema)]
+#[serde(rename_all = "camelCase")]
 pub struct BookingDetailsAdminBlockout {
     /// The reason for the admin blockout
     pub reason: String,
@@ -78,6 +84,7 @@ pub struct BookingDetailsAdminBlockout {
 
 /// Create Booking for Student DTO
 #[derive(Debug, serde::Deserialize, utoipa::ToSchema)]
+#[serde(rename_all = "camelCase")]
 pub struct CreateBookingStudent {
     /// The ID of the temporary lock
     pub lock_id: i64,
@@ -87,6 +94,7 @@ pub struct CreateBookingStudent {
 
 /// Booking query parameters for pagination and sorting.
 #[derive(Debug, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct BookingQuery {
     /// Page number for pagination, 0-based indexing.
     pub page: Option<u64>,

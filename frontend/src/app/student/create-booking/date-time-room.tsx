@@ -108,9 +108,9 @@ export default function DateTimeRoomSelect() {
 
     if (timeQuery.data) {
       const options = timeQuery.data.map((slot) => ({
-        value: slot.time_slot.id.toString(),
-        label: slot.time_slot.name,
-        disabled: slot.available === "Unavailable" || !slot.time_slot.student_bookable,
+        value: slot.timeSlot.id.toString(),
+        label: slot.timeSlot.name,
+        disabled: slot.available === "unavailable" || !slot.timeSlot.studentBookable,
       }));
       setTimeOptions(options);
     } else {
@@ -131,7 +131,7 @@ export default function DateTimeRoomSelect() {
       const options = roomQuery.data.map((room) => ({
         label: room.room.name,
         value: room.room.id.toString(),
-        disabled: room.available === "Unavailable",
+        disabled: room.available === "unavailable",
       }));
       setRoomOptions(options);
     } else {
@@ -142,13 +142,13 @@ export default function DateTimeRoomSelect() {
   const handleTimeChange = (option: ComboBoxOption | null) => {
     const selected = timeOptions.find(o => o.value === option?.value)
     if (selected) {
-      // could enrich this with full time_slot object if needed
+      // could enrich this with full timeSlot object if needed
       setTime({
         id: parseInt(selected.value),
         name: selected.label,
-        start_time: "",
-        end_time: "",
-        student_bookable: true,
+        startTime: "",
+        endTime: "",
+        studentBookable: true,
       })
     } else {
       setTime(undefined)
@@ -170,7 +170,7 @@ export default function DateTimeRoomSelect() {
   // Handle form submission
   const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    createTempLock.mutate({ body: { date: dateStr ?? "", room_id: room?.id ?? 0, time_id: time?.id ?? 0 } });
+    createTempLock.mutate({ body: { date: dateStr ?? "", roomId: room?.id ?? 0, timeId: time?.id ?? 0 } });
   }
 
   return (

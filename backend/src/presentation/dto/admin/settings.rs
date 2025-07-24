@@ -2,6 +2,7 @@
 
 /// Admin Settings
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize, utoipa::ToSchema)]
+#[serde(rename_all = "camelCase")]
 pub struct AdminSettings {
     /// Maximum number of bookings allowed per week
     pub max_bookings_per_week: Option<i64>,

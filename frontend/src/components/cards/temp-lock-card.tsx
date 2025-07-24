@@ -23,7 +23,7 @@ export default function TempLockDetailsCard({ lock }: { lock: ApiTemporaryLock }
 
         <div>
           <div className="text-muted-foreground">Time:</div>
-          <div className="font-medium">{lock.time_slot.name}</div>
+          <div className="font-medium">{lock.timeSlot.name}</div>
         </div>
 
         <div>

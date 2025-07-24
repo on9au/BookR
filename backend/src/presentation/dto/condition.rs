@@ -2,6 +2,7 @@
 
 /// Condition DTO for students.
 #[derive(Debug, Clone, serde::Serialize, utoipa::ToSchema)]
+#[serde(rename_all = "camelCase")]
 pub struct ConditionStudent {
     /// The ID of the condition.
     pub id: i64,

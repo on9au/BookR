@@ -16,7 +16,7 @@ export default function BookingDetailsCard({
         </CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-6">
-        {booking.details.type === "AdminBlockout" ? (
+        {booking.details.type === "adminBlockout" ? (
           <>
             <div>
               <div className="text-muted-foreground">Blockout Reason:</div>
@@ -25,7 +25,7 @@ export default function BookingDetailsCard({
               </div>
             </div>
           </>
-        ) : booking.details.type === "Student" ? (
+        ) : booking.details.type === "student" ? (
           <>
             <div>
               <div className="text-muted-foreground">Purpose:</div>
