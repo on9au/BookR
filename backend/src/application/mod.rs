@@ -15,6 +15,9 @@ mod temporary_lock;
 mod time_slot;
 mod user;
 
+#[cfg(test)]
+mod booking_test;
+
 pub use auth::*;
 pub use availability::*;
 pub use booking::*;
