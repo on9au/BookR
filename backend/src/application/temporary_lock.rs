@@ -536,7 +536,6 @@ mod tests {
     async fn cannot_create_if_weekly_quota_exceeded(pool: PgPool) {
         let (service, user_repo, room_id, time_id) = make_service(pool.clone()).await;
         let user = make_user(user_repo.clone(), "WEEKQUOTA".into()).await;
-        let today = chrono::Utc::now().date_naive();
 
         let settings_repo = SettingsRepository::new(pool);
         settings_repo
@@ -553,12 +552,26 @@ mod tests {
             .await
             .unwrap();
 
+        // tuesday 22nd jul 2025
+        let a_day = chrono::NaiveDate::from_ymd_opt(2025, 7, 22).unwrap();
+
         let _first = service
-            .create_temporary_lock(&user, today.into(), time_id, room_id)
+            .create_temporary_lock(&user, a_day.into(), time_id, room_id)
             .await;
 
+        // wednesday
+        let _second = service
+            .create_temporary_lock(&user, a_day.succ_opt().unwrap().into(), time_id, room_id)
+            .await;
+
+        // wednesday
         let result = service
-            .create_temporary_lock(&user, today.succ_opt().unwrap().into(), time_id, room_id)
+            .create_temporary_lock(
+                &user,
+                a_day.succ_opt().unwrap().succ_opt().unwrap().into(),
+                time_id,
+                room_id,
+            )
             .await;
 
         assert!(matches!(
