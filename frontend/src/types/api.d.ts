@@ -1164,7 +1164,12 @@ export type $defs = Record<string, never>;
 export interface operations {
     get_bookings: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Page number for pagination, 0-based indexing */
+                page?: number;
+                /** @description Number of items per page, default to 10 */
+                limit?: number;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -2934,10 +2939,10 @@ export interface operations {
     get_bookings: {
         parameters: {
             query?: {
-                /** @description Page number for pagination, 1-based indexing */
+                /** @description Page number for pagination, 0-based indexing */
                 page?: number;
                 /** @description Number of items per page, default to 10 */
-                per_page?: number;
+                limit?: number;
             };
             header?: never;
             path?: never;

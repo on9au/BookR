@@ -12,7 +12,7 @@ use crate::{
     application::AuthSession,
     domain,
     error::{AppError, ErrorResponse},
-    presentation::dto::{self, PaginationParams},
+    presentation::dto,
     state::AppState,
     utils::{clamp_pagination, collect_unique_ids},
 };
@@ -22,8 +22,8 @@ use crate::{
     path = "/bookings",
     description = "Get all bookings for the authenticated user",
     params(
-        ("page" = Option<u64>, Query, description = "Page number for pagination, 1-based indexing"),
-        ("per_page" = Option<u64>, Query, description = "Number of items per page, default to 10")
+        ("page" = Option<u64>, Query, description = "Page number for pagination, 0-based indexing"),
+        ("limit" = Option<u64>, Query, description = "Number of items per page, default to 10"),
     ),
     responses(
         (status = 200, description = "List of bookings", body = [dto::BookingStudent]),
@@ -39,7 +39,7 @@ use crate::{
 pub async fn get_bookings(
     State(app_state): State<AppState>,
     auth_session: AuthSession,
-    Query(pagination): Query<PaginationParams>,
+    Query(pagination): Query<dto::BookingQuery>,
 ) -> Result<Json<Vec<dto::BookingStudent>>, AppError> {
     // Get the user from the session
     let user = auth_session.user.ok_or(AppError::Unauthorized)?;

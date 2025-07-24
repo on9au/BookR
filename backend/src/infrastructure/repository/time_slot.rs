@@ -10,8 +10,6 @@ use crate::{
     infrastructure::{models, services::availability_cache::AvailabilityCacheService},
 };
 
-use super::QueryOptions;
-
 /// Time slot repository struct.
 ///
 /// This struct is responsible for interacting with the time slots table in the database.

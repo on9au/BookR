@@ -21,6 +21,30 @@
         ],
         "description": "Get all bookings",
         "operationId": "get_bookings",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Page number for pagination, 0-based indexing",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Number of items per page, default to 10",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 0
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "List of bookings",
@@ -2126,7 +2150,7 @@
           {
             "name": "page",
             "in": "query",
-            "description": "Page number for pagination, 1-based indexing",
+            "description": "Page number for pagination, 0-based indexing",
             "required": false,
             "schema": {
               "type": "integer",
@@ -2135,7 +2159,7 @@
             }
           },
           {
-            "name": "per_page",
+            "name": "limit",
             "in": "query",
             "description": "Number of items per page, default to 10",
             "required": false,

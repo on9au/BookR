@@ -84,3 +84,12 @@ pub struct CreateBookingStudent {
     /// The booking details
     pub details: BookingDetailsStudent,
 }
+
+/// Booking query parameters for pagination and sorting.
+#[derive(Debug, serde::Deserialize)]
+pub struct BookingQuery {
+    /// Page number for pagination, 0-based indexing.
+    pub page: Option<u64>,
+    /// Number of items per page, default to 10
+    pub limit: Option<u64>,
+}

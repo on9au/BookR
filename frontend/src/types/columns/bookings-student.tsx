@@ -1,9 +1,10 @@
 import BookingStatusBadge from "@/components/booking-status-badge";
 import { Button } from "@/components/ui/button";
+import { DataTableColumnHeader } from "@/components/ui/data-table-column-header";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import type { components } from "@/types/api";
 import type { ColumnDef } from "@tanstack/react-table";
-import { ArrowUpDown, MoreHorizontal } from "lucide-react";
+import { MoreHorizontal } from "lucide-react";
 import { Link } from "react-router";
 
 export const bookingStudentColumns: ColumnDef<components["schemas"]["BookingStudent"]>[] = [
@@ -12,27 +13,33 @@ export const bookingStudentColumns: ColumnDef<components["schemas"]["BookingStud
     cell: ({ row }) => new Date(row.getValue("date")).toLocaleDateString(),
     header: ({ column }) => {
       return (
-        <Button
-          variant="ghost"
-          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-        >
-          Date
-          <ArrowUpDown className="ml-2 h-4 w-4" />
-        </Button >
+        <DataTableColumnHeader column={column} title="Date" />
       )
     }
   },
   {
     accessorKey: "time_slot_name",
-    header: "Time",
+    header: ({ column }) => {
+      return (
+        <DataTableColumnHeader column={column} title="Time" />
+      )
+    }
   },
   {
     accessorKey: "room_name",
-    header: "Room",
+    header: ({ column }) => {
+      return (
+        <DataTableColumnHeader column={column} title="Room" />
+      )
+    }
   },
   {
     accessorKey: "status",
-    header: "Status",
+    header: ({ column }) => {
+      return (
+        <DataTableColumnHeader column={column} title="Status" />
+      )
+    },
     cell: ({ row }) => {
       const status = row.original.status
 

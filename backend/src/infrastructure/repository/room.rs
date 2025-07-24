@@ -9,8 +9,6 @@ use crate::{
     infrastructure::{models, services::availability_cache::AvailabilityCacheService},
 };
 
-use super::QueryOptions;
-
 /// Room repository struct.
 ///
 /// This struct is responsible for interacting with the rooms table in the database.

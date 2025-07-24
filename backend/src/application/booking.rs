@@ -79,6 +79,8 @@ impl BookingService {
     pub async fn get_all_bookings_admin(
         &self,
         user: &domain::User,
+        offset: u64,
+        limit: u64,
     ) -> Result<Vec<domain::Booking>, AppError> {
         if !user.is_admin() {
             return Err(AppError::Forbidden);
@@ -86,7 +88,7 @@ impl BookingService {
 
         let bookings = self
             .booking_repo
-            .get_all(QueryOptions::new())
+            .get_all(QueryOptions::new().offset(offset).limit(limit))
             .await
             .map_repo_internal()?;
         Ok(bookings.into_iter().map(Into::into).collect())

@@ -11,6 +11,13 @@ export default function UpcomingBookings() {
   const { data, error, isLoading } = $api.useQuery(
     "get",
     "/bookings",
+    {
+      params: {
+        query: {
+          limit: 5, // Limit to 5 bookings
+        }
+      }
+    }
   )
 
   // Toast on error

@@ -3,16 +3,32 @@ import { toast } from "sonner";
 import TableSkeleton from "../table-skeleton";
 import NoBookingsStudent from "./no-bookings";
 import { bookingStudentColumns } from "@/types/columns/bookings-student";
-import { DataTableSorted } from "@/components/ui/data-table-sorted";
+import { DataTableSortedPaginated } from "@/components/ui/data-table-sorted-paginated";
+import { useState } from "react";
 
 // Student all bookings table component
 // Contains pagination and sorting controls
-// TODO: actually implement pagination and sorting
 export default function BookingHistory() {
+  const [pageIndex, setPageIndex] = useState(0)
+  const [pageSize, setPageSize] = useState(10)
+
   const { data, error, isLoading } = $api.useQuery(
     "get",
     "/bookings",
+    {
+      params: {
+        query: {
+          page: pageIndex,
+          limit: pageSize,
+        },
+      }
+    },
   )
+
+  const onPaginationChange = (index: number, size: number) => {
+    setPageIndex(index)
+    setPageSize(size)
+  }
 
   // Toast on error
   if (error) {
@@ -33,7 +49,15 @@ export default function BookingHistory() {
           Error loading bookings: {error?.error || "An unexpected error occurred."}
         </div>
       ) : (
-        <DataTableSorted columns={bookingStudentColumns} data={data} noResults={NoBookingsStudent()} />
+        <DataTableSortedPaginated
+          columns={bookingStudentColumns}
+          data={data}
+          pageIndex={pageIndex}
+          pageSize={pageSize}
+          pageCount={Math.ceil(data.length / pageSize)}
+          onPaginationChange={onPaginationChange}
+          noResults={NoBookingsStudent()}
+        />
       )}
     </>
   )

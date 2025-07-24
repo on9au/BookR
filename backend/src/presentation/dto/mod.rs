@@ -21,12 +21,3 @@ pub use health::*;
 pub use room::*;
 pub use temporary_lock::*;
 pub use time_slot::*;
-
-/// Pagination parameters for API endpoints.
-#[derive(Debug, serde::Deserialize)]
-pub struct PaginationParams {
-    /// Page number for pagination, 1-based indexing.
-    pub page: Option<u64>,
-    /// Number of items per page, default to 10
-    pub per_page: Option<u64>,
-}

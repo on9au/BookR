@@ -4,7 +4,7 @@ use std::collections::HashMap;
 
 use axum::{
     Json,
-    extract::{Path, State},
+    extract::{Path, Query, State},
     http::StatusCode,
 };
 
@@ -14,13 +14,17 @@ use crate::{
     error::{AppError, ErrorResponse},
     presentation::dto,
     state::AppState,
-    utils::collect_unique_ids,
+    utils::{clamp_pagination, collect_unique_ids},
 };
 
 #[utoipa::path(
     get,
     path = "/admin/bookings",
     description = "Get all bookings",
+    params(
+        ("page" = Option<u64>, Query, description = "Page number for pagination, 0-based indexing"),
+        ("limit" = Option<u64>, Query, description = "Number of items per page, default to 10"),
+    ),
     responses(
         (status = 200, description = "List of bookings", body = [dto::BookingAdmin]),
         (status = 401, description = "Unauthorized", body = ErrorResponse),
@@ -35,13 +39,17 @@ use crate::{
 pub async fn get_bookings(
     auth_session: AuthSession,
     State(app_state): State<AppState>,
+    Query(pagination): Query<dto::BookingQuery>,
 ) -> Result<Json<Vec<dto::BookingAdmin>>, AppError> {
     let user = auth_session.require_admin()?;
+
+    // Clamp pagination parameters
+    let (per_page, offset) = clamp_pagination(&pagination);
 
     // Fetch bookings
     let bookings = app_state
         .booking_service
-        .get_all_bookings_admin(user)
+        .get_all_bookings_admin(user, offset, per_page)
         .await?;
 
     // Get all room IDs referenced in the bookings

@@ -194,6 +194,7 @@ impl BookingRepository {
                 updated_at
             FROM bookings
             WHERE user_id = $1
+            ORDER BY date DESC
             LIMIT $2 OFFSET $3
             "#,
             user_id.as_ref(),

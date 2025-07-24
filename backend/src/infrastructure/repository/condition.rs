@@ -4,8 +4,6 @@
 
 use crate::infrastructure::models;
 
-use super::QueryOptions;
-
 /// Condition repository struct.
 ///
 /// This struct is responsible for interacting with the conditions table in the database.
