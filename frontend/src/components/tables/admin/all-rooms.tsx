@@ -8,7 +8,6 @@ import { useDeleteRoom } from "@/hooks/use-room";
 
 // Admin all rooms table component
 // Contains pagination and sorting controls
-// TODO: actually implement pagination and sorting
 export default function AllRooms() {
   const deleteRoom = useDeleteRoom();
   const { data, error, isLoading } = $api.useQuery(

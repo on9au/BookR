@@ -3,14 +3,31 @@ import { toast } from "sonner";
 import TableSkeleton from "../table-skeleton";
 import { bookingAdminColumns } from "@/types/columns/bookings-admin";
 import NoBookingsAdmin from "./no-bookings";
-import { DataTableSorted } from "@/components/ui/data-table-sorted";
+import { DataTableSortedPaginated } from "@/components/ui/data-table-sorted-paginated";
+import { useState } from "react";
 
 // Admin upcoming bookings table component
 export default function PendingBookings() {
+  const [pageIndex, setPageIndex] = useState(0)
+  const [pageSize, setPageSize] = useState(10)
+
   const { data, error, isLoading } = $api.useQuery(
     "get",
     "/admin/bookings",
+    {
+      params: {
+        query: {
+          page: pageIndex,
+          limit: pageSize,
+        },
+      }
+    },
   )
+
+  const onPaginationChange = (index: number, size: number) => {
+    setPageIndex(index)
+    setPageSize(size)
+  }
 
   // Toast on error
   if (error) {
@@ -31,7 +48,16 @@ export default function PendingBookings() {
           Error loading bookings: {error?.error || "An unexpected error occurred."}
         </div>
       ) : (
-        <DataTableSorted columns={bookingAdminColumns} data={data} noResults={NoBookingsAdmin()} />
+        <DataTableSortedPaginated
+          columns={bookingAdminColumns}
+          data={data.filter((x) => x.status === "Pending")}
+          pageIndex={pageIndex}
+          pageSize={pageSize}
+          pageCount={Math.ceil(data.length / pageSize)}
+          onPaginationChange={onPaginationChange}
+
+          noResults={NoBookingsAdmin()}
+        />
       )}
     </>
   )

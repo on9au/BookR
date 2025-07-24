@@ -8,7 +8,6 @@ import NoConditionsAdmin from "./no-conditions";
 
 // Admin all conditions table component
 // Contains pagination and sorting controls
-// TODO: actually implement pagination and sorting
 export default function AllConditions() {
   const deleteCondition = useDeleteCondition();
   const moveConditionUp = useMoveConditionUp();

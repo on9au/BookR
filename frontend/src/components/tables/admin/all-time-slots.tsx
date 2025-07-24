@@ -8,7 +8,6 @@ import { timeSlotAdminColumns } from "@/types/columns/time-slots-admin";
 
 // Admin all time slots table component
 // Contains pagination and sorting controls
-// TODO: actually implement pagination and sorting
 export default function AllTimeSlots() {
   const deleteTimeSlot = useDeleteTimeSlot();
   const changeTimeSlotBookable = useChangeTimeSlotBookable();
