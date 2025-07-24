@@ -53,10 +53,15 @@ impl BookingService {
     pub async fn get_user_bookings(
         &self,
         user: &domain::User,
+        offset: u64,
+        limit: u64,
     ) -> Result<Vec<domain::Booking>, AppError> {
         Ok(self
             .booking_repo
-            .get_all_by_user_id(user.id.as_str())
+            .get_all_by_user_id(
+                user.id.as_str(),
+                QueryOptions::new().offset(offset).limit(limit),
+            )
             .await
             .map_repo_internal()?
             .into_iter()

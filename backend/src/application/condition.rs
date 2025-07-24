@@ -3,7 +3,7 @@
 use crate::{
     domain::{self},
     error::{AppError, RepoInternalExt, RepoOptionExt, RepoResultExt},
-    infrastructure::repository::{ConditionRepository, QueryOptions},
+    infrastructure::repository::ConditionRepository,
 };
 use std::sync::Arc;
 
@@ -35,11 +35,7 @@ impl ConditionService {
     /// # Errors
     /// Returns an error if the database operation fails.
     pub async fn get_all_conditions(&self) -> Result<Vec<domain::Condition>, AppError> {
-        let conditions = self
-            .condition_repo
-            .get_all(QueryOptions::new())
-            .await
-            .map_repo_internal()?;
+        let conditions = self.condition_repo.get_all().await.map_repo_internal()?;
         Ok(conditions.into_iter().map(Into::into).collect())
     }
 

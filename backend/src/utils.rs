@@ -2,6 +2,8 @@
 
 use std::collections::HashSet;
 
+use crate::presentation::dto::PaginationParams;
+
 /// Utility function to collect unique IDs from a slice of items.
 ///
 /// # Arguments
@@ -21,4 +23,20 @@ where
         .map(get_id)
         .filter(|id| seen.insert(id.clone()))
         .collect()
+}
+
+/// Utility function to clamp pagination parameters.
+///
+/// # Arguments
+/// - `pagination` - Pagination parameters
+///
+/// # Returns
+/// (`limit`, `offset`) where
+/// - `limit` is the clamped number of items per page,
+/// - `offset` is the calculated offset for database queries.
+pub(crate) fn clamp_pagination(pagination: &PaginationParams) -> (u64, u64) {
+    let page = pagination.page.unwrap_or(1).max(1);
+    let limit = pagination.per_page.unwrap_or(10).clamp(1, 100);
+    let offset = (page - 1) * limit;
+    (limit, offset)
 }

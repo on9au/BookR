@@ -5,7 +5,7 @@ use std::{collections::HashMap, sync::Arc};
 use crate::{
     domain,
     error::{AppError, RepoInternalExt, RepoOptionExt, RepoResultExt},
-    infrastructure::repository::{QueryOptions, RoomRepository},
+    infrastructure::repository::RoomRepository,
 };
 
 /// Room service struct.
@@ -38,7 +38,7 @@ impl RoomService {
     pub async fn get_all_rooms(&self) -> Result<Vec<domain::Room>, AppError> {
         Ok(self
             .room_repo
-            .get_all(QueryOptions::default())
+            .get_all()
             .await
             .map_repo_internal()?
             .into_iter()

@@ -6,7 +6,7 @@ use crate::{
     domain,
     error::{AppError, RepoInternalExt},
     infrastructure::{
-        repository::{QueryOptions, RoomRepository, TimeSlotRepository},
+        repository::{RoomRepository, TimeSlotRepository},
         services::{
             availability_cache::AvailabilityCacheService,
             availability_query::AvailabilityQueryService,
@@ -130,7 +130,7 @@ impl AvailabilityService {
         // Get all available time slots mapped to their availability status.
         let available_time_slots_map: Vec<(domain::TimeSlot, domain::AvailabilityStatus)> = self
             .time_slot_repository
-            .get_all(QueryOptions::new()) // Get all time slots
+            .get_all() // Get all time slots
             .await
             .map_repo_internal()?
             .into_iter()
@@ -182,7 +182,7 @@ impl AvailabilityService {
         // Get all rooms mapped to their availability status.
         let available_rooms_map: Vec<(domain::Room, domain::AvailabilityStatus)> = self
             .room_repository
-            .get_all(QueryOptions::new()) // Get all rooms
+            .get_all() // Get all rooms
             .await
             .map_repo_internal()?
             .into_iter()

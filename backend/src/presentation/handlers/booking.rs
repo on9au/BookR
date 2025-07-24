@@ -4,7 +4,7 @@ use std::collections::HashMap;
 
 use axum::{
     Json,
-    extract::{Path, State},
+    extract::{Path, Query, State},
     http::StatusCode,
 };
 
@@ -12,15 +12,19 @@ use crate::{
     application::AuthSession,
     domain,
     error::{AppError, ErrorResponse},
-    presentation::dto,
+    presentation::dto::{self, PaginationParams},
     state::AppState,
-    utils::collect_unique_ids,
+    utils::{clamp_pagination, collect_unique_ids},
 };
 
 #[utoipa::path(
     get,
     path = "/bookings",
     description = "Get all bookings for the authenticated user",
+    params(
+        ("page" = Option<u64>, Query, description = "Page number for pagination, 1-based indexing"),
+        ("per_page" = Option<u64>, Query, description = "Number of items per page, default to 10")
+    ),
     responses(
         (status = 200, description = "List of bookings", body = [dto::BookingStudent]),
         (status = 401, description = "Unauthorized", body = ErrorResponse),
@@ -35,12 +39,19 @@ use crate::{
 pub async fn get_bookings(
     State(app_state): State<AppState>,
     auth_session: AuthSession,
+    Query(pagination): Query<PaginationParams>,
 ) -> Result<Json<Vec<dto::BookingStudent>>, AppError> {
     // Get the user from the session
     let user = auth_session.user.ok_or(AppError::Unauthorized)?;
 
+    // Clamp pagination parameters
+    let (per_page, offset) = clamp_pagination(&pagination);
+
     // Fetch bookings for the user
-    let bookings = app_state.booking_service.get_user_bookings(&user).await?;
+    let bookings = app_state
+        .booking_service
+        .get_user_bookings(&user, offset, per_page)
+        .await?;
 
     // Get all room IDs referenced in the bookings
     let room_ids: Vec<domain::RoomId> = collect_unique_ids(&bookings, |b| b.room_id);

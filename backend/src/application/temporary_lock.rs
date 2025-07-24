@@ -63,104 +63,22 @@ impl TemporaryLockService {
         time_id: domain::TimeId,
         room_id: domain::RoomId,
     ) -> Result<domain::TemporaryLock, AppError> {
-        let settings: domain::SystemSettings = self.settings_service.get().await?;
+        let settings = self.settings_service.get().await?;
 
-        // Check if the date is too far in the future.
-        if settings.is_date_too_far_in_future(date.into()) {
-            warn!(
-                "User {} attempted to create a temporary lock for date {}, time {}, and room {} but the date is too far in the future.",
-                user.id, date, time_id, room_id
-            );
-            return Err(AppError::TemporaryLockDateTooFarInFuture);
-        }
+        // validate
+        Self::validate_date_not_too_far(date, &settings)?;
+        self.validate_no_active_locks(date, time_id, room_id)
+            .await?;
+        self.validate_no_active_bookings(date, time_id, room_id)
+            .await?;
+        self.validate_user_limits(user, date, &settings).await?;
 
-        // Check the lock repository for existing, non expired locks.
-        // One return here since there can only be one lock per date, time, and room.
-        let existing_locks: Vec<domain::TemporaryLock> = self
-            .temporary_lock_repo
-            .get_by_date_time_and_room(date.into(), time_id.into(), room_id.into())
-            .await
-            .map_repo_internal()?
-            .into_iter()
-            .map(Into::into)
-            .collect();
+        // create
 
-        for lock in existing_locks {
-            // If a lock exists, check if it has expired.
-            // If it has, we can proceed to create a new lock.
-            if !lock.has_expired() {
-                warn!(
-                    "User {} attempted to create a temporary lock for date {}, time {}, and room {} but a non-expired lock already exists.",
-                    user.id, date, time_id, room_id
-                );
-                return Err(AppError::TemporaryLockConflict);
-            }
-        }
-
-        // Check the booking repository for existing bookings.
-        // Vec here because we don't know if we have inactive bookings on the same date, time, and room.
-        let existing_bookings: Vec<domain::Booking> = self
-            .booking_repo
-            .get_all_by_date_time_and_room(date.into(), time_id.into(), room_id.into())
-            .await
-            .map_repo_internal()?
-            .into_iter()
-            .map(Into::into)
-            .collect();
-
-        for booking in existing_bookings {
-            // If a booking exists, check if it is active.
-            if booking.is_active() {
-                warn!(
-                    "User {} attempted to create a temporary lock for date {}, time {}, and room {} but an active booking already exists: {:?}",
-                    user.id, date, time_id, room_id, booking,
-                );
-                return Err(AppError::TemporaryLockConflict);
-            }
-        }
-
-        // Check if the user has reached the maximum bookings per week.
-        if let Some(max_bookings_per_week) = settings.max_bookings_per_week {
-            if max_bookings_per_week > 0 {
-                let count_bookings_this_week = self
-                    .booking_repo
-                    .get_active_bookings_count_in_same_week(user.id.to_string(), date.into())
-                    .await
-                    .map_repo_internal()?;
-
-                if count_bookings_this_week >= max_bookings_per_week {
-                    warn!(
-                        "User {} attempted to create a temporary lock for date {}, time {}, and room {} but has reached the maximum bookings per week: {}",
-                        user.id, date, time_id, room_id, count_bookings_this_week
-                    );
-                    return Err(AppError::TemporaryLockWeeklyLimitExceeded);
-                }
-            }
-        }
-        // Check if the user has reached the maximum bookings per day.
-        if let Some(max_bookings_per_day) = settings.max_bookings_per_day {
-            if max_bookings_per_day > 0 {
-                let count_bookings_today = self
-                    .booking_repo
-                    .get_active_bookings_count_in_date(user.id.to_string(), date.into())
-                    .await
-                    .map_repo_internal()?;
-
-                if count_bookings_today >= max_bookings_per_day {
-                    warn!(
-                        "User {} attempted to create a temporary lock for date {}, time {}, and room {} but has reached the maximum bookings per day: {}",
-                        user.id, date, time_id, room_id, count_bookings_today
-                    );
-                    return Err(AppError::TemporaryLockDailyLimitExceeded);
-                }
-            }
-        }
-        // Get the duration for which the temporary lock should be valid from the settings service.
         let lock_duration = settings.temporary_lock_duration();
-
-        // Create a temporary lock in the repository.
         let expires_at = Utc::now() + lock_duration;
-        let lock: domain::CreateTemporaryLock = domain::CreateTemporaryLock {
+
+        let create_lock = domain::CreateTemporaryLock {
             id: None,
             user_id: user.id.clone(),
             room_id,
@@ -169,16 +87,14 @@ impl TemporaryLockService {
             expires_at: expires_at.into(),
         };
 
-        // Insert the lock into the repository.
         let lock_id: domain::LockId = self
             .temporary_lock_repo
-            .insert(lock.into())
+            .insert(create_lock.into())
             .await
             .map_repo_internal()?
             .into();
 
-        // Retrieve the newly created lock from the repository.
-        let lock: domain::TemporaryLock = self
+        let lock = self
             .temporary_lock_repo
             .get_by_id(lock_id.into())
             .await
@@ -186,6 +102,154 @@ impl TemporaryLockService {
             .into();
 
         Ok(lock)
+    }
+
+    /// Validate that the date is not too far in the future.
+    ///
+    /// # Arguments
+    /// - `date` - The date to validate.
+    /// - `settings` - The system settings containing the maximum allowed date in the future.
+    ///
+    /// # Returns
+    /// `Ok(())` if the date is valid, or an error if the date is too far in the future.
+    ///
+    /// # Errors
+    /// Returns `AppError::TemporaryLockDateTooFarInFuture` if the date exceeds the allowed limit.
+    fn validate_date_not_too_far(
+        date: domain::BookingDate,
+        settings: &domain::SystemSettings,
+    ) -> Result<(), AppError> {
+        if settings.is_date_too_far_in_future(date.into()) {
+            warn!("Date {} is too far in future.", date);
+            return Err(AppError::TemporaryLockDateTooFarInFuture);
+        }
+        Ok(())
+    }
+
+    /// Validate that there are no active locks for the given date, time, and room.
+    ///
+    /// # Arguments
+    /// - `date` - The date for which to check locks.
+    /// - `time_id` - The time slot for which to check locks.
+    /// - `room_id` - The ID of the room for which to check locks.
+    ///
+    /// # Returns
+    /// `Ok(())` if no active locks are found, or an error if an active lock exists.
+    ///
+    /// # Errors
+    /// Returns `AppError::TemporaryLockConflict` if an active lock is found for the specified
+    /// date, time, and room.
+    async fn validate_no_active_locks(
+        &self,
+        date: domain::BookingDate,
+        time_id: domain::TimeId,
+        room_id: domain::RoomId,
+    ) -> Result<(), AppError> {
+        let mut locks = self
+            .temporary_lock_repo
+            .get_by_date_time_and_room(date.into(), time_id.into(), room_id.into())
+            .await
+            .map_repo_internal()?
+            .into_iter()
+            .map(Into::into);
+
+        if locks.any(|lock: domain::TemporaryLock| !lock.has_expired()) {
+            warn!(
+                "Active lock already exists for date {}, time {}, room {}",
+                date, time_id, room_id
+            );
+            return Err(AppError::TemporaryLockConflict);
+        }
+
+        Ok(())
+    }
+
+    /// Validate that there are no active bookings for the given date, time, and room.
+    ///
+    /// # Arguments
+    /// - `date` - The date for which to check bookings.
+    /// - `time_id` - The time slot for which to check bookings.
+    /// - `room_id` - The ID of the room for which to check bookings.
+    ///
+    /// # Returns
+    /// `Ok(())` if no active bookings are found, or an error if an active booking exists.
+    ///
+    /// # Errors
+    /// Returns `AppError::TemporaryLockConflict` if an active booking is found for the specified
+    /// date, time, and room.
+    async fn validate_no_active_bookings(
+        &self,
+        date: domain::BookingDate,
+        time_id: domain::TimeId,
+        room_id: domain::RoomId,
+    ) -> Result<(), AppError> {
+        let mut bookings = self
+            .booking_repo
+            .get_all_by_date_time_and_room(date.into(), time_id.into(), room_id.into())
+            .await
+            .map_repo_internal()?
+            .into_iter()
+            .map(Into::into);
+
+        if bookings.any(|b: domain::Booking| b.is_active()) {
+            warn!(
+                "Active booking already exists for date {}, time {}, room {}",
+                date, time_id, room_id
+            );
+            return Err(AppError::TemporaryLockConflict);
+        }
+
+        Ok(())
+    }
+
+    /// Validate user limits for bookings.
+    ///
+    /// # Arguments
+    /// - `user` - The user for whom to validate limits.
+    /// - `date` - The date for which to validate limits.
+    /// - `settings` - The system settings containing the booking limits.
+    ///
+    /// # Returns
+    /// `Ok(())` if the user is within limits, or an error if limits are exceeded.
+    ///
+    /// # Errors
+    /// Returns `AppError::TemporaryLockWeeklyLimitExceeded` or `AppError::TemporaryLockDailyLimitExceeded`
+    /// if the user exceeds the weekly or daily booking limits, respectively.
+    async fn validate_user_limits(
+        &self,
+        user: &domain::User,
+        date: domain::BookingDate,
+        settings: &domain::SystemSettings,
+    ) -> Result<(), AppError> {
+        if let Some(limit) = settings.max_bookings_per_week {
+            if limit > 0 {
+                let count = self
+                    .booking_repo
+                    .get_active_bookings_count_in_same_week(user.id.to_string(), date.into())
+                    .await
+                    .map_repo_internal()?;
+                if count >= limit {
+                    warn!("User {} exceeded weekly limit ({}).", user.id, count);
+                    return Err(AppError::TemporaryLockWeeklyLimitExceeded);
+                }
+            }
+        }
+
+        if let Some(limit) = settings.max_bookings_per_day {
+            if limit > 0 {
+                let count = self
+                    .booking_repo
+                    .get_active_bookings_count_in_date(user.id.to_string(), date.into())
+                    .await
+                    .map_repo_internal()?;
+                if count >= limit {
+                    warn!("User {} exceeded daily limit ({}).", user.id, count);
+                    return Err(AppError::TemporaryLockDailyLimitExceeded);
+                }
+            }
+        }
+
+        Ok(())
     }
 
     /// Get a temporary lock by its ID.

@@ -26,9 +26,9 @@ pub(super) type Result<T> = std::result::Result<T, RepositoryError>;
 #[derive(Debug, Default)]
 pub struct QueryOptions {
     /// Optional limit for the number of results to return.
-    pub limit: Option<i64>,
+    pub limit: Option<u64>,
     /// Optional offset for pagination.
-    pub offset: Option<i64>,
+    pub offset: Option<u64>,
 }
 
 impl QueryOptions {
@@ -52,7 +52,7 @@ impl QueryOptions {
     /// # Returns
     /// A mutable reference to `self`.
     #[must_use]
-    pub const fn limit(&mut self, limit: i64) -> &mut Self {
+    pub const fn limit(mut self, limit: u64) -> Self {
         self.limit = Some(limit);
         self
     }
@@ -65,7 +65,7 @@ impl QueryOptions {
     /// # Returns
     /// A mutable reference to `self`.
     #[must_use]
-    pub const fn offset(&mut self, offset: i64) -> &mut Self {
+    pub const fn offset(mut self, offset: u64) -> Self {
         self.offset = Some(offset);
         self
     }

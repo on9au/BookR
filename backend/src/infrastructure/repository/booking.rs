@@ -155,8 +155,8 @@ impl BookingRepository {
             FROM bookings
             LIMIT $1 OFFSET $2
             "#,
-            options.limit,
-            options.offset,
+            options.limit.map(|l| l as i64),
+            options.offset.map(|l| l as i64).unwrap_or(0),
         )
         .fetch_all(&self.db)
         .await?;
@@ -177,6 +177,7 @@ impl BookingRepository {
     pub async fn get_all_by_user_id(
         &self,
         user_id: impl AsRef<str>,
+        options: QueryOptions,
     ) -> super::Result<Vec<models::Booking>> {
         let bookings = sqlx::query_as!(
             models::Booking,
@@ -193,8 +194,11 @@ impl BookingRepository {
                 updated_at
             FROM bookings
             WHERE user_id = $1
+            LIMIT $2 OFFSET $3
             "#,
-            user_id.as_ref()
+            user_id.as_ref(),
+            options.limit.map(|l| l as i64),
+            options.offset.map(|l| l as i64),
         )
         .fetch_all(&self.db)
         .await?;

@@ -209,7 +209,7 @@ impl ConditionRepository {
     ///
     /// # Errors
     /// Returns an error if the database operation fails.
-    pub async fn get_all(&self, options: QueryOptions) -> super::Result<Vec<models::Condition>> {
+    pub async fn get_all(&self) -> super::Result<Vec<models::Condition>> {
         let conditions = sqlx::query_as!(
             models::Condition,
             r#"
@@ -217,10 +217,7 @@ impl ConditionRepository {
             FROM conditions
             WHERE deleted_at IS NULL
             ORDER BY sort_order ASC, created_at ASC
-            LIMIT $1 OFFSET $2
             "#,
-            options.limit,
-            options.offset.unwrap_or(0),
         )
         .fetch_all(&self.db)
         .await?;

@@ -5,7 +5,7 @@ use std::{collections::HashMap, sync::Arc};
 use crate::{
     domain,
     error::{AppError, RepoInternalExt, RepoOptionExt, RepoResultExt},
-    infrastructure::repository::{QueryOptions, TimeSlotRepository},
+    infrastructure::repository::TimeSlotRepository,
 };
 
 /// Time slot service struct.
@@ -38,7 +38,7 @@ impl TimeSlotService {
     pub async fn get_all_time_slots(&self) -> Result<Vec<domain::TimeSlot>, AppError> {
         Ok(self
             .time_slot_repo
-            .get_all(QueryOptions::default())
+            .get_all()
             .await
             .map_repo_internal()?
             .into_iter()

@@ -95,8 +95,8 @@ impl UserRepository {
             FROM users
             LIMIT $1 OFFSET $2
             "#,
-            options.limit,
-            options.offset.unwrap_or(0),
+            options.limit.map(|l| l as i64),
+            options.offset.map(|l| l as i64).unwrap_or(0),
         )
         .fetch_all(&self.db)
         .await?;

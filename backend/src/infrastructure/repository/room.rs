@@ -273,17 +273,14 @@ impl RoomRepository {
     ///
     /// # Errors
     /// Returns an error if the database operation fails.
-    pub async fn get_all(&self, options: QueryOptions) -> super::Result<Vec<models::Room>> {
+    pub async fn get_all(&self) -> super::Result<Vec<models::Room>> {
         let rooms = sqlx::query_as!(
             models::Room,
             r#"
             SELECT *
             FROM rooms
             WHERE deleted_at IS NULL
-            LIMIT $1 OFFSET $2
             "#,
-            options.limit,
-            options.offset.unwrap_or(0),
         )
         .fetch_all(&self.db)
         .await?;
