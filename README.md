@@ -67,6 +67,16 @@ This will:
 - Start the frontend in development mode (hot reloading)
 - Run the backend in dev profile with `RUST_LOG=debug` for dev logging
 
+This will also seed the database with initial login credentials for a
+test admin user and a test student user. The credentials are:
+
+- Admin User:
+  - Username: `admin`
+  - Password: `admin`
+- Student User:
+  - Username: `student`
+  - Password: `student`
+
 ### For Preview Build
 
 (Release backend + Prod frontend)
