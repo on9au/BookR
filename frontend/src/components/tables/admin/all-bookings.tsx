@@ -25,6 +25,8 @@ export default function AllBookings() {
     },
   )
 
+  console.log("pagination", pageIndex, pageSize)
+
   const onPaginationChange = (index: number, size: number) => {
     setPageIndex(index)
     setPageSize(size)
