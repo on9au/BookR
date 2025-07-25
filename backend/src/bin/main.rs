@@ -15,7 +15,7 @@ async fn main() {
         tracing::error!(
             "Chain: \n{}",
             e.chain()
-                .map(|e| format!("  - {}", e))
+                .map(|e| format!("  - {e}"))
                 .collect::<Vec<_>>()
                 .join("\n")
         );

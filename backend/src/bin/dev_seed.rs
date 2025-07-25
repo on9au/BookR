@@ -37,11 +37,11 @@ async fn seed_database(_app_state: &AppState, db: &sqlx::PgPool) {
 
     // Insert into the database, ignoring errors (but logging them)
     if let Err(e) = user_repo.insert(example_student_user.into()).await {
-        eprintln!("Failed to insert student user: {}", e);
+        eprintln!("Failed to insert student user: {e}");
     }
 
     if let Err(e) = user_repo.insert(example_admin_user.into()).await {
-        eprintln!("Failed to insert admin user: {}", e);
+        eprintln!("Failed to insert admin user: {e}");
     }
 }
 

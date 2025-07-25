@@ -2,6 +2,8 @@
 //!
 //! Houses database queries and interactions related to the users table.
 
+#![allow(clippy::cast_possible_wrap)]
+
 use crate::{error::RepositoryError, infrastructure::models};
 
 use super::QueryOptions;
@@ -96,7 +98,7 @@ impl UserRepository {
             LIMIT $1 OFFSET $2
             "#,
             options.limit.map(|l| l as i64),
-            options.offset.map(|l| l as i64).unwrap_or(0),
+            options.offset.map_or(0, |l| l as i64),
         )
         .fetch_all(&self.db)
         .await?;

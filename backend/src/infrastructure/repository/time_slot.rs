@@ -53,6 +53,7 @@ impl TimeSlotRepository {
     ///
     /// # Errors
     /// Returns an error if the database operation fails.
+    #[allow(clippy::cognitive_complexity)]
     pub async fn insert(&self, time_slot: models::CreateTimeSlot) -> super::Result<i64> {
         if let Some(id) = time_slot.id {
             // Explicit id provided: enforce uniqueness

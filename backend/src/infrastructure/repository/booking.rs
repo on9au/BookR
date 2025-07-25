@@ -2,6 +2,8 @@
 //!
 //! Houses database queries and interactions related to the bookings table.
 
+#![allow(clippy::cast_possible_wrap)]
+
 use crate::{
     error::RepositoryError,
     infrastructure::{models, services::availability_cache::AvailabilityCacheService},
@@ -156,7 +158,7 @@ impl BookingRepository {
             LIMIT $1 OFFSET $2
             "#,
             options.limit.map(|l| l as i64),
-            options.offset.map(|l| l as i64).unwrap_or(0),
+            options.offset.map_or(0, |l| l as i64),
         )
         .fetch_all(&self.db)
         .await?;
