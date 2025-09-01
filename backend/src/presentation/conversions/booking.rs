@@ -105,6 +105,7 @@ impl From<dto::BookingSortKey> for domain::BookingSortKey {
         match key {
             dto::BookingSortKey::CreatedAt => Self::CreatedAt,
             dto::BookingSortKey::UpdatedAt => Self::UpdatedAt,
+            dto::BookingSortKey::Id => Self::Id,
             dto::BookingSortKey::Date => Self::Date,
             dto::BookingSortKey::TimeId => Self::TimeId,
             dto::BookingSortKey::UserId => Self::UserId,

@@ -109,6 +109,7 @@ pub enum WeekdayDto {
 
 /// Admin-facing filters for listing bookings (presentation layer),
 #[derive(Debug, Clone, Default, Deserialize, utoipa::IntoParams)]
+#[serde(rename_all = "camelCase")]
 #[allow(missing_docs)]
 pub struct AdminBookingQuery {
     pub offset: Option<u64>,

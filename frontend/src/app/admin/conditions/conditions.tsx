@@ -67,7 +67,7 @@ function NewConditionDialog() {
             <Button variant="outline">Cancel</Button>
           </DialogClose>
           <Button type="submit" disabled={createCondition.isPending} onClick={onSubmit}>
-            {createCondition.isPending ? "Creating..." : "Create Room"}
+            {createCondition.isPending ? "Creating..." : "Create Condition"}
           </Button>
         </DialogFooter>
       </DialogContent>

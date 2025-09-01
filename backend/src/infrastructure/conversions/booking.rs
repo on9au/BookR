@@ -125,6 +125,7 @@ impl From<domain::BookingSortKey> for models::BookingSortKey {
         match s {
             domain::BookingSortKey::CreatedAt => Self::CreatedAt,
             domain::BookingSortKey::UpdatedAt => Self::UpdatedAt,
+            domain::BookingSortKey::Id => Self::Id,
             domain::BookingSortKey::Date => Self::Date,
             domain::BookingSortKey::TimeId => Self::TimeId,
             domain::BookingSortKey::UserId => Self::UserId,

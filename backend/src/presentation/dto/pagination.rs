@@ -6,6 +6,7 @@ use serde::{Deserialize, Serialize};
 
 /// Offset Paginated ressponse for a list of itmes.
 #[derive(Debug, Serialize, utoipa::ToSchema)]
+#[serde(rename_all = "camelCase")]
 pub struct OffsetPageDto<T> {
     /// Items in the current page.
     pub items: Vec<T>,

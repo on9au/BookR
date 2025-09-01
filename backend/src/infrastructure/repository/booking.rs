@@ -13,8 +13,6 @@ use crate::{
     },
 };
 
-use super::QueryOptions;
-
 /// Booking repository struct.
 ///
 /// This struct is responsible for interacting with the bookings table in the database.
@@ -170,6 +168,8 @@ impl BookingRepository {
             (BookingSortKey::CreatedAt, SortDir::Asc) => "created_at ASC, id ASC",
             (BookingSortKey::UpdatedAt, SortDir::Desc) => "updated_at DESC, id DESC",
             (BookingSortKey::UpdatedAt, SortDir::Asc) => "updated_at ASC, id ASC",
+            (BookingSortKey::Id, SortDir::Desc) => "id DESC",
+            (BookingSortKey::Id, SortDir::Asc) => "id ASC",
             (BookingSortKey::Date, SortDir::Desc) => "date DESC, time_id DESC, id DESC",
             (BookingSortKey::Date, SortDir::Asc) => "date ASC, time_id ASC, id ASC",
             (BookingSortKey::TimeId, SortDir::Desc) => "time_id DESC, date DESC, id DESC",
@@ -198,17 +198,17 @@ impl BookingRepository {
         // - details_text_contains is matched against the JSONB text; consider a GIN index on details for performance.
         // - All optional predicates are kept in a single statement via "IS NULL OR ..."
         let items: Vec<models::Booking> = sqlx::query_as::<_, models::Booking>(&format!(
-            r#"
+            r"
         SELECT
-            id,
-            user_id,
-            room_id,
-            date,
-            time_id,
-            status        AS "status: _",
-            details       AS "details: _",
-            created_at,
-            updated_at
+                id,
+                user_id,
+                room_id,
+                date,
+                time_id,
+                status,
+                details,
+                created_at,
+                updated_at
         FROM bookings
         WHERE ($1::text      IS NULL OR user_id = $1)
           AND ($2::bigint    IS NULL OR room_id = $2)
@@ -218,12 +218,11 @@ impl BookingRepository {
           AND ($6::timestamptz IS NULL OR created_at <  $6)
           AND ($7::timestamptz IS NULL OR updated_at >= $7)
           AND ($8::timestamptz IS NULL OR updated_at <  $8)
-          AND ($9::text      IS NULL OR status = $9::booking_status)
+          AND ($9::booking_status      IS NULL OR status = $9::booking_status)
           AND ($10::text     IS NULL OR details::text ILIKE ('%' || $10 || '%'))
           AND ($11::bigint   IS NULL OR time_id = $11)
         ORDER BY {order_sql}
-        LIMIT $11 OFFSET $12
-        "#
+        "
         ))
         .bind(filters.user_id.clone())
         .bind(filters.room_id)
@@ -236,8 +235,6 @@ impl BookingRepository {
         .bind(filters.status) // or cast directly if you mapped a pg enum
         .bind(filters.details_text_contains.clone())
         .bind(filters.time_id)
-        .bind(limit)
-        .bind(offset)
         .fetch_all(&self.db)
         .await
         .map_err(RepositoryError::from)?;
@@ -255,7 +252,7 @@ impl BookingRepository {
               AND ($6::timestamptz IS NULL OR created_at <  $6)
               AND ($7::timestamptz IS NULL OR updated_at >= $7)
               AND ($8::timestamptz IS NULL OR updated_at <  $8)
-              AND ($9::text      IS NULL OR status = $9::booking_status)
+              AND ($9::booking_status      IS NULL OR status = $9::booking_status)
               AND ($10::text     IS NULL OR details::text ILIKE ('%' || $10 || '%'))
               AND ($11::bigint   IS NULL OR time_id = $11)
             ",
@@ -285,82 +282,6 @@ impl BookingRepository {
             offset: offset as u64,
             limit: limit as u64,
         })
-    }
-
-    /// Retrieves all bookings from the database.
-    ///
-    /// # Returns
-    /// A result containing a vector of all bookings.
-    ///
-    /// # Errors
-    /// Returns an error if the database operation fails.
-    pub async fn get_all(&self, options: QueryOptions) -> super::Result<Vec<models::Booking>> {
-        let bookings = sqlx::query_as!(
-            models::Booking,
-            r#"
-            SELECT 
-                id,
-                user_id,
-                room_id,
-                date,
-                time_id,
-                status as "status: _",
-                details as "details: _",
-                created_at,
-                updated_at
-            FROM bookings
-            LIMIT $1 OFFSET $2
-            "#,
-            options.limit.map(|l| l as i64),
-            options.offset.map_or(0, |l| l as i64),
-        )
-        .fetch_all(&self.db)
-        .await?;
-
-        Ok(bookings)
-    }
-
-    /// Retrieves all bookings for a specific user.
-    ///
-    /// # Arguments
-    /// - `user_id` - The ID of the user whose bookings are to be retrieved.
-    ///
-    /// # Returns
-    /// A result containing a vector of bookings for the specified user.
-    ///
-    /// # Errors
-    /// Returns an error if the database operation fails.
-    pub async fn get_all_by_user_id(
-        &self,
-        user_id: impl AsRef<str>,
-        options: QueryOptions,
-    ) -> super::Result<Vec<models::Booking>> {
-        let bookings = sqlx::query_as!(
-            models::Booking,
-            r#"
-            SELECT 
-                id,
-                user_id,
-                room_id,
-                date,
-                time_id,
-                status as "status: _",
-                details as "details: _",
-                created_at,
-                updated_at
-            FROM bookings
-            WHERE user_id = $1
-            ORDER BY date DESC
-            LIMIT $2 OFFSET $3
-            "#,
-            user_id.as_ref(),
-            options.limit.map(|l| l as i64),
-            options.offset.map(|l| l as i64),
-        )
-        .fetch_all(&self.db)
-        .await?;
-
-        Ok(bookings)
     }
 
     /// Get all bookings on a specific date.

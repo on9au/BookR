@@ -108,6 +108,7 @@ pub struct BookingQuery {
 /// Student-facing filters for listing bookings (presentation layer),
 #[derive(Debug, Clone, Default, Deserialize, utoipa::IntoParams)]
 #[allow(missing_docs)]
+#[serde(rename_all = "camelCase")]
 pub struct StudentBookingQuery {
     pub offset: Option<u64>,
     pub limit: Option<u64>,
@@ -145,6 +146,7 @@ pub struct StudentBookingQuery {
 /// Sort keys for booking lists (presentation layer),
 #[derive(Debug, Clone, Copy, Default, Deserialize, utoipa::ToSchema)]
 #[allow(missing_docs)]
+#[serde(rename_all = "camelCase")]
 pub enum BookingSortKey {
     /// Default for admin/audit pages.
     #[default]
@@ -152,6 +154,9 @@ pub enum BookingSortKey {
 
     /// Useful when reviewing most recently modified records.
     UpdatedAt,
+
+    /// ID sorting, for stable pagination.
+    Id,
 
     /// Calendar-oriented sorting.
     Date,

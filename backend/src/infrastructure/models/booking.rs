@@ -79,6 +79,7 @@ pub enum BookingSortKey {
     #[default]
     CreatedAt, // default
     UpdatedAt,
+    Id,
     Date,   // booking date
     TimeId, // timeslot ordering
     UserId,

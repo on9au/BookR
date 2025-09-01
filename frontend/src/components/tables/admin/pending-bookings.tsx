@@ -19,6 +19,7 @@ export default function PendingBookings() {
         query: {
           page: pageIndex,
           limit: pageSize,
+          status: "pending",
         },
       }
     },
@@ -49,11 +50,11 @@ export default function PendingBookings() {
         </div>
       ) : (
         <DataTableSortedPaginated
-          columns={bookingAdminColumns}
-          data={data.filter((x) => x.status === "pending")}
+          columns={bookingAdminColumns(false)}
+          data={data.items}
           pageIndex={pageIndex}
           pageSize={pageSize}
-          pageCount={Math.ceil(data.length / pageSize)}
+          pageCount={Math.ceil(data.total / pageSize)}
           onPaginationChange={onPaginationChange}
 
           noResults={NoBookingsAdmin()}

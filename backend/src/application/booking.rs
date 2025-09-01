@@ -5,7 +5,7 @@ use std::sync::Arc;
 use crate::{
     domain::{self, OffsetPage},
     error::{AppError, RepoInternalExt, RepoOptionExt, RepoResultExt},
-    infrastructure::repository::{BookingRepository, QueryOptions, TemporaryLockRepository},
+    infrastructure::repository::{BookingRepository, TemporaryLockRepository},
 };
 
 use super::SettingsService;
@@ -115,62 +115,6 @@ impl BookingService {
             offset: page.offset,
             limit: page.limit,
         })
-    }
-
-    /// Gets user's bookings by their `UserId`.
-    ///
-    /// # Arguments
-    /// - `user` -  User entity.
-    ///
-    /// # Returns
-    /// A vec of bookings associated with the user.
-    ///
-    /// # Errors
-    /// Returns an error if the database method fails.
-    #[deprecated(note = "Use `get_my_bookings_page` instead for pagination and filtering.")]
-    pub async fn get_user_bookings(
-        &self,
-        user: &domain::User,
-        offset: u64,
-        limit: u64,
-    ) -> Result<Vec<domain::Booking>, AppError> {
-        Ok(self
-            .booking_repo
-            .get_all_by_user_id(
-                user.id.as_str(),
-                QueryOptions::new().offset(offset).limit(limit),
-            )
-            .await
-            .map_repo_internal()?
-            .into_iter()
-            .map(Into::into)
-            .collect::<Vec<_>>())
-    }
-
-    /// ADMIN: Get all bookings
-    ///
-    /// # Returns
-    /// A vec of all bookings.
-    ///
-    /// # Errors
-    /// Returns an error if the bookings cannot be retrieved from the repository.
-    #[deprecated(note = "Use `get_all_bookings_admin_page` instead for pagination and filtering.")]
-    pub async fn get_all_bookings_admin(
-        &self,
-        user: &domain::User,
-        offset: u64,
-        limit: u64,
-    ) -> Result<Vec<domain::Booking>, AppError> {
-        if !user.is_admin() {
-            return Err(AppError::Forbidden);
-        }
-
-        let bookings = self
-            .booking_repo
-            .get_all(QueryOptions::new().offset(offset).limit(limit))
-            .await
-            .map_repo_internal()?;
-        Ok(bookings.into_iter().map(Into::into).collect())
     }
 
     /// Get a booking by its ID.

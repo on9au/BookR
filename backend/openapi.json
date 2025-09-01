@@ -79,7 +79,7 @@
             }
           },
           {
-            "name": "user_id",
+            "name": "userId",
             "in": "query",
             "required": false,
             "schema": {
@@ -90,7 +90,7 @@
             }
           },
           {
-            "name": "room_id",
+            "name": "roomId",
             "in": "query",
             "required": false,
             "schema": {
@@ -102,7 +102,7 @@
             }
           },
           {
-            "name": "date_from",
+            "name": "dateFrom",
             "in": "query",
             "description": "Filter by booking date range (the scheduled date of the booking).",
             "required": false,
@@ -115,7 +115,7 @@
             }
           },
           {
-            "name": "date_to",
+            "name": "dateTo",
             "in": "query",
             "required": false,
             "schema": {
@@ -127,7 +127,7 @@
             }
           },
           {
-            "name": "created_from",
+            "name": "createdFrom",
             "in": "query",
             "description": "Filter by record lifecycle timestamps (auditing / admin use).",
             "required": false,
@@ -140,7 +140,7 @@
             }
           },
           {
-            "name": "created_to",
+            "name": "createdTo",
             "in": "query",
             "required": false,
             "schema": {
@@ -152,7 +152,7 @@
             }
           },
           {
-            "name": "updated_from",
+            "name": "updatedFrom",
             "in": "query",
             "required": false,
             "schema": {
@@ -164,7 +164,7 @@
             }
           },
           {
-            "name": "updated_to",
+            "name": "updatedTo",
             "in": "query",
             "required": false,
             "schema": {
@@ -192,7 +192,7 @@
             }
           },
           {
-            "name": "details_text_contains",
+            "name": "detailsTextContains",
             "in": "query",
             "description": "Free-text search across booking details (purpose/attendees/requirements or admin reason).\nRepository layer decides how to implement (e.g., ILIKE on `details::text`,\ntsvector over extracted fields, etc.).",
             "required": false,
@@ -204,7 +204,7 @@
             }
           },
           {
-            "name": "time_id",
+            "name": "timeId",
             "in": "query",
             "description": "Optional: restrict to a specific time slot id.\n(Useful for admin views scoped to one timeslot grid.)",
             "required": false,
@@ -217,7 +217,7 @@
             }
           },
           {
-            "name": "with_count",
+            "name": "withCount",
             "in": "query",
             "required": false,
             "schema": {
@@ -2384,7 +2384,7 @@
             }
           },
           {
-            "name": "room_id",
+            "name": "roomId",
             "in": "query",
             "required": false,
             "schema": {
@@ -2396,7 +2396,7 @@
             }
           },
           {
-            "name": "date_from",
+            "name": "dateFrom",
             "in": "query",
             "description": "Filter by booking date range (the scheduled date of the booking).",
             "required": false,
@@ -2409,7 +2409,7 @@
             }
           },
           {
-            "name": "date_to",
+            "name": "dateTo",
             "in": "query",
             "required": false,
             "schema": {
@@ -2421,7 +2421,7 @@
             }
           },
           {
-            "name": "created_from",
+            "name": "createdFrom",
             "in": "query",
             "description": "Filter by record lifecycle timestamps (auditing / admin use).",
             "required": false,
@@ -2434,7 +2434,7 @@
             }
           },
           {
-            "name": "created_to",
+            "name": "createdTo",
             "in": "query",
             "required": false,
             "schema": {
@@ -2446,7 +2446,7 @@
             }
           },
           {
-            "name": "updated_from",
+            "name": "updatedFrom",
             "in": "query",
             "required": false,
             "schema": {
@@ -2458,7 +2458,7 @@
             }
           },
           {
-            "name": "updated_to",
+            "name": "updatedTo",
             "in": "query",
             "required": false,
             "schema": {
@@ -2486,7 +2486,7 @@
             }
           },
           {
-            "name": "details_text_contains",
+            "name": "detailsTextContains",
             "in": "query",
             "description": "Free-text search across booking details (purpose/attendees/requirements or admin reason).\nRepository layer decides how to implement (e.g., ILIKE on `details::text`,\ntsvector over extracted fields, etc.).",
             "required": false,
@@ -2498,7 +2498,7 @@
             }
           },
           {
-            "name": "time_id",
+            "name": "timeId",
             "in": "query",
             "description": "Optional: restrict to a specific time slot id.\n(Useful for admin views scoped to one timeslot grid.)",
             "required": false,
@@ -2511,7 +2511,7 @@
             }
           },
           {
-            "name": "with_count",
+            "name": "withCount",
             "in": "query",
             "required": false,
             "schema": {
@@ -3739,13 +3739,14 @@
         "type": "string",
         "description": "Sort keys for booking lists (presentation layer),",
         "enum": [
-          "CreatedAt",
-          "UpdatedAt",
-          "Date",
-          "TimeId",
-          "UserId",
-          "RoomId",
-          "Status"
+          "createdAt",
+          "updatedAt",
+          "id",
+          "date",
+          "timeId",
+          "userId",
+          "roomId",
+          "status"
         ]
       },
       "BookingStatus": {

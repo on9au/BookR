@@ -38,7 +38,7 @@ type DatePickerProps = {
 }
 
 export function DatePicker({
-  label = "Select Date",
+  label,
   id = "date",
   value,
   onChange,

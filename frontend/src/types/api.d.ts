@@ -890,7 +890,7 @@ export interface components {
          * @description Sort keys for booking lists (presentation layer),
          * @enum {string}
          */
-        BookingSortKey: "CreatedAt" | "UpdatedAt" | "Date" | "TimeId" | "UserId" | "RoomId" | "Status";
+        BookingSortKey: "createdAt" | "updatedAt" | "id" | "date" | "timeId" | "userId" | "roomId" | "status";
         /**
          * @description Booking Status enum DTO
          * @enum {string}
@@ -1262,26 +1262,26 @@ export interface operations {
                 limit?: number | null;
                 sort?: null | components["schemas"]["BookingSortKey"];
                 dir?: null | components["schemas"]["SortDir"];
-                user_id?: string | null;
-                room_id?: number | null;
+                userId?: string | null;
+                roomId?: number | null;
                 /** @description Filter by booking date range (the scheduled date of the booking). */
-                date_from?: string | null;
-                date_to?: string | null;
+                dateFrom?: string | null;
+                dateTo?: string | null;
                 /** @description Filter by record lifecycle timestamps (auditing / admin use). */
-                created_from?: string | null;
-                created_to?: string | null;
-                updated_from?: string | null;
-                updated_to?: string | null;
+                createdFrom?: string | null;
+                createdTo?: string | null;
+                updatedFrom?: string | null;
+                updatedTo?: string | null;
                 /** @description Filter by booking status. */
                 status?: null | components["schemas"]["BookingStatus"];
                 /** @description Free-text search across booking details (purpose/attendees/requirements or admin reason).
                  *     Repository layer decides how to implement (e.g., ILIKE on `details::text`,
                  *     tsvector over extracted fields, etc.). */
-                details_text_contains?: string | null;
+                detailsTextContains?: string | null;
                 /** @description Optional: restrict to a specific time slot id.
                  *     (Useful for admin views scoped to one timeslot grid.) */
-                time_id?: number | null;
-                with_count?: boolean | null;
+                timeId?: number | null;
+                withCount?: boolean | null;
             };
             header?: never;
             path?: never;
@@ -3056,25 +3056,25 @@ export interface operations {
                 limit?: number | null;
                 sort?: null | components["schemas"]["BookingSortKey"];
                 dir?: null | components["schemas"]["SortDir"];
-                room_id?: number | null;
+                roomId?: number | null;
                 /** @description Filter by booking date range (the scheduled date of the booking). */
-                date_from?: string | null;
-                date_to?: string | null;
+                dateFrom?: string | null;
+                dateTo?: string | null;
                 /** @description Filter by record lifecycle timestamps (auditing / admin use). */
-                created_from?: string | null;
-                created_to?: string | null;
-                updated_from?: string | null;
-                updated_to?: string | null;
+                createdFrom?: string | null;
+                createdTo?: string | null;
+                updatedFrom?: string | null;
+                updatedTo?: string | null;
                 /** @description Filter by booking status. */
                 status?: null | components["schemas"]["BookingStatus"];
                 /** @description Free-text search across booking details (purpose/attendees/requirements or admin reason).
                  *     Repository layer decides how to implement (e.g., ILIKE on `details::text`,
                  *     tsvector over extracted fields, etc.). */
-                details_text_contains?: string | null;
+                detailsTextContains?: string | null;
                 /** @description Optional: restrict to a specific time slot id.
                  *     (Useful for admin views scoped to one timeslot grid.) */
-                time_id?: number | null;
-                with_count?: boolean | null;
+                timeId?: number | null;
+                withCount?: boolean | null;
             };
             header?: never;
             path?: never;

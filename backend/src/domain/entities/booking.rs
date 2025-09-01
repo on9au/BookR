@@ -96,6 +96,9 @@ pub enum BookingSortKey {
     #[default]
     CreatedAt,
 
+    /// ID sorting, for stable pagination.
+    Id,
+
     /// Useful when reviewing most recently modified records.
     UpdatedAt,
 
