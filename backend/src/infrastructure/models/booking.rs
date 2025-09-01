@@ -71,3 +71,39 @@ pub enum BookingDetails {
         reason: String,
     },
 }
+
+/// Sorting keys for bookings
+#[derive(Debug, Default, Clone, Copy)]
+#[allow(missing_docs)]
+pub enum BookingSortKey {
+    #[default]
+    CreatedAt, // default
+    UpdatedAt,
+    Date,   // booking date
+    TimeId, // timeslot ordering
+    UserId,
+    RoomId,
+    Status,
+}
+
+/// Filters for admin-style bookings list
+#[derive(Debug, Clone, Default)]
+#[allow(missing_docs)]
+pub struct AdminBookingFilters {
+    pub user_id: Option<String>,
+    pub room_id: Option<i64>,
+    pub time_id: Option<i64>,
+    // Date range for the booking’s scheduled date
+    pub date_from: Option<NaiveDate>,
+    pub date_to: Option<NaiveDate>,
+    // Timestamps range (record lifecycle)
+    pub created_from: Option<DateTime<Utc>>,
+    pub created_to: Option<DateTime<Utc>>,
+    pub updated_from: Option<DateTime<Utc>>,
+    pub updated_to: Option<DateTime<Utc>>,
+    // Status filter
+    pub status: Option<enums::BookingStatus>,
+    // Free-text search within details (purpose/attendees/requirements or admin reason).
+    // Implementation note: usually mapped to a to_tsvector(JSONB) or LIKE across extracted fields.
+    pub details_text_contains: Option<String>,
+}

@@ -22,6 +22,7 @@ use crate::{
     components(
         schemas(
             dto::BookingStudent,
+            dto::OffsetPageDto<dto::BookingStudent>,
             dto::BookingDetailedStudent,
             dto::BookingStatus,
             dto::BookingDetails,
@@ -31,6 +32,9 @@ use crate::{
 
             dto::RoomStudent,
             dto::TimeSlotStudent,
+
+            dto::SortDir,
+            dto::BookingSortKey,
         )
     ),
     tags(

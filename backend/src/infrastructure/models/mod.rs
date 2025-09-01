@@ -8,6 +8,7 @@
 mod booking;
 mod condition;
 mod enums;
+mod pagination;
 mod room;
 mod settings;
 mod temporary_lock;
@@ -17,6 +18,7 @@ mod user;
 pub use booking::*;
 pub use condition::*;
 pub use enums::*;
+pub use pagination::*;
 pub use room::*;
 pub use settings::*;
 pub use temporary_lock::*;

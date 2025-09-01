@@ -3,7 +3,7 @@
 use std::sync::Arc;
 
 use crate::{
-    domain,
+    domain::{self, OffsetPage},
     error::{AppError, RepoInternalExt, RepoOptionExt, RepoResultExt},
     infrastructure::repository::{BookingRepository, QueryOptions, TemporaryLockRepository},
 };
@@ -40,6 +40,83 @@ impl BookingService {
         }
     }
 
+    /// STUDENT: Paginated list of **own** bookings with filters/sort.
+    ///
+    /// Any provided `filters.user_id` is ignored/overridden with the caller's user id.
+    ///
+    /// # Errors
+    /// Returns an error if the database method fails.
+    pub async fn get_my_bookings_page(
+        &self,
+        user: &domain::User,
+        mut filters: domain::BookingFilters,
+        sort_key: domain::BookingSortKey,
+        sort_dir: domain::SortDir,
+        page: domain::OffsetLimit,
+        with_count: bool,
+    ) -> Result<domain::OffsetPage<domain::Booking>, AppError> {
+        // Hard-scope to the caller
+        filters.user_id = Some(user.id.clone());
+
+        let page = self
+            .booking_repo
+            .get_by_offset_filter(
+                filters.into(),  // domain -> infra
+                sort_key.into(), // domain -> infra
+                sort_dir.into(), // domain -> infra
+                page,            // domain OffsetLimit is already shared in repo
+                with_count,
+            )
+            .await
+            .map_repo_internal()?;
+
+        // Map infra -> domain while preserving pagination metadata
+        Ok(OffsetPage {
+            items: page.items.into_iter().map(Into::into).collect(),
+            total: page.total,
+            offset: page.offset,
+            limit: page.limit,
+        })
+    }
+
+    /// ADMIN: Paginated list of bookings with filters/sort.
+    ///
+    /// Requires admin. Returns `OffsetPage<Booking>` with optional total count.
+    ///
+    /// # Errors
+    /// Returns `AppError::Forbidden` if the user is not an admin.
+    /// Returns `AppError` if the repository operation fails.
+    pub async fn get_all_bookings_admin_page(
+        &self,
+        user: &domain::User,
+        filters: domain::BookingFilters,
+        sort_key: domain::BookingSortKey,
+        sort_dir: domain::SortDir,
+        page: domain::OffsetLimit,
+        with_count: bool,
+    ) -> Result<domain::OffsetPage<domain::Booking>, AppError> {
+        user.require_admin()?;
+
+        let page = self
+            .booking_repo
+            .get_by_offset_filter(
+                filters.into(),  // domain -> infra
+                sort_key.into(), // domain -> infra
+                sort_dir.into(), // domain -> infra
+                page,
+                with_count,
+            )
+            .await
+            .map_repo_internal()?;
+
+        Ok(OffsetPage {
+            items: page.items.into_iter().map(Into::into).collect(),
+            total: page.total,
+            offset: page.offset,
+            limit: page.limit,
+        })
+    }
+
     /// Gets user's bookings by their `UserId`.
     ///
     /// # Arguments
@@ -50,6 +127,7 @@ impl BookingService {
     ///
     /// # Errors
     /// Returns an error if the database method fails.
+    #[deprecated(note = "Use `get_my_bookings_page` instead for pagination and filtering.")]
     pub async fn get_user_bookings(
         &self,
         user: &domain::User,
@@ -76,6 +154,7 @@ impl BookingService {
     ///
     /// # Errors
     /// Returns an error if the bookings cannot be retrieved from the repository.
+    #[deprecated(note = "Use `get_all_bookings_admin_page` instead for pagination and filtering.")]
     pub async fn get_all_bookings_admin(
         &self,
         user: &domain::User,

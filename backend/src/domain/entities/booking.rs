@@ -58,6 +58,61 @@ pub struct CreateBooking {
     pub details: BookingDetails,
 }
 
+/// Admin-facing filters for listing bookings (domain layer),
+#[derive(Debug, Clone, Default)]
+#[allow(missing_docs)]
+pub struct BookingFilters {
+    pub user_id: Option<UserId>,
+    pub room_id: Option<RoomId>,
+
+    /// Filter by booking date range (the scheduled date of the booking).
+    pub date_from: Option<BookingDate>,
+    pub date_to: Option<BookingDate>,
+
+    /// Filter by record lifecycle timestamps (auditing / admin use).
+    pub created_from: Option<DateTime<Utc>>,
+    pub created_to: Option<DateTime<Utc>>,
+    pub updated_from: Option<DateTime<Utc>>,
+    pub updated_to: Option<DateTime<Utc>>,
+
+    /// Filter by booking status.
+    pub status: Option<BookingStatus>,
+
+    /// Free-text search across booking details (purpose/attendees/requirements or admin reason).
+    /// Repository layer decides how to implement (e.g., ILIKE on `details::text`,
+    /// tsvector over extracted fields, etc.).
+    pub details_text_contains: Option<String>,
+
+    /// Optional: restrict to a specific time slot id.
+    /// (Useful for admin views scoped to one timeslot grid.)
+    pub time_id: Option<TimeId>,
+}
+
+/// Sort keys for booking lists (domain layer),
+#[derive(Debug, Clone, Copy, Default)]
+#[allow(missing_docs)]
+pub enum BookingSortKey {
+    /// Default for admin/audit pages.
+    #[default]
+    CreatedAt,
+
+    /// Useful when reviewing most recently modified records.
+    UpdatedAt,
+
+    /// Calendar-oriented sorting.
+    Date,
+
+    /// Secondary calendar ordering key.
+    TimeId,
+
+    /// Entity identifiers for scoped admin views.
+    UserId,
+    RoomId,
+
+    /// Business-state oriented view.
+    Status,
+}
+
 impl Booking {
     /// Approve the booking.
     ///

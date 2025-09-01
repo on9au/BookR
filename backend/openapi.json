@@ -23,12 +23,14 @@
         "operationId": "get_bookings",
         "parameters": [
           {
-            "name": "page",
+            "name": "offset",
             "in": "query",
-            "description": "Page number for pagination, 0-based indexing",
             "required": false,
             "schema": {
-              "type": "integer",
+              "type": [
+                "integer",
+                "null"
+              ],
               "format": "int64",
               "minimum": 0
             }
@@ -36,12 +38,193 @@
           {
             "name": "limit",
             "in": "query",
-            "description": "Number of items per page, default to 10",
             "required": false,
             "schema": {
-              "type": "integer",
+              "type": [
+                "integer",
+                "null"
+              ],
               "format": "int64",
               "minimum": 0
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "#/components/schemas/BookingSortKey"
+                }
+              ]
+            }
+          },
+          {
+            "name": "dir",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "#/components/schemas/SortDir"
+                }
+              ]
+            }
+          },
+          {
+            "name": "user_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "room_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int64"
+            }
+          },
+          {
+            "name": "date_from",
+            "in": "query",
+            "description": "Filter by booking date range (the scheduled date of the booking).",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date"
+            }
+          },
+          {
+            "name": "date_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date"
+            }
+          },
+          {
+            "name": "created_from",
+            "in": "query",
+            "description": "Filter by record lifecycle timestamps (auditing / admin use).",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "created_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "updated_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "updated_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "Filter by booking status.",
+            "required": false,
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "#/components/schemas/BookingStatus"
+                }
+              ]
+            }
+          },
+          {
+            "name": "details_text_contains",
+            "in": "query",
+            "description": "Free-text search across booking details (purpose/attendees/requirements or admin reason).\nRepository layer decides how to implement (e.g., ILIKE on `details::text`,\ntsvector over extracted fields, etc.).",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "time_id",
+            "in": "query",
+            "description": "Optional: restrict to a specific time slot id.\n(Useful for admin views scoped to one timeslot grid.)",
+            "required": false,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int64"
+            }
+          },
+          {
+            "name": "with_count",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "boolean",
+                "null"
+              ]
             }
           }
         ],
@@ -51,10 +234,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/BookingAdmin"
-                  }
+                  "$ref": "#/components/schemas/OffsetPageDto_BookingAdmin"
                 }
               }
             }
@@ -2148,12 +2328,14 @@
         "operationId": "get_bookings",
         "parameters": [
           {
-            "name": "page",
+            "name": "offset",
             "in": "query",
-            "description": "Page number for pagination, 0-based indexing",
             "required": false,
             "schema": {
-              "type": "integer",
+              "type": [
+                "integer",
+                "null"
+              ],
               "format": "int64",
               "minimum": 0
             }
@@ -2161,12 +2343,182 @@
           {
             "name": "limit",
             "in": "query",
-            "description": "Number of items per page, default to 10",
             "required": false,
             "schema": {
-              "type": "integer",
+              "type": [
+                "integer",
+                "null"
+              ],
               "format": "int64",
               "minimum": 0
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "#/components/schemas/BookingSortKey"
+                }
+              ]
+            }
+          },
+          {
+            "name": "dir",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "#/components/schemas/SortDir"
+                }
+              ]
+            }
+          },
+          {
+            "name": "room_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int64"
+            }
+          },
+          {
+            "name": "date_from",
+            "in": "query",
+            "description": "Filter by booking date range (the scheduled date of the booking).",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date"
+            }
+          },
+          {
+            "name": "date_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date"
+            }
+          },
+          {
+            "name": "created_from",
+            "in": "query",
+            "description": "Filter by record lifecycle timestamps (auditing / admin use).",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "created_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "updated_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "updated_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "Filter by booking status.",
+            "required": false,
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "#/components/schemas/BookingStatus"
+                }
+              ]
+            }
+          },
+          {
+            "name": "details_text_contains",
+            "in": "query",
+            "description": "Free-text search across booking details (purpose/attendees/requirements or admin reason).\nRepository layer decides how to implement (e.g., ILIKE on `details::text`,\ntsvector over extracted fields, etc.).",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          {
+            "name": "time_id",
+            "in": "query",
+            "description": "Optional: restrict to a specific time slot id.\n(Useful for admin views scoped to one timeslot grid.)",
+            "required": false,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int64"
+            }
+          },
+          {
+            "name": "with_count",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": [
+                "boolean",
+                "null"
+              ]
             }
           }
         ],
@@ -2176,10 +2528,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/BookingStudent"
-                  }
+                  "$ref": "#/components/schemas/OffsetPageDto_BookingStudent"
                 }
               }
             }
@@ -3386,6 +3735,19 @@
           }
         }
       },
+      "BookingSortKey": {
+        "type": "string",
+        "description": "Sort keys for booking lists (presentation layer),",
+        "enum": [
+          "CreatedAt",
+          "UpdatedAt",
+          "Date",
+          "TimeId",
+          "UserId",
+          "RoomId",
+          "Status"
+        ]
+      },
       "BookingStatus": {
         "type": "string",
         "description": "Booking Status enum DTO",
@@ -3671,6 +4033,161 @@
           }
         }
       },
+      "OffsetPageDto_BookingAdmin": {
+        "type": "object",
+        "description": "Offset Paginated ressponse for a list of itmes.",
+        "required": [
+          "items",
+          "total",
+          "offset",
+          "limit"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "Booking Admin DTO.",
+              "required": [
+                "id",
+                "userId",
+                "roomName",
+                "date",
+                "timeSlotName",
+                "status",
+                "createdAt",
+                "updatedAt"
+              ],
+              "properties": {
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "description": "Created at timestamp"
+                },
+                "date": {
+                  "type": "string",
+                  "format": "date",
+                  "description": "The date of the booking"
+                },
+                "id": {
+                  "type": "integer",
+                  "format": "int64",
+                  "description": "Unique identifier for the booking as an integer"
+                },
+                "roomName": {
+                  "type": "string",
+                  "description": "The room name"
+                },
+                "status": {
+                  "$ref": "#/components/schemas/BookingStatus",
+                  "description": "The status of the booking"
+                },
+                "timeSlotName": {
+                  "type": "string",
+                  "description": "The time slot name of the booking"
+                },
+                "updatedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "description": "Updated at timestamp"
+                },
+                "userId": {
+                  "type": "string",
+                  "description": "User ID of the booking owner"
+                }
+              }
+            },
+            "description": "Items in the current page."
+          },
+          "limit": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Limit of items per page.",
+            "minimum": 0
+          },
+          "offset": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Offset",
+            "minimum": 0
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Total number of items available.",
+            "minimum": 0
+          }
+        }
+      },
+      "OffsetPageDto_BookingStudent": {
+        "type": "object",
+        "description": "Offset Paginated ressponse for a list of itmes.",
+        "required": [
+          "items",
+          "total",
+          "offset",
+          "limit"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "Booking Student DTO.",
+              "required": [
+                "id",
+                "roomName",
+                "date",
+                "timeSlotName",
+                "status"
+              ],
+              "properties": {
+                "date": {
+                  "type": "string",
+                  "format": "date",
+                  "description": "The date of the booking"
+                },
+                "id": {
+                  "type": "integer",
+                  "format": "int64",
+                  "description": "Unique identifier for the booking as an integer"
+                },
+                "roomName": {
+                  "type": "string",
+                  "description": "The room name"
+                },
+                "status": {
+                  "$ref": "#/components/schemas/BookingStatus",
+                  "description": "The status of the booking"
+                },
+                "timeSlotName": {
+                  "type": "string",
+                  "description": "The time slot name of the booking"
+                }
+              }
+            },
+            "description": "Items in the current page."
+          },
+          "limit": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Limit of items per page.",
+            "minimum": 0
+          },
+          "offset": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Offset",
+            "minimum": 0
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Total number of items available.",
+            "minimum": 0
+          }
+        }
+      },
       "RoomAdmin": {
         "type": "object",
         "description": "Admin Room DTO",
@@ -3714,6 +4231,13 @@
             "description": "The name of the room"
           }
         }
+      },
+      "SortDir": {
+        "type": "string",
+        "enum": [
+          "asc",
+          "desc"
+        ]
       },
       "TemporaryLock": {
         "type": "object",

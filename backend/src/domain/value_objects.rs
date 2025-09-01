@@ -270,3 +270,92 @@ pub enum AvailabilityStatus {
     Available,
     Unavailable,
 }
+
+// pagination area
+// TODO: refactor into different files.
+// im sorry to the next dev who has to maintain this file
+
+#[derive(Debug, Clone, Copy)]
+#[allow(missing_docs)]
+pub enum SortDir {
+    Asc,
+    Desc,
+}
+
+/// Page size for pagination.
+#[derive(Debug, Clone, Copy)]
+pub struct PageSize(u64);
+
+impl PageSize {
+    /// Max page size allowed.
+    pub const MAX: u64 = 100;
+
+    /// Clamp the page size to a valid range.
+    #[must_use]
+    pub fn clamp(self) -> u64 {
+        self.0.clamp(1, Self::MAX)
+    }
+}
+
+impl From<u64> for PageSize {
+    fn from(size: u64) -> Self {
+        Self(size)
+    }
+}
+
+impl From<PageSize> for u64 {
+    fn from(size: PageSize) -> Self {
+        size.0
+    }
+}
+
+/// Represent an offset + limit paginated response containing items of type `T`.
+#[derive(Debug, Clone)]
+pub struct OffsetPage<T> {
+    /// The items in the current page.
+    pub items: Vec<T>,
+    /// The total number of items available.
+    pub total: u64,
+    /// The offset used for pagination.
+    pub offset: u64,
+    /// The limit used for pagination.
+    pub limit: u64,
+}
+
+impl<T> OffsetPage<T> {
+    /// Run `.into()` for each item in the page.
+    pub fn into_items<U>(self) -> OffsetPage<U>
+    where
+        T: Into<U>,
+    {
+        OffsetPage {
+            items: self.items.into_iter().map(Into::into).collect(),
+            total: self.total,
+            offset: self.offset,
+            limit: self.limit,
+        }
+    }
+}
+
+/// Represents an offset and limit for pagination.
+#[derive(Debug, Clone, Copy)]
+pub struct OffsetLimit {
+    /// Offset
+    pub offset: u64,
+    /// Limit, clamped to a maximum value.
+    pub limit: u64,
+}
+
+impl OffsetLimit {
+    /// max value
+    pub const MAX: u64 = 200;
+
+    /// clamp
+    #[must_use]
+    #[allow(clippy::cast_possible_wrap)]
+    pub fn clamped(self) -> (i64, i64) {
+        let limit = self.limit.clamp(1, Self::MAX) as i64;
+        let offset = self.offset as i64;
+        (offset, limit)
+    }
+}

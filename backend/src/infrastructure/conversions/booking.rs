@@ -99,3 +99,37 @@ impl From<domain::BookingDetailsAdminBlockout> for Json<models::BookingDetails> 
         })
     }
 }
+
+// pagination/filter related
+
+impl From<domain::BookingFilters> for models::AdminBookingFilters {
+    fn from(d: domain::BookingFilters) -> Self {
+        Self {
+            user_id: d.user_id.map(Into::into),
+            room_id: d.room_id.map(Into::into),
+            time_id: d.time_id.map(Into::into),
+            date_from: d.date_from.map(Into::into),
+            date_to: d.date_to.map(Into::into),
+            created_from: d.created_from,
+            created_to: d.created_to,
+            updated_from: d.updated_from,
+            updated_to: d.updated_to,
+            status: d.status.map(Into::into),
+            details_text_contains: d.details_text_contains,
+        }
+    }
+}
+
+impl From<domain::BookingSortKey> for models::BookingSortKey {
+    fn from(s: domain::BookingSortKey) -> Self {
+        match s {
+            domain::BookingSortKey::CreatedAt => Self::CreatedAt,
+            domain::BookingSortKey::UpdatedAt => Self::UpdatedAt,
+            domain::BookingSortKey::Date => Self::Date,
+            domain::BookingSortKey::TimeId => Self::TimeId,
+            domain::BookingSortKey::UserId => Self::UserId,
+            domain::BookingSortKey::RoomId => Self::RoomId,
+            domain::BookingSortKey::Status => Self::Status,
+        }
+    }
+}

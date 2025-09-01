@@ -7,7 +7,7 @@ use std::net::SocketAddr;
 use anyhow::Context;
 use axum_login::{
     AuthManagerLayer, AuthManagerLayerBuilder,
-    tower_sessions::{Expiry, MemoryStore, SessionManagerLayer},
+    tower_sessions::{Expiry, MemoryStore, SessionManagerLayer, cookie::SameSite},
 };
 use tracing::info;
 
@@ -93,12 +93,29 @@ async fn init_db() -> anyhow::Result<sqlx::PgPool> {
 /// # Returns
 /// An `AuthManagerLayer` instance configured with the provided database pool and session store.
 fn setup_auth_layer(app_state: &AppState) -> AuthManagerLayer<AuthService, MemoryStore> {
+    #[cfg(not(debug_assertions))]
+    let same_site = SameSite::Strict;
+    #[cfg(not(debug_assertions))]
+    let secure = true;
+
+    #[cfg(debug_assertions)]
+    let same_site = SameSite::Lax;
+    #[cfg(debug_assertions)]
+    let secure = false;
+
+    #[cfg(debug_assertions)]
+    tracing::warn!(
+        "Running in debug mode: session cookies are not secure and have lax same-site policy"
+    );
+
     let session_store = MemoryStore::default();
     let session_layer = SessionManagerLayer::new(session_store)
         .with_http_only(true)
         .with_expiry(Expiry::OnInactivity(
             axum_login::tower_sessions::cookie::time::Duration::days(7),
-        ));
+        ))
+        .with_same_site(same_site)
+        .with_secure(secure);
 
     let auth_service = app_state.auth_service.clone();
     let auth_layer: AuthManagerLayer<AuthService, MemoryStore> =

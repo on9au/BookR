@@ -47,3 +47,12 @@ impl From<domain::UserRole> for models::UserRole {
         }
     }
 }
+
+impl From<domain::SortDir> for models::SortDir {
+    fn from(dir: domain::SortDir) -> Self {
+        match dir {
+            domain::SortDir::Asc => Self::Asc,
+            domain::SortDir::Desc => Self::Desc,
+        }
+    }
+}

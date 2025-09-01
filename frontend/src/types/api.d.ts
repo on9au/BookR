@@ -887,6 +887,11 @@ export interface components {
             requirements: string;
         };
         /**
+         * @description Sort keys for booking lists (presentation layer),
+         * @enum {string}
+         */
+        BookingSortKey: "CreatedAt" | "UpdatedAt" | "Date" | "TimeId" | "UserId" | "RoomId" | "Status";
+        /**
          * @description Booking Status enum DTO
          * @enum {string}
          */
@@ -1027,6 +1032,92 @@ export interface components {
             password?: string | null;
             role?: null | components["schemas"]["UserRole"];
         };
+        /** @description Offset Paginated ressponse for a list of itmes. */
+        OffsetPageDto_BookingAdmin: {
+            /** @description Items in the current page. */
+            items: {
+                /**
+                 * Format: date-time
+                 * @description Created at timestamp
+                 */
+                createdAt: string;
+                /**
+                 * Format: date
+                 * @description The date of the booking
+                 */
+                date: string;
+                /**
+                 * Format: int64
+                 * @description Unique identifier for the booking as an integer
+                 */
+                id: number;
+                /** @description The room name */
+                roomName: string;
+                /** @description The status of the booking */
+                status: components["schemas"]["BookingStatus"];
+                /** @description The time slot name of the booking */
+                timeSlotName: string;
+                /**
+                 * Format: date-time
+                 * @description Updated at timestamp
+                 */
+                updatedAt: string;
+                /** @description User ID of the booking owner */
+                userId: string;
+            }[];
+            /**
+             * Format: int64
+             * @description Limit of items per page.
+             */
+            limit: number;
+            /**
+             * Format: int64
+             * @description Offset
+             */
+            offset: number;
+            /**
+             * Format: int64
+             * @description Total number of items available.
+             */
+            total: number;
+        };
+        /** @description Offset Paginated ressponse for a list of itmes. */
+        OffsetPageDto_BookingStudent: {
+            /** @description Items in the current page. */
+            items: {
+                /**
+                 * Format: date
+                 * @description The date of the booking
+                 */
+                date: string;
+                /**
+                 * Format: int64
+                 * @description Unique identifier for the booking as an integer
+                 */
+                id: number;
+                /** @description The room name */
+                roomName: string;
+                /** @description The status of the booking */
+                status: components["schemas"]["BookingStatus"];
+                /** @description The time slot name of the booking */
+                timeSlotName: string;
+            }[];
+            /**
+             * Format: int64
+             * @description Limit of items per page.
+             */
+            limit: number;
+            /**
+             * Format: int64
+             * @description Offset
+             */
+            offset: number;
+            /**
+             * Format: int64
+             * @description Total number of items available.
+             */
+            total: number;
+        };
         /** @description Admin Room DTO */
         RoomAdmin: {
             /**
@@ -1052,6 +1143,8 @@ export interface components {
             /** @description The name of the room */
             name: string;
         };
+        /** @enum {string} */
+        SortDir: "asc" | "desc";
         /** @description Temporary lock DTO. */
         TemporaryLock: {
             /**
@@ -1165,10 +1258,30 @@ export interface operations {
     get_bookings: {
         parameters: {
             query?: {
-                /** @description Page number for pagination, 0-based indexing */
-                page?: number;
-                /** @description Number of items per page, default to 10 */
-                limit?: number;
+                offset?: number | null;
+                limit?: number | null;
+                sort?: null | components["schemas"]["BookingSortKey"];
+                dir?: null | components["schemas"]["SortDir"];
+                user_id?: string | null;
+                room_id?: number | null;
+                /** @description Filter by booking date range (the scheduled date of the booking). */
+                date_from?: string | null;
+                date_to?: string | null;
+                /** @description Filter by record lifecycle timestamps (auditing / admin use). */
+                created_from?: string | null;
+                created_to?: string | null;
+                updated_from?: string | null;
+                updated_to?: string | null;
+                /** @description Filter by booking status. */
+                status?: null | components["schemas"]["BookingStatus"];
+                /** @description Free-text search across booking details (purpose/attendees/requirements or admin reason).
+                 *     Repository layer decides how to implement (e.g., ILIKE on `details::text`,
+                 *     tsvector over extracted fields, etc.). */
+                details_text_contains?: string | null;
+                /** @description Optional: restrict to a specific time slot id.
+                 *     (Useful for admin views scoped to one timeslot grid.) */
+                time_id?: number | null;
+                with_count?: boolean | null;
             };
             header?: never;
             path?: never;
@@ -1182,7 +1295,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BookingAdmin"][];
+                    "application/json": components["schemas"]["OffsetPageDto_BookingAdmin"];
                 };
             };
             /** @description Unauthorized */
@@ -2939,10 +3052,29 @@ export interface operations {
     get_bookings: {
         parameters: {
             query?: {
-                /** @description Page number for pagination, 0-based indexing */
-                page?: number;
-                /** @description Number of items per page, default to 10 */
-                limit?: number;
+                offset?: number | null;
+                limit?: number | null;
+                sort?: null | components["schemas"]["BookingSortKey"];
+                dir?: null | components["schemas"]["SortDir"];
+                room_id?: number | null;
+                /** @description Filter by booking date range (the scheduled date of the booking). */
+                date_from?: string | null;
+                date_to?: string | null;
+                /** @description Filter by record lifecycle timestamps (auditing / admin use). */
+                created_from?: string | null;
+                created_to?: string | null;
+                updated_from?: string | null;
+                updated_to?: string | null;
+                /** @description Filter by booking status. */
+                status?: null | components["schemas"]["BookingStatus"];
+                /** @description Free-text search across booking details (purpose/attendees/requirements or admin reason).
+                 *     Repository layer decides how to implement (e.g., ILIKE on `details::text`,
+                 *     tsvector over extracted fields, etc.). */
+                details_text_contains?: string | null;
+                /** @description Optional: restrict to a specific time slot id.
+                 *     (Useful for admin views scoped to one timeslot grid.) */
+                time_id?: number | null;
+                with_count?: boolean | null;
             };
             header?: never;
             path?: never;
@@ -2956,7 +3088,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BookingStudent"][];
+                    "application/json": components["schemas"]["OffsetPageDto_BookingStudent"];
                 };
             };
             /** @description Unauthorized */

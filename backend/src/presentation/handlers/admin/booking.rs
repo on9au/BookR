@@ -12,21 +12,18 @@ use crate::{
     application::{AuthSession, AuthSessionExt},
     domain,
     error::{AppError, ErrorResponse},
-    presentation::dto,
+    presentation::dto::{self, OffsetPageDto},
     state::AppState,
-    utils::{clamp_pagination, collect_unique_ids},
+    utils::collect_unique_ids,
 };
 
 #[utoipa::path(
     get,
     path = "/admin/bookings",
+    params(dto::AdminBookingQuery),
     description = "Get all bookings",
-    params(
-        ("page" = Option<u64>, Query, description = "Page number for pagination, 0-based indexing"),
-        ("limit" = Option<u64>, Query, description = "Number of items per page, default to 10"),
-    ),
     responses(
-        (status = 200, description = "List of bookings", body = [dto::BookingAdmin]),
+        (status = 200, description = "List of bookings", body = dto::OffsetPageDto<dto::BookingAdmin>),
         (status = 401, description = "Unauthorized", body = ErrorResponse),
         (status = 403, description = "Forbidden", body = ErrorResponse),
         (status = 500, description = "Internal server error")
@@ -39,21 +36,51 @@ use crate::{
 pub async fn get_bookings(
     auth_session: AuthSession,
     State(app_state): State<AppState>,
-    Query(pagination): Query<dto::BookingQuery>,
-) -> Result<Json<Vec<dto::BookingAdmin>>, AppError> {
-    let user = auth_session.require_admin()?;
+    Query(q): Query<dto::AdminBookingQuery>,
+) -> Result<Json<dto::OffsetPageDto<dto::BookingAdmin>>, AppError> {
+    let requester = auth_session.require_admin()?;
 
-    // Clamp pagination parameters
-    let (per_page, offset) = clamp_pagination(&pagination);
+    let (offset, limit) = {
+        let off = q.offset.unwrap_or(0);
+        let lim = q.limit.unwrap_or(50).min(domain::OffsetLimit::MAX);
+        (off, lim)
+    };
+
+    let filters = domain::BookingFilters {
+        user_id: q.user_id.map(Into::into),
+        room_id: q.room_id.map(Into::into),
+        date_from: q.date_from.map(Into::into),
+        date_to: q.date_to.map(Into::into),
+        created_from: q.created_from,
+        created_to: q.created_to,
+        updated_from: q.updated_from,
+        updated_to: q.updated_to,
+        status: q.status.map(Into::into),
+        details_text_contains: q.details_text_contains,
+        time_id: q.time_id.map(Into::into),
+    };
+
+    let sort: domain::BookingSortKey = q.sort.map_or(domain::BookingSortKey::CreatedAt, Into::into);
+
+    let dir = q.dir.map_or(domain::SortDir::Asc, Into::into);
+
+    let with_count = q.with_count.unwrap_or(false);
 
     // Fetch bookings
     let bookings = app_state
         .booking_service
-        .get_all_bookings_admin(user, offset, per_page)
+        .get_all_bookings_admin_page(
+            requester,
+            filters,
+            sort,
+            dir,
+            domain::OffsetLimit { offset, limit },
+            with_count,
+        )
         .await?;
 
     // Get all room IDs referenced in the bookings
-    let room_ids: Vec<domain::RoomId> = collect_unique_ids(&bookings, |b| b.room_id);
+    let room_ids: Vec<domain::RoomId> = collect_unique_ids(&bookings.items, |b| b.room_id);
 
     // Create a hashmap of room IDs to rooms.
     let room_map: HashMap<domain::RoomId, domain::Room> = app_state
@@ -62,7 +89,7 @@ pub async fn get_bookings(
         .await?;
 
     // Get all time slot IDs referenced in the bookings
-    let time_ids: Vec<domain::TimeId> = collect_unique_ids(&bookings, |b| b.time_id);
+    let time_ids: Vec<domain::TimeId> = collect_unique_ids(&bookings.items, |b| b.time_id);
 
     // Create a hashmap of time slot IDs to time slots.
     let time_map: HashMap<domain::TimeId, domain::TimeSlot> = app_state
@@ -71,7 +98,8 @@ pub async fn get_bookings(
         .await?;
 
     // Convert domain bookings to DTOs
-    let dto_bookings: Vec<dto::BookingAdmin> = bookings
+    let items: Vec<dto::BookingAdmin> = bookings
+        .items
         .into_iter()
         .map(|booking| {
             let room = room_map
@@ -86,7 +114,12 @@ pub async fn get_bookings(
         })
         .collect::<Result<Vec<_>, AppError>>()?;
 
-    Ok(Json(dto_bookings))
+    Ok(Json(OffsetPageDto {
+        items,
+        total: bookings.total,
+        offset: bookings.offset,
+        limit: bookings.limit,
+    }))
 }
 
 #[utoipa::path(

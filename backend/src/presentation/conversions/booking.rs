@@ -39,6 +39,18 @@ impl From<domain::BookingStatus> for dto::BookingStatus {
     }
 }
 
+impl From<dto::BookingStatus> for domain::BookingStatus {
+    fn from(status: dto::BookingStatus) -> Self {
+        match status {
+            dto::BookingStatus::Pending => Self::Pending,
+            dto::BookingStatus::Approved => Self::Approved,
+            dto::BookingStatus::Rejected => Self::Rejected,
+            dto::BookingStatus::Cancelled => Self::Cancelled,
+            dto::BookingStatus::AdminBlockout => Self::AdminBlockout,
+        }
+    }
+}
+
 impl From<domain::BookingDetailsStudent> for dto::BookingDetailsStudent {
     fn from(details: domain::BookingDetailsStudent) -> Self {
         Self {
@@ -84,6 +96,20 @@ impl From<domain::BookingDetails> for dto::BookingDetails {
             domain::BookingDetails::AdminBlockout(admin_blockout_details) => {
                 Self::AdminBlockout(admin_blockout_details.into())
             }
+        }
+    }
+}
+
+impl From<dto::BookingSortKey> for domain::BookingSortKey {
+    fn from(key: dto::BookingSortKey) -> Self {
+        match key {
+            dto::BookingSortKey::CreatedAt => Self::CreatedAt,
+            dto::BookingSortKey::UpdatedAt => Self::UpdatedAt,
+            dto::BookingSortKey::Date => Self::Date,
+            dto::BookingSortKey::TimeId => Self::TimeId,
+            dto::BookingSortKey::UserId => Self::UserId,
+            dto::BookingSortKey::RoomId => Self::RoomId,
+            dto::BookingSortKey::Status => Self::Status,
         }
     }
 }
