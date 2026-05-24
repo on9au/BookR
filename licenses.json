@@ -1048,7 +1048,7 @@
     "version": "0.8.4",
     "authors": "Ibraheem Ahmed <151502370+on9au@users.noreply.github.com>",
     "repository": "https://github.com/ibraheemdev/matchit",
-    "license": "MIT AND BSD-3-Clause",
+    "license": "BSD-3-Clause AND MIT",
     "license_file": null,
     "description": "A high performance, zero-copy URL router."
   },
@@ -2047,7 +2047,7 @@
     "version": "1.0.18",
     "authors": "David Tolnay <151502370+on9au@users.noreply.github.com>",
     "repository": "https://github.com/dtolnay/unicode-ident",
-    "license": "(MIT OR Apache-2.0) AND Unicode-3.0",
+    "license": "(Apache-2.0 OR MIT) AND Unicode-3.0",
     "license_file": null,
     "description": "Determine whether characters have the XID_Start or XID_Continue properties according to Unicode Standard Annex #31"
   },
