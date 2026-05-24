@@ -1,4 +1,4 @@
-//! # Backend for the BookR Website.
+//! # Backend for the `BookR` Website.
 //!
 //! This crate exposes APIs for the frontend to interact with the backend system, including
 //! database access and room booking logic.

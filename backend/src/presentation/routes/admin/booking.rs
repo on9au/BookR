@@ -38,7 +38,7 @@ use crate::{
 
             dto::RoomAdmin,
             dto::TimeSlotAdmin,
-            
+
             dto::SortDir,
             dto::BookingSortKey,
         )

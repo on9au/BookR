@@ -1,6 +1,4 @@
-use bookr_backend::{
-    domain, infrastructure::repository::UserRepository, state::AppState,
-};
+use bookr_backend::{domain, infrastructure::repository::UserRepository, state::AppState};
 
 #[tokio::main]
 #[cfg(debug_assertions)] // dev only
