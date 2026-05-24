@@ -24,7 +24,7 @@ export default function StudentSidebar() {
   const header = (
     <a href="#" className="gap-2">
       <div className="text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded-lg">
-        <img src="/MDP_LOGO.png" alt="Logo" />
+        <img src="/BOOKR_LOGO.png" alt="BookR logo" />
       </div>
       <div className="flex flex-col leading-none">
         <span className="font-semibold">BookR</span>
